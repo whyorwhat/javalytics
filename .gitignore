@@ -27,3 +27,5 @@ Desktop.ini
 .history/
 
 *.code-workspace
+
+.env
