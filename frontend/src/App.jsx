@@ -1,9 +1,10 @@
 import { useState } from "react";
-import "./App.css";
+import { Route, Routes } from "react-router-dom";
+import Example from "./pages/Example";
 
 const backendUrl = import.meta.env.VITE_BACKEND_URL;
 
-function App() {
+function Home() {
   const [status, setStatus] = useState("idle");
   const [response, setResponse] = useState(null);
   const [error, setError] = useState(null);
@@ -54,6 +55,15 @@ function App() {
         )}
       </section>
     </main>
+  );
+}
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/example" element={<Example />} />
+    </Routes>
   );
 }
 

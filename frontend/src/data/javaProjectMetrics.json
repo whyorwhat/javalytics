@@ -1,0 +1,34 @@
+{
+  "project": {
+    "name": "ProjectFileName",
+    "loc": 18420,
+    "classes": 67,
+    "methods": 431
+  },
+  "packageMetrics": [
+    { "package": "org.java.package1", "loc": 6450 },
+    { "package": "org.java.package2", "loc": 3180 },
+    { "package": "org.java.package3", "loc": 2590 },
+    { "package": "org.java.package4", "loc": 2210 },
+    { "package": "org.java.package5", "loc": 1980 },
+    { "package": "org.java.package6", "loc": 1560 },
+    { "package": "org.java.package7", "loc": 450 }
+  ],
+  "godClasses": [
+    {
+      "package": "org.java.package1",
+      "name": "ClassName1",
+      "complexity": 31.8
+    },
+    {
+      "package": "org.java.package1",
+      "name": "ClassName2",
+      "complexity": 27.4
+    },
+    {
+      "package": "org.java.package6",
+      "name": "ClassName3",
+      "complexity": 22.5
+    }
+  ]
+}

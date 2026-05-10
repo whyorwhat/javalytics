@@ -1,0 +1,49 @@
+{
+  "fileClusters": [
+    {
+      "id": 0,
+      "files": 12,
+      "avgComplexity": 22.1,
+      "representativeClasses": ["ClassName1", "ClassName2", "ClassName3", "ClassName4", "ClassName5", "ClassName6", "ClassName7", "ClassName8", "ClassName9", "ClassName10", "ClassName11", "ClassName12"]
+    },
+    {
+      "id": 1,
+      "files": 8,
+      "avgComplexity": 14.9,
+      "representativeClasses": ["ClassName13", "ClassName14", "ClassName15", "ClassName16", "ClassName17", "ClassName18", "ClassName19", "ClassName20"]
+
+    },
+    {
+      "id": 2,
+      "files": 10,
+      "avgComplexity": 8.3,
+      "representativeClasses": ["ClassName21", "ClassName22", "ClassName23", "ClassName24", "ClassName25", "ClassName26", "ClassName27", "ClassName28", "ClassName29", "ClassName30"]
+    },
+    {
+      "id": 3,
+      "files": 7,
+      "avgComplexity": 16.8,
+      "representativeClasses": ["ClassName31", "ClassName32", "ClassName33", "ClassName34", "ClassName35", "ClassName36", "ClassName37"]
+    },
+    {
+      "id": 4,
+      "files": 5,
+      "avgComplexity": 12.4,
+      "representativeClasses": ["ClassName38", "ClassName39", "ClassName40", "ClassName41", "ClassName42"]
+    }
+  ],
+  "bugPrediction": {
+    "buggyClasses": [
+      { "package": "org.java.package1", "name": "ClassName1", "probability": 0.91, "risk": "high" },
+      { "package": "org.java.package1", "name": "ClassName2", "probability": 0.87, "risk": "high" },
+      { "package": "org.java.package6", "name": "ClassName3", "probability": 0.76, "risk": "medium" },
+      { "package": "org.java.package2", "name": "ClassName4", "probability": 0.69, "risk": "medium" },
+      { "package": "org.java.package7", "name": "ClassName6", "probability": 0.61, "risk": "medium" }
+    ]
+  },
+  "algorithmComparison": [
+    { "algorithm": "KMeans clustering", "precision": 0.71, "recall": 0.58},
+    { "algorithm": "Agglomerative clustering", "precision": 0.68, "recall": 0.62},
+    { "algorithm": "Random Forest", "precision": 0.72, "recall": 0.67}
+  ]
+}
