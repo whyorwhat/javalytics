@@ -1,8 +1,10 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from routers import health, projects
 
-app = FastAPI(title="Code Metrics Dashboard API")
+app = FastAPI(title="Javalytics")
 
+# CORS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -14,7 +16,5 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-
-@app.get("/health")
-def health_check():
-    return {"status": "ok"}
+app.include_router(health.router)
+app.include_router(projects.router)
