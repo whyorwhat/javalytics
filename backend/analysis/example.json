@@ -1,0 +1,35 @@
+{
+  "_id": "analysis_id",
+  "project_id": "...",
+  "summary": {},
+  "design_smells": {
+    "god_classes": [],
+    "high_coupling": [],
+    "large_classes": [],
+    "clusters": []
+  },
+  "bug_prediction": {
+    "high_risk_classes": [],
+    "package_risk": []
+  },
+  "class_metrics": [],
+  "package_metrics": [],
+  "visualizations": {
+    "god_classes_bar": [],
+    "loc_bar": [],
+    "class_distribution_histogram": [],
+    "packages_bar": [],
+    "loc_vs_coupling_scatter": [],
+    "metrics_heatmap": [],
+    "coupling_network": [],
+    "dendrogram": [],
+    "buggy_classes_bar": [],
+    "buggy_packages_bar": [],
+    "bug_probability_histogram": [],
+    "complexity_scatter": [],
+    "risk_pie": [],
+    "package_heatmap": [],
+    "precision_recall_curve": [],
+    "feature_importance": []
+  }
+}

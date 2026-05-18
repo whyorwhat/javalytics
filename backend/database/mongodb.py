@@ -1,10 +1,17 @@
-from pymongo import MongoClient
+from motor.motor_asyncio import AsyncIOMotorClient
+from dotenv import load_dotenv
+import os
 
-uri = "..."
+load_dotenv("mongo.env")
 
-client = MongoClient(uri)
+MONGO_URI = os.getenv("MONGO_URI")
+DATABASE_NAME = os.getenv("DATABASE_NAME")
 
-db = client["JavalyticsCluster"]
+client = AsyncIOMotorClient(MONGO_URI)
 
-# add collections
-# classes_collection = db["classes"]
+db = client[DATABASE_NAME]
+
+# Collections
+projects_collection = db["projects"]
+analyses_collection = db["analyses"]
+benchmarks_collection = db["benchmarks"]
