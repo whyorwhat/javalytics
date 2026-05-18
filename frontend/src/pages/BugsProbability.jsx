@@ -1,5 +1,5 @@
 import { useParams } from "react-router-dom";
-import BackBtn from "../components/BackBtn.jsx";
+import BackBtn from "../components/buttons/BackBtn.jsx";
 
 function BugsProbability() {
   const { projectId } = useParams();

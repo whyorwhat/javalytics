@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Bug, Pyramid } from "lucide-react";
 import { getProject } from "../services/apis.js";
-import BackBtn from "../components/BackBtn.jsx";
-import OpenDashboardBtn from "../components/OpenDashboardBtn.jsx";
+import BackBtn from "../components/buttons/BackBtn.jsx";
+import OpenDashboardBtn from "../components/buttons/OpenDashboardBtn.jsx";
 
 function Project() {
   const { projectId } = useParams();

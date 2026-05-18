@@ -1,4 +1,4 @@
-import OpenProjectBtn from "./OpenProjectBtn.jsx";
+import OpenProjectBtn from "./buttons/OpenProjectBtn.jsx";
 
 function ProjectList({ error, loading, projects }) {
   return (

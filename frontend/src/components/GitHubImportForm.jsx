@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { importRepository } from "../services/apis.js";
-import OpenProjectBtn from "./OpenProjectBtn.jsx";
+import OpenProjectBtn from "./buttons/OpenProjectBtn.jsx";
 
 function GitHubImportForm({ onImported }) {
   const [githubUrl, setGithubUrl] = useState("");
