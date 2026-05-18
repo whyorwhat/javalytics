@@ -1,4 +1,4 @@
-const backendUrl = import.meta.env.VITE_BACKEND_URL;
+const backendUrl = import.meta.env.VITE_BACKEND_URL ?? "http://127.0.0.1:8000";
 
 async function parseJsonResponse(response) {
   const data = await response.json();
@@ -19,6 +19,16 @@ export async function importRepository(githubUrl) {
     body: JSON.stringify({ github_url: githubUrl.trim() }),
   });
 
+  return parseJsonResponse(response);
+}
+
+export async function getProjects() {
+  const response = await fetch(`${backendUrl}/projects`);
+  return parseJsonResponse(response);
+}
+
+export async function getProject(projectId) {
+  const response = await fetch(`${backendUrl}/projects/${projectId}`);
   return parseJsonResponse(response);
 }
 

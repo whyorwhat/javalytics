@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { importRepository } from "../services/apis.js";
+import OpenProjectBtn from "./OpenProjectBtn.jsx";
 
-function GitHubImportForm() {
+function GitHubImportForm({ onImported }) {
   const [githubUrl, setGithubUrl] = useState("");
   const [status, setStatus] = useState("wait");
   const [importedProject, setImportedProject] = useState(null);
@@ -17,6 +18,7 @@ function GitHubImportForm() {
       const data = await importRepository(githubUrl);
       setImportedProject(data);
       setStatus("success");
+      onImported?.(data);
     } catch (err) {
       setError(err.message);
       setStatus("error");
@@ -56,6 +58,7 @@ function GitHubImportForm() {
           <p className="">Repository name: {importedProject.repository_name}</p>
           <p className="">ID: {importedProject.project_id}</p>
           <p className="">GitHub url: {importedProject.github_url}</p>
+          <OpenProjectBtn className="mt-4" projectId={importedProject.project_id} />
         </div>
       )}
 
