@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from schemas import ProjectDetail, ProjectSummary, RepositoryImportRequest, RepositoryImportResponse
+from schemas import ProjectDetail, ProjectSummary, RepositoryImportRequest
 from services.repository_catalog import get_project, list_projects
 from services.repository_import import import_public_github_repository
 """
@@ -47,7 +47,7 @@ async def get_project_details(project_id: str):
 
 @router.post(
     "/import",
-    response_model=RepositoryImportResponse,
+    response_model=ProjectSummary,
     status_code=201
 )
 async def import_github_repository(

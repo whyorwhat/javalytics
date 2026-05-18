@@ -1,38 +1,47 @@
 from pathlib import Path
+from bson import ObjectId
+from bson.errors import InvalidId
 from fastapi import HTTPException
 from config import REPOSITORY_ROOT
+from database.mongodb import projects_collection
 from schemas import ProjectDetail, ProjectSummary
 
-def list_projects(repository_root: Path = REPOSITORY_ROOT) -> list[ProjectSummary]:
-    """
-    Retrieve repository list from folders in '/repository'
-    # TODO: replace with actual DB
-    """
-    if not repository_root.exists():
-        return []
 
-    projects = []
-    for project_dir in sorted(repository_root.iterdir(), key=lambda path: path.name):
-        if project_dir.is_dir():
-            projects.append(
-                ProjectSummary(
-                    project_id=project_dir.name,
-                    repository_name=None,
-                    source_path=str(project_dir),
-                )
-            )
+def project_document_to_summary(project: dict, repository_root: Path = REPOSITORY_ROOT) -> ProjectSummary:
+    project_id = str(project["_id"])
+    languages = project.get("languages") or {}
 
-    return projects
+    return ProjectSummary(
+        project_id=project_id,
+        repository_name=project.get("project_name"),
+        github_url=project.get("github_url"),
+        default_branch=project.get("default_branch"),
+        languages=list(languages.keys()) if isinstance(languages, dict) else languages,
+        description=project.get("description"),
+        stars=project.get("stars", 0),
+        forks=project.get("forks", 0),
+        commits=project.get("commits", 0),
+        issues=project.get("issues", 0),
+        source_path=str(repository_root / project_id),
+    )
 
 
-def get_project(project_id: str, repository_root: Path = REPOSITORY_ROOT) -> ProjectDetail:
-    project_dir = repository_root / project_id
+async def list_projects(repository_root: Path = REPOSITORY_ROOT) -> list[ProjectSummary]:
+    cursor = projects_collection.find({}).sort("created_at", -1)
+    return [
+        project_document_to_summary(project, repository_root)
+        async for project in cursor
+    ]
 
-    if not project_dir.exists() or not project_dir.is_dir():
+
+async def get_project(project_id: str, repository_root: Path = REPOSITORY_ROOT) -> ProjectDetail:
+    try:
+        object_id = ObjectId(project_id)
+    except InvalidId as exc:
+        raise HTTPException(status_code=404, detail="Project not found.") from exc
+
+    project = await projects_collection.find_one({"_id": object_id})
+    if not project:
         raise HTTPException(status_code=404, detail="Project not found.")
 
-    return ProjectDetail(
-        project_id=project_id,
-        repository_name=None,
-        source_path=str(project_dir),
-    )
+    return ProjectDetail(**project_document_to_summary(project, repository_root).model_dump())

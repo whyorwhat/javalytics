@@ -54,10 +54,7 @@ function GitHubImportForm({ onImported }) {
 
       {status === "success" && importedProject && (
         <div className="mt-4 rounded-md border border-slate-200 bg-green-50 p-5">
-          <strong className="text-sm font-bold text-green-800">Repository successfully imported</strong>
-          <p className="">Repository name: {importedProject.repository_name}</p>
-          <p className="">ID: {importedProject.project_id}</p>
-          <p className="">GitHub url: {importedProject.github_url}</p>
+          <strong className="text-sm font-bold text-green-800">{importedProject.repository_name} successfully imported</strong>
           <OpenProjectBtn className="mt-4" projectId={importedProject.project_id} />
         </div>
       )}

@@ -8,20 +8,18 @@ class RepositoryImportRequest(BaseModel):
         )
 
 
-class RepositoryImportResponse(BaseModel):
-    """
-    Response object to frontend
-    """
-    project_id: str
-    repository_name: str
-    github_url: str
-    source_path: str
-
-
 class ProjectSummary(BaseModel):
-    # TODO: align with MongoDB. It should be similar to RepositoryImportResponse but with more metadata (commits, stars, etc.). used in Project.jsx
     project_id: str
     repository_name: str | None
+    github_url: str | None = None
+    default_branch: str | None = None
+    language: str | None = None
+    languages: list[str] = Field(default_factory=list)
+    description: str | None = None
+    stars: int = 0
+    forks: int = 0
+    commits: int = 0
+    issues: int = 0
     source_path: str
 
 

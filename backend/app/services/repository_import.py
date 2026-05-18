@@ -2,11 +2,17 @@ import os
 import shutil
 import subprocess
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 from uuid import uuid4
+import httpx
 from fastapi import HTTPException
+from pymongo.errors import DuplicateKeyError
 from config import REPOSITORY_ROOT
-from schemas import RepositoryImportResponse
+from models.project import Project
+from schemas import ProjectSummary
+from services.project_service import create_project, delete_project
+
+github_api_url = os.getenv("GITHUB_API_URL", "https://api.github.com")
 
 
 def normalize_public_github_url(raw_url: str) -> tuple[str, str]:
@@ -34,11 +40,118 @@ def normalize_public_github_url(raw_url: str) -> tuple[str, str]:
     return clone_url, repository_name
 
 
-def import_public_github_repository(raw_url: str, repository_root: Path = REPOSITORY_ROOT) -> RepositoryImportResponse:
+def get_github_headers() -> dict[str, str]:
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2026-03-10",
+        "User-Agent": "javalytics",
+    }
+
+    token = os.getenv("GITHUB_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+
+    return headers
+
+
+def get_commit_count_from_response(response: httpx.Response) -> int:
+    """
+    Use page number to get the total number of commits
+    """
+    if response.status_code == 409:
+        return 0
+
+    link_header = response.headers.get("Link", "")
+    for link in link_header.split(","):
+        if 'rel="last"' not in link:
+            continue
+
+        url = link.split(";", 1)[0].strip()[1:-1]
+        query = parse_qs(urlparse(url).query)
+        return int(query.get("page", [1])[0])
+
+    return len(response.json())
+
+
+async def get_github_repository_metadata(owner: str, repository: str) -> dict:
+    headers = get_github_headers()
+
+    try:
+        async with httpx.AsyncClient(timeout=15) as client:
+            repo_response = await client.get(
+                f"{github_api_url}/repos/{owner}/{repository}",
+                headers=headers,
+            )
+
+            if repo_response.status_code == 404:
+                raise HTTPException(status_code=404, detail="GitHub repository not found.")
+
+            if repo_response.status_code >= 400:
+                raise HTTPException(status_code=502, detail="GitHub API request failed.")
+
+            repo_data = repo_response.json()
+
+            languages_response = await client.get(
+                f"{github_api_url}/repos/{owner}/{repository}/languages",
+                headers=headers,
+            )
+
+            if languages_response.status_code >= 400:
+                raise HTTPException(status_code=502, detail="GitHub languages API request failed.")
+
+            commits_response = await client.get(
+                f"{github_api_url}/repos/{owner}/{repository}/commits",
+                headers=headers,
+                params={
+                    "sha": repo_data["default_branch"],
+                    "per_page": 1,
+                },
+            )
+
+            if commits_response.status_code >= 400 and commits_response.status_code != 409:
+                raise HTTPException(status_code=502, detail="GitHub commits API request failed.")
+    except httpx.HTTPError as exc:
+        raise HTTPException(status_code=502, detail="Could not reach GitHub API.") from exc
+
+    languages = languages_response.json()
+    commit_count = get_commit_count_from_response(commits_response)
+
+    return {
+        "project_name": repo_data["full_name"],
+        "github_url": repo_data["html_url"],
+        "default_branch": repo_data["default_branch"],
+        "language": repo_data.get("language") or next(iter(languages), "Unknown"),
+        "languages": languages,
+        "description": repo_data.get("description"),
+        "stars": repo_data.get("stargazers_count", 0),
+        "forks": repo_data.get("forks_count", 0),
+        "commits": commit_count,
+        "issues": repo_data.get("open_issues_count", 0),
+    }
+
+
+def get_default_branch(repository_path: Path) -> str:
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(repository_path), "symbolic-ref", "--short", "refs/remotes/origin/HEAD"],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+    except (FileNotFoundError, subprocess.CalledProcessError):
+        return "main"
+
+    branch = result.stdout.strip()
+    return branch.removeprefix("origin/") or "main"
+
+
+async def import_public_github_repository(raw_url: str, repository_root: Path = REPOSITORY_ROOT) -> ProjectSummary:
     # validate user input and convert it into a safe clone url
     clone_url, repository_name = normalize_public_github_url(raw_url)
-    project_id = uuid4().hex    # create id for the project
-    target_dir = repository_root / project_id
+    owner, repository = repository_name.split("/", 1)
+    metadata = await get_github_repository_metadata(owner, repository)
+    import_id = uuid4().hex    # temporary id used until MongoDB creates the project id
+    target_dir = repository_root / import_id
     target_dir.parent.mkdir(parents=True, exist_ok=True)
 
     try:
@@ -71,9 +184,53 @@ def import_public_github_repository(raw_url: str, repository_root: Path = REPOSI
             detail = f"{detail} Git said: {stderr}"
         raise HTTPException(status_code=400, detail=detail) from exc
 
-    return RepositoryImportResponse(
+    default_branch = metadata["default_branch"] or get_default_branch(target_dir)
+    github_url = metadata["github_url"]
+
+    try:
+        project_id = await create_project(
+            Project(
+                project_name=metadata["project_name"],
+                github_url=github_url,
+                default_branch=default_branch,
+                languages=metadata["languages"],
+                description=metadata["description"],
+                stars=metadata["stars"],
+                forks=metadata["forks"],
+                commits=metadata["commits"],
+                issues=metadata["issues"],
+            )
+        )
+    except DuplicateKeyError as exc:
+        shutil.rmtree(target_dir, ignore_errors=True)
+        raise HTTPException(status_code=409, detail="This GitHub repository has already been imported.") from exc
+    except Exception:
+        shutil.rmtree(target_dir, ignore_errors=True)
+        raise
+
+    project_dir = repository_root / project_id
+    if project_dir.exists():
+        shutil.rmtree(target_dir, ignore_errors=True)
+        await delete_project(project_id)
+        raise HTTPException(status_code=409, detail="A project checkout already exists for this imported project.")
+
+    try:
+        target_dir.rename(project_dir)
+    except OSError as exc:
+        shutil.rmtree(target_dir, ignore_errors=True)
+        await delete_project(project_id)
+        raise HTTPException(status_code=500, detail="Could not finalize the imported repository checkout.") from exc
+
+    return ProjectSummary(
         project_id=project_id,
         repository_name=repository_name,
-        github_url=clone_url.removesuffix(".git"),
-        source_path=str(target_dir),
+        github_url=github_url,
+        default_branch=default_branch,
+        languages=list(metadata["languages"].keys()),
+        description=metadata["description"],
+        stars=metadata["stars"],
+        forks=metadata["forks"],
+        commits=metadata["commits"],
+        issues=metadata["issues"],
+        source_path=str(project_dir),
     )
