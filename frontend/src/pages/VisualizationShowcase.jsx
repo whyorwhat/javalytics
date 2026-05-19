@@ -5,6 +5,7 @@ import {
   AlertTriangle,
   Boxes,
   Bug,
+  Gauge,
   GitCommitHorizontal,
   Layers3,
   Ruler,
@@ -27,6 +28,17 @@ const compactLayout = {
   margin: { t: 28, r: 20, b: 52, l: 58 },
 };
 
+const COMPLEXITY_SCORE_MIN = 1;
+const COMPLEXITY_SCORE_MAX = 10;
+/** Raw cyclomatic average at or above this value maps to score 10. */
+const COMPLEXITY_RAW_CAP = 12;
+
+function toComplexityScore(rawComplexity) {
+  const scaled = (rawComplexity / COMPLEXITY_RAW_CAP) * COMPLEXITY_SCORE_MAX;
+  const capped = Math.min(COMPLEXITY_SCORE_MAX, Math.max(COMPLEXITY_SCORE_MIN, scaled));
+  return Math.round(capped * 10) / 10;
+}
+
 const projectSummary = {
   name: "Apache Commons Demo",
   loc: 48260,
@@ -34,7 +46,6 @@ const projectSummary = {
   methods: 3140,
   commits: 1268,
   packages: 18,
-  avgComplexity: 8.7,
 };
 
 const packages = [
@@ -157,6 +168,18 @@ const smellMatrix = [
   [0, 1, 0, 1, 0],
 ];
 
+const GOD_CLASS_THRESHOLD = 0.65;
+
+const silhouetteByClusters = [
+  { k: 2, score: 0.41 },
+  { k: 3, score: 0.52 },
+  { k: 4, score: 0.58 },
+  { k: 5, score: 0.54 },
+  { k: 6, score: 0.49 },
+  { k: 7, score: 0.46 },
+];
+
+
 const churnTrend = [
   { month: "Jan", core: 122, service: 88, persistence: 64 },
   { month: "Feb", core: 136, service: 92, persistence: 71 },
@@ -165,6 +188,33 @@ const churnTrend = [
   { month: "May", core: 202, service: 136, persistence: 148 },
   { month: "Jun", core: 186, service: 142, persistence: 132 },
 ];
+
+
+
+const packageTestSplit = [
+  { name: "core.parser", production: 9280, test: 1840 },
+  { name: "core.model", production: 7520, test: 1320 },
+  { name: "api", production: 5580, test: 640 },
+  { name: "persistence", production: 4810, test: 810 },
+  { name: "service", production: 6120, test: 1130 },
+  { name: "utils", production: 3720, test: 360 },
+  { name: "test.support", production: 1240, test: 3890 },
+];
+
+const packageCoupling = [
+  { name: "core.parser", afferent: 14, efferent: 22 },
+  { name: "core.model", afferent: 18, efferent: 16 },
+  { name: "api", afferent: 6, efferent: 9 },
+  { name: "persistence", afferent: 11, efferent: 14 },
+  { name: "service", afferent: 9, efferent: 17 },
+  { name: "utils", afferent: 22, efferent: 4 },
+  { name: "test.support", afferent: 3, efferent: 8 },
+];
+
+const packageMaintainability = packages.map((item) => ({
+  name: item.name,
+  maintainability: Math.round(100 - item.complexity * 4.2 - item.risk * 18),
+}));
 
 function StatCard({ icon: Icon, label, value, detail, tone = "cyan" }) {
   const tones = {
@@ -216,13 +266,27 @@ function RiskBadge({ value }) {
 }
 
 function BaseMetricsSection() {
+  const packageLoc = packages.map((item) => item.loc);
+  const totalPackageLoc = packageLoc.reduce((sum, loc) => sum + loc, 0);
+  const packageNames = packages.map((item) => item.name);
+  const avgLocPerClass = packages.map((item) => Math.round(item.loc / item.classes));
+  const rawAvgComplexity = packages.reduce((sum, item) => sum + item.complexity, 0) / packages.length;
+  const avgComplexityScore = toComplexityScore(rawAvgComplexity);
+
   return (
     <div className="space-y-5">
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
         <StatCard icon={Ruler} label="Lines of code" value={projectSummary.loc.toLocaleString()} detail="Total size of Java code analysed" />
         <StatCard icon={Boxes} label="Classes" value={projectSummary.classes} detail="Main unit used to calculate smells and risk" tone="indigo" />
         <StatCard icon={Layers3} label="Packages" value={projectSummary.packages} detail="Modular structure of the project" />
         <StatCard icon={GitCommitHorizontal} label="Commits" value={projectSummary.commits} detail="Base for churn and bug-proneness" tone="amber" />
+        <StatCard
+          icon={Gauge}
+          label="Avg complexity"
+          value={`${avgComplexityScore} / 10`}
+          detail={`1 = simple, 10 = complex.`}
+          tone="rose"
+        />
       </div>
 
       <div className="grid gap-5">
@@ -232,9 +296,10 @@ function BaseMetricsSection() {
               data={[
                 {
                   type: "treemap",
-                  labels: ["Project", ...packages.map((item) => item.name)],
+                  branchvalues: "total",
+                  labels: ["Project", ...packageNames],
                   parents: ["", ...packages.map(() => "Project")],
-                  values: [projectSummary.loc, ...packages.map((item) => item.loc)],
+                  values: [totalPackageLoc, ...packageLoc],
                   textinfo: "label+value",
                   marker: {
                     colors: [0, ...packages.map((item) => item.complexity)],
@@ -264,19 +329,194 @@ function BaseMetricsSection() {
           </ChartNote>
         </ChartPanel>
       </div>
+
+      <div className="grid gap-5 xl:grid-cols-2">
+        <ChartPanel title="Production vs test code by package">
+          <div className="h-80">
+            <Plot
+              data={[
+                {
+                  type: "bar",
+                  name: "Production",
+                  x: packageTestSplit.map((item) => item.name),
+                  y: packageTestSplit.map((item) => item.production),
+                  marker: { color: "#0891b2" },
+                  hovertemplate: "%{x}<br>Production: %{y:,} LOC<extra></extra>",
+                },
+                {
+                  type: "bar",
+                  name: "Test",
+                  x: packageTestSplit.map((item) => item.name),
+                  y: packageTestSplit.map((item) => item.test),
+                  marker: { color: "#7c3aed" },
+                  hovertemplate: "%{x}<br>Test: %{y:,} LOC<extra></extra>",
+                },
+              ]}
+              layout={{
+                ...compactLayout,
+                barmode: "stack",
+                legend: { orientation: "h", x: 0, y: 1.14 },
+                xaxis: { tickangle: -28, automargin: true },
+                yaxis: { title: "Lines of code", gridcolor: "#e2e8f0" },
+                margin: { t: 8, r: 20, b: 88, l: 58 },
+              }}
+              config={chartConfig}
+              className="h-full w-full"
+              useResizeHandler
+            />
+          </div>
+          <ChartNote>Thin test layers in core packages often correlate with regression risk during refactors.</ChartNote>
+        </ChartPanel>
+      </div>
+
+      <div className="grid gap-5 xl:grid-cols-2">
+        <ChartPanel title="Average class size by package">
+          <div className="h-80">
+            <Plot
+              data={[
+                {
+                  type: "bar",
+                  x: packageNames,
+                  y: avgLocPerClass,
+                  marker: {
+                    color: avgLocPerClass,
+                    colorscale: [
+                      [0, "#d1fae5"],
+                      [0.5, "#fbbf24"],
+                      [1, "#dc2626"],
+                    ],
+                  },
+                  hovertemplate: "%{x}<br>Avg LOC/class: %{y}<extra></extra>",
+                },
+              ]}
+              layout={{
+                ...compactLayout,
+                xaxis: { tickangle: -28, automargin: true },
+                yaxis: { title: "Avg LOC per class", gridcolor: "#e2e8f0" },
+                margin: { t: 8, r: 20, b: 88, l: 58 },
+              }}
+              config={chartConfig}
+              className="h-full w-full"
+              useResizeHandler
+            />
+          </div>
+          <ChartNote>High averages indicate packages that may hide god classes or weak decomposition.</ChartNote>
+        </ChartPanel>
+
+        <ChartPanel title="Package coupling (afferent vs efferent)">
+          <div className="h-80">
+            <Plot
+              data={[
+                {
+                  type: "bar",
+                  name: "Afferent (used by others)",
+                  x: packageCoupling.map((item) => item.name),
+                  y: packageCoupling.map((item) => item.afferent),
+                  marker: { color: "#0e7490" },
+                  hovertemplate: "%{x}<br>Incoming dependencies: %{y}<extra></extra>",
+                },
+                {
+                  type: "bar",
+                  name: "Efferent (depends on others)",
+                  x: packageCoupling.map((item) => item.name),
+                  y: packageCoupling.map((item) => item.efferent),
+                  marker: { color: "#ea580c" },
+                  hovertemplate: "%{x}<br>Outgoing dependencies: %{y}<extra></extra>",
+                },
+              ]}
+              layout={{
+                ...compactLayout,
+                barmode: "group",
+                legend: { orientation: "h", x: 0, y: 1.14 },
+                xaxis: { tickangle: -28, automargin: true },
+                yaxis: { title: "Dependency count", gridcolor: "#e2e8f0" },
+                margin: { t: 8, r: 20, b: 88, l: 58 },
+              }}
+              config={chartConfig}
+              className="h-full w-full"
+              useResizeHandler
+            />
+          </div>
+          <ChartNote>
+            Packages with high efferent coupling are fragile change points; high afferent packages are shared foundations.
+          </ChartNote>
+        </ChartPanel>
+      </div>
+
+      <ChartPanel title="Estimated maintainability by package">
+        <div className="h-72">
+          <Plot
+            data={[
+              {
+                type: "bar",
+                x: packageMaintainability.map((item) => item.name),
+                y: packageMaintainability.map((item) => item.maintainability),
+                marker: {
+                  color: packageMaintainability.map((item) => item.maintainability),
+                  colorscale: [
+                    [0, "#9f1239"],
+                    [0.5, "#fbbf24"],
+                    [1, "#059669"],
+                  ],
+                  cmin: 40,
+                  cmax: 90,
+                },
+                hovertemplate: "%{x}<br>Maintainability index: %{y}<extra></extra>",
+              },
+            ]}
+            layout={{
+              ...compactLayout,
+              shapes: [
+                {
+                  type: "line",
+                  xref: "paper",
+                  x0: 0,
+                  x1: 1,
+                  y0: 65,
+                  y1: 65,
+                  line: { color: "#94a3b8", width: 1, dash: "dash" },
+                },
+              ],
+              annotations: [
+                {
+                  xref: "paper",
+                  x: 1,
+                  y: 65,
+                  xanchor: "right",
+                  yanchor: "bottom",
+                  text: "Target threshold",
+                  showarrow: false,
+                  font: { size: 11, color: "#64748b" },
+                },
+              ],
+              xaxis: { tickangle: -28, automargin: true },
+              yaxis: { title: "Maintainability index", range: [35, 95], gridcolor: "#e2e8f0" },
+              margin: { t: 8, r: 20, b: 88, l: 58 },
+            }}
+            config={chartConfig}
+            className="h-full w-full"
+            useResizeHandler
+          />
+        </div>
+        <ChartNote>
+          Derived from complexity and risk signals. Packages below the dashed line are good refactor candidates.
+        </ChartNote>
+      </ChartPanel>
     </div>
   );
 }
 
 function GodClassesSection() {
   const ranked = [...classes].sort((a, b) => b.godScore - a.godScore);
+  const godClassCount = packages.reduce((sum, item) => sum + item.godClasses, 0);
+  const packageNames = packages.map((item) => item.name);
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-4 md:grid-cols-3">
-        <StatCard icon={ShieldAlert} label="God classes detected" value="4" detail="Classes above the architectural risk treshold" tone="rose" />
-        <StatCard icon={Activity} label="Worst cohesion" value="0.22" detail="Low value: responsabilities are too shattered" tone="amber" />
-        <StatCard icon={Boxes} label="Worst package" value="core.parser" detail="Biggest smell concentration" tone="indigo" />
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+        <StatCard icon={ShieldAlert} label="God classes detected" value={godClassCount} detail="Classes above the ML risk threshold" tone="rose" />
+        <StatCard icon={Activity} label="Worst cohesion" value="0.22" detail="Low value: responsibilities are too scattered" tone="amber" />
+        <StatCard icon={Boxes} label="Worst package" value="core.parser" detail="Highest god-class concentration" tone="indigo" />
       </div>
 
       <div className="grid gap-5">
@@ -299,6 +539,18 @@ function GodClassesSection() {
                 ...compactLayout,
                 xaxis: { title: "God class score", range: [0, 1], gridcolor: "#e2e8f0" },
                 yaxis: { automargin: true, autorange: "reversed" },
+                shapes: [
+                  {
+                    type: "line",
+                    xref: "x",
+                    x0: GOD_CLASS_THRESHOLD,
+                    x1: GOD_CLASS_THRESHOLD,
+                    yref: "paper",
+                    y0: 0,
+                    y1: 1,
+                    line: { color: "#1d3ae1", width: 1, dash: "dash" },
+                  },
+                ],
               }}
               config={chartConfig}
               className="h-full w-full"
@@ -306,47 +558,123 @@ function GodClassesSection() {
             />
           </div>
           <ChartNote>
-            Bar length and color represent the God Class score. Higher values mean stronger God Class signals.
+            Bar length and color represent the god-class score. The dashed line marks the detection threshold ({GOD_CLASS_THRESHOLD}).
           </ChartNote>
         </ChartPanel>
       </div>
 
-      <ChartPanel title="Package x smell heatmap">
+      <div className="grid gap-5 xl:grid-cols-2">
+       <ChartPanel title="God classes detected per package">
+        <div className="h-80">
+          {(() => {
+            // Create a sorted copy of packages based on godClasses (descending)
+            const sorted = [...packages].sort((a, b) => b.godClasses - a.godClasses);
+            
+            return (
+              <Plot
+                data={[
+                  {
+                    type: "bar",
+                    orientation: "h",
+                    // Use the sorted data
+                    y: sorted.map((item) => item.name),
+                    x: sorted.map((item) => item.godClasses),
+                    marker: {
+                      color: ["#4f46e5", "#7c3aed", "#0891b2", "#d97706", "#db2777", "#059669", "#475569"],
+                    },
+                    hovertemplate: "%{y}<br>God classes: %{x}<extra></extra>",
+                  },
+                ]}
+                layout={{
+                  ...compactLayout,
+                  xaxis: { title: "Detected god classes", dtick: 1, gridcolor: "#e2e8f0" },
+                  // 'reversed' combined with the sorted array puts the highest value at the top
+                  yaxis: { automargin: true, autorange: "reversed" },
+                  margin: { t: 8, r: 20, b: 48, l: 120 },
+                }}
+                config={chartConfig}
+                className="h-full w-full"
+                useResizeHandler
+              />
+            );
+          })()}
+        </div>
+        <ChartNote>ML-detected god classes grouped by package. Longer bars highlight packages to refactor first.</ChartNote>
+      </ChartPanel>
+
+      </div>
+
+      <ChartPanel title="Silhouette score by cluster count">
         <div className="h-80">
           <Plot
             data={[
               {
-                type: "heatmap",
-                x: smellTypes,
-                y: packages.map((item) => item.name),
-                z: smellMatrix,
-                colorscale: [
-                  [0, "#f8fafc"],
-                  [0.5, "#fb923c"],
-                  [1, "#9f1239"],
-                ],
-                colorbar: {
-                  title: {
-                    text: "Detected<br>smells",
-                  },
+                type: "bar",
+                x: silhouetteByClusters.map((item) => `k=${item.k}`),
+                y: silhouetteByClusters.map((item) => item.score),
+                marker: {
+                  color: silhouetteByClusters.map((item) => item.score),
+                  colorscale: [
+                    [0, "#fef3c7"],
+                    [0.5, "#f59e0b"],
+                    [1, "#b45309"],
+                  ],
+                  cmin: 0.4,
+                  cmax: 0.6,
                 },
-                hovertemplate: "%{y}<br>%{x}: %{z}<extra></extra>",
+                hovertemplate: "%{x}<br>Silhouette: %{y:.2f}<extra></extra>",
               },
             ]}
             layout={{
               ...compactLayout,
-              xaxis: { automargin: true },
-              yaxis: { automargin: true },
+              xaxis: { title: "Number of clusters", gridcolor: "#e2e8f0" },
+              yaxis: { title: "Silhouette score", range: [0.35, 0.65], gridcolor: "#e2e8f0" },
+              margin: { t: 8, r: 20, b: 52, l: 58 },
             }}
             config={chartConfig}
             className="h-full w-full"
             useResizeHandler
           />
         </div>
-        <ChartNote>
-          Each cell shows how many times a smell type was detected in a package. Darker color means more detections.
-        </ChartNote>
+        <ChartNote>Peak silhouette suggests the best k for clustering method groups before god-class labelling.</ChartNote>
       </ChartPanel>
+
+      <ChartPanel title="Package × smell heatmap">
+          <div className="h-80">
+            <Plot
+              data={[
+                {
+                  type: "heatmap",
+                  x: smellTypes,
+                  y: packageNames,
+                  z: smellMatrix,
+                  colorscale: [
+                    [0, "#ede9fe"],
+                    [0.45, "#8b5cf6"],
+                    [1, "#312e81"],
+                  ],
+                  colorbar: {
+                    title: {
+                      text: "Detected<br>smells",
+                    },
+                  },
+                  hovertemplate: "%{y}<br>%{x}: %{z}<extra></extra>",
+                },
+              ]}
+              layout={{
+                ...compactLayout,
+                xaxis: { automargin: true },
+                yaxis: { automargin: true },
+              }}
+              config={chartConfig}
+              className="h-full w-full"
+              useResizeHandler
+            />
+          </div>
+          <ChartNote>
+            Each cell shows how many times a smell type was detected in a package. Darker color means more detections.
+          </ChartNote>
+        </ChartPanel>
     </div>
   );
 }
