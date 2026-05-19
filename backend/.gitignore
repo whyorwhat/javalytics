@@ -32,3 +32,4 @@ Desktop.ini
 *.code-workspace
 
 repositories
+mongo.env

@@ -4,6 +4,7 @@ import { Bug, Pyramid } from "lucide-react";
 import { getProject } from "../services/apis.js";
 import BackBtn from "../components/buttons/BackBtn.jsx";
 import OpenDashboardBtn from "../components/buttons/OpenDashboardBtn.jsx";
+import ProjectMetadata from "../components/ProjectMetadata.jsx";
 
 function Project() {
   const { projectId } = useParams();
@@ -47,16 +48,9 @@ function Project() {
 
         {status === "success" && project && (
           <>
-            <dl className="mt-6 grid gap-4 rounded-md border border-slate-200 bg-slate-50 p-5">
-              <div className="grid gap-1">
-                <dt className="font-bold text-slate-500">Project ID</dt>
-                <dd className="m-0 break-all">{project.project_id}</dd>
-              </div>
-              <div className="grid gap-1">
-                <dt className="font-bold text-slate-500">Analysis status</dt>
-                <dd className="m-0">{project.metrics_status}</dd>
-              </div>
-            </dl>
+            <section className="mt-6 rounded-md">
+              <ProjectMetadata project={project} />
+            </section>
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <OpenDashboardBtn
