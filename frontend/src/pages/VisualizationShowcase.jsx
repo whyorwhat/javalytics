@@ -219,10 +219,10 @@ function BaseMetricsSection() {
   return (
     <div className="space-y-5">
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <StatCard icon={Ruler} label="Lines of code" value={projectSummary.loc.toLocaleString()} detail="Dimensione totale del codice Java analizzato" />
-        <StatCard icon={Boxes} label="Classes" value={projectSummary.classes} detail="Unita principali su cui calcolare smell e rischio" tone="indigo" />
-        <StatCard icon={Layers3} label="Packages" value={projectSummary.packages} detail="Struttura modulare del progetto" />
-        <StatCard icon={GitCommitHorizontal} label="Commits" value={projectSummary.commits} detail="Base storica per churn e bug-proneness" tone="amber" />
+        <StatCard icon={Ruler} label="Lines of code" value={projectSummary.loc.toLocaleString()} detail="Total size of Java code analysed" />
+        <StatCard icon={Boxes} label="Classes" value={projectSummary.classes} detail="Main unit used to calculate smells and risk" tone="indigo" />
+        <StatCard icon={Layers3} label="Packages" value={projectSummary.packages} detail="Modular structure of the project" />
+        <StatCard icon={GitCommitHorizontal} label="Commits" value={projectSummary.commits} detail="Base for churn and bug-proneness" tone="amber" />
       </div>
 
       <div className="grid gap-5">
@@ -274,9 +274,9 @@ function GodClassesSection() {
   return (
     <div className="space-y-5">
       <div className="grid gap-4 md:grid-cols-3">
-        <StatCard icon={ShieldAlert} label="God classes detected" value="4" detail="Classi sopra la soglia di rischio architetturale" tone="rose" />
-        <StatCard icon={Activity} label="Worst cohesion" value="0.22" detail="Valore basso: responsabilita troppo disperse" tone="amber" />
-        <StatCard icon={Boxes} label="Worst package" value="core.parser" detail="Concentrazione maggiore di smell" tone="indigo" />
+        <StatCard icon={ShieldAlert} label="God classes detected" value="4" detail="Classes above the architectural risk treshold" tone="rose" />
+        <StatCard icon={Activity} label="Worst cohesion" value="0.22" detail="Low value: responsabilities are too shattered" tone="amber" />
+        <StatCard icon={Boxes} label="Worst package" value="core.parser" detail="Biggest smell concentration" tone="indigo" />
       </div>
 
       <div className="grid gap-5">
@@ -383,9 +383,9 @@ function BugDetectionSection() {
   return (
     <div className="space-y-5">
       <div className="grid gap-4 md:grid-cols-3">
-        <StatCard icon={Bug} label="High-risk classes" value="4" detail="Probabilita bug sopra il 65%" tone="rose" />
-        <StatCard icon={GitCommitHorizontal} label="Highest churn" value="184" detail="Modifiche concentrate su RepositoryAnalyzer" tone="amber" />
-        <StatCard icon={AlertTriangle} label="Avg bug probability" value="54%" detail="Media sulle classi campionate" tone="indigo" />
+        <StatCard icon={Bug} label="High-risk classes" value="4" detail="Bug probability above 65%" tone="rose" />
+        <StatCard icon={GitCommitHorizontal} label="Highest churn" value="184" detail="Edits focused on RepositoryAnalyzer" tone="amber" />
+        <StatCard icon={AlertTriangle} label="Avg bug probability" value="54%" detail="Analysed class average" tone="indigo" />
       </div>
 
       <div className="grid gap-5 xl:grid-cols-[1.05fr_0.95fr]">
