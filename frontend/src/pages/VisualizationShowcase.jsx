@@ -564,14 +564,13 @@ function VisualizationShowcase() {
             Visual analytics dashboard
           </h1>
           <p className="mt-3 max-w-3xl text-slate-600">
-            Mockup con le visualizzazioni piu utili per metriche base, god classes e bug detection.
           </p>
         </header>
 
         <section className="mt-8">
           <div className="mb-4">
             <p className="text-sm font-semibold uppercase tracking-wide text-slate-500">Section 1</p>
-            <h2 className="text-2xl font-semibold text-slate-950">Metriche base</h2>
+            <h2 className="text-2xl font-semibold text-slate-950">Base metrics</h2>
           </div>
           <BaseMetricsSection />
         </section>
@@ -579,7 +578,7 @@ function VisualizationShowcase() {
         <section className="mt-10">
           <div className="mb-4">
             <p className="text-sm font-semibold uppercase tracking-wide text-slate-500">Section 2</p>
-            <h2 className="text-2xl font-semibold text-slate-950">Analisi god classes</h2>
+            <h2 className="text-2xl font-semibold text-slate-950">God classes analysis</h2>
           </div>
           <GodClassesSection />
         </section>
@@ -587,7 +586,7 @@ function VisualizationShowcase() {
         <section className="mt-10">
           <div className="mb-4">
             <p className="text-sm font-semibold uppercase tracking-wide text-slate-500">Section 3</p>
-            <h2 className="text-2xl font-semibold text-slate-950">Analisi bug detection</h2>
+            <h2 className="text-2xl font-semibold text-slate-950">Bug detection analysis</h2>
           </div>
           <BugDetectionSection />
         </section>
