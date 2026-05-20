@@ -1,62 +1,75 @@
-import ProjectMetadata from "./ProjectMetadata.jsx";
 import OpenProjectBtn from "./buttons/OpenProjectBtn.jsx";
+import {FolderKanban} from "lucide-react";
 
-function hasMetadata(project) {
-  const hasLanguages = Array.isArray(project.languages)
-    ? project.languages.length > 0
-    : Boolean(project.languages && Object.keys(project.languages).length > 0);
+function formatDate(date) {
+    if (!date) {
+        return "unknown date";
+    }
 
-  return Boolean(
-    project.description ||
-      project.default_branch ||
-      project.language ||
-      hasLanguages ||
-      project.stars ||
-      project.forks ||
-      project.commits ||
-      project.issues,
-  );
+    return new Date(date).toLocaleString();
 }
 
 function ProjectList({ error, loading, projects }) {
-  return (
-    <section className="mt-6 max-w-5xl rounded-lg border border-slate-200 bg-white p-6">
-      <div className="mb-4">
-        <h2 className="text-xl font-bold text-slate-950">Existing projects</h2>
-      </div>
+    return (
+        <section className="w-full rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="mb-6 flex items-center gap-3">
+                <div className="rounded-xl bg-slate-100 p-3">
+                    <FolderKanban className="h-6 w-6 text-slate-700" />
+                </div>
 
-      {loading && <p className="text-slate-600">Loading projects...</p>}
+                <div>
+                    <h2 className="text-xl font-semibold text-slate-950">
+                        Projects
+                    </h2>
 
-      {error && <p className="font-bold text-red-700">Could not load projects: {error}</p>}
+                    <p className="text-sm text-slate-500">
+                        {projects.length} imported repositories
+                    </p>
+                </div>
+            </div>
 
-      {!loading && !error && projects.length === 0 && (
-        <p className="text-slate-600">No imported projects yet.</p>
-      )}
+            {loading && <p className="text-slate-600">Loading projects...</p>}
 
-      {!loading && !error && projects.length > 0 && (
-        <ul className="grid gap-3">
-          {projects.map((project) => (
-            <li
-              className="flex flex-col gap-3 rounded-md border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between"
-              key={project.project_id}
-            >
-              <div className="min-w-0 flex-1">
-                <p className="font-bold text-slate-950">
-                  {project.repository_name || project.project_id}
+            {error && (
+                <p className="font-medium text-red-700">
+                    Could not load projects: {error}
                 </p>
-                {hasMetadata(project) && (
-                  <div className="mt-3">
-                    <ProjectMetadata project={project} />
-                  </div>
-                )}
-              </div>
-              <OpenProjectBtn projectId={project.project_id} />
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
+            )}
+
+            {!loading && !error && projects.length === 0 && (
+                <p className="text-slate-600">No imported projects yet.</p>
+            )}
+
+            {!loading && !error && projects.length > 0 && (
+                <div className="grid gap-4">
+                    {projects.map((project) => (
+                        <article
+                            key={project.project_id}
+                            className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-slate-50 p-5 sm:flex-row sm:items-center sm:justify-between"
+                        >
+                            <div className="min-w-0">
+                                <div className="mb-2 flex items-center gap-3">
+                                    <h3 className="truncate text-lg font-semibold text-slate-950">
+                                        {project.repository_name || project.project_id}
+                                    </h3>
+
+                                    <span className="rounded-full bg-[#34768f]/10 px-3 py-1 text-xs font-semibold text-[#34768f]">
+                                        {project.status || "Imported"}
+                                    </span>
+                                </div>
+
+                                <p className="text-sm text-slate-500">
+                                    Imported at {formatDate(project.created_at)}
+                                </p>
+                            </div>
+
+                            <OpenProjectBtn projectId={project.project_id} />
+                        </article>
+                    ))}
+                </div>
+            )}
+        </section>
+    );
 }
 
 export default ProjectList;

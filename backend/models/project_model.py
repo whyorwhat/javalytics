@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-
+from datetime import datetime
 
 class RepositoryImportRequest(BaseModel):
     github_url: str = Field(
@@ -33,6 +33,8 @@ class ProjectSummary(BaseModel):
     commits: int = 0
     issues: int = 0
     source_path: str
+    status: str = "imported"
+    created_at: datetime | None = None
 
 
 class ProjectDetail(ProjectSummary):

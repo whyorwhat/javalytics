@@ -23,6 +23,8 @@ def project_document_to_summary(project: dict, repository_root: Path = REPOSITOR
         commits=project.get("commits", 0),
         issues=project.get("issues", 0),
         source_path=str(repository_root / project_id),
+        status=project.get("status", "imported"),
+        created_at=project.get("created_at"),
     )
 
 
