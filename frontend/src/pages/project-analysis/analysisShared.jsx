@@ -22,7 +22,7 @@ const COMPLEXITY_SCORE_MIN = 1;
 const COMPLEXITY_SCORE_MAX = 10;
 const COMPLEXITY_RAW_CAP = 12;
 export const GOD_CLASS_THRESHOLD = 0.65;
-const MISSING_PACKAGE_LABEL = "Package not returned";
+const MISSING_PACKAGE_LABEL = "Project total";
 export const smellTypes = ["God Class", "Large Class", "Low Cohesion", "Many Methods", "High Coupling"];
 const trendMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
 
@@ -41,7 +41,16 @@ export function percent(value) {
 }
 
 export function number(value) {
-  return Number(value || 0);
+  if (value == null || value === "") {
+    return 0;
+  }
+
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? value : 0;
+  }
+
+  const parsed = Number(String(value).replace(/[%\s,]/g, ""));
+  return Number.isFinite(parsed) ? parsed : 0;
 }
 
 export function firstValue(item, keys, fallback = undefined) {
@@ -86,21 +95,21 @@ function valueByName(items, nameKeys, valueKeys) {
 
 function normalizeClassMetric(item, bugProbabilityByClass = new Map(), godClassNames = new Set()) {
   const name = String(firstValue(item, ["name", "class_name", "class", "id"], ""));
-  const bugProbability = firstValue(item, ["bug_probability", "bugProbability", "probability", "risk_score", "risk"], bugProbabilityByClass.get(name));
+  const bugProbability = firstValue(item, ["bug_probability", "bugProbability", "probability", "risk_score", "riskScore", "risk"], bugProbabilityByClass.get(name));
 
   return {
     ...item,
     name,
     package: firstValue(item, ["package", "package_name", "packageName", "module"]),
-    loc: number(firstValue(item, ["loc", "lines_of_code", "lines", "total_loc"], 0)),
-    methods: number(firstValue(item, ["methods", "num_methods", "method_count"], 0)),
-    attributes: number(firstValue(item, ["attributes", "num_attributes", "field_count"], 0)),
-    conditions: number(firstValue(item, ["conditions", "num_conditions"], 0)),
-    loops: number(firstValue(item, ["loops", "num_loops"], 0)),
-    exceptions: number(firstValue(item, ["exceptions", "num_catches", "catches"], 0)),
-    imports: number(firstValue(item, ["imports", "imported_dependencies", "dependencies"], 0)),
-    cyclomatic_complexity: number(firstValue(item, ["cyclomatic_complexity", "complexity", "avg_complexity"], 1)),
-    coupling: number(firstValue(item, ["coupling", "efferent_coupling", "total_coupling"], 0)),
+    loc: number(firstValue(item, ["loc", "LOC", "lines_of_code", "linesOfCode", "lines", "total_loc", "totalLoc"], 0)),
+    methods: number(firstValue(item, ["methods", "num_methods", "numMethods", "method_count", "methodCount"], 0)),
+    attributes: number(firstValue(item, ["attributes", "num_attributes", "numAttributes", "field_count", "fieldCount"], 0)),
+    conditions: number(firstValue(item, ["conditions", "num_conditions", "numConditions"], 0)),
+    loops: number(firstValue(item, ["loops", "num_loops", "numLoops"], 0)),
+    exceptions: number(firstValue(item, ["exceptions", "num_catches", "numCatches", "catches"], 0)),
+    imports: number(firstValue(item, ["imports", "imported_dependencies", "importedDependencies", "dependencies"], 0)),
+    cyclomatic_complexity: number(firstValue(item, ["cyclomatic_complexity", "cyclomaticComplexity", "complexity", "avg_complexity", "avgComplexity"], 1)),
+    coupling: number(firstValue(item, ["coupling", "efferent_coupling", "efferentCoupling", "total_coupling", "totalCoupling"], 0)),
     bug_probability: bugProbability == null ? item.bug_probability : number(bugProbability),
     cluster_id: firstValue(item, ["cluster_id", "cluster"]),
     is_god_class: Boolean(firstValue(item, ["is_god_class", "god_class"], false) || godClassNames.has(name)),
@@ -108,18 +117,19 @@ function normalizeClassMetric(item, bugProbabilityByClass = new Map(), godClassN
 }
 
 function normalizePackageMetric(item, bugRiskByPackage = new Map()) {
-  const name = String(firstValue(item, ["name", "package", "package_name", "packageName", "id"], "Package not returned"));
-  const bugProbability = firstValue(item, ["avg_bug_probability", "bug_probability", "probability", "risk_score", "risk"], bugRiskByPackage.get(name));
+  const rawName = String(firstValue(item, ["name", "package", "package_name", "packageName", "id"], MISSING_PACKAGE_LABEL));
+  const name = isUsefulPackageName(rawName) ? rawName : MISSING_PACKAGE_LABEL;
+  const bugProbability = firstValue(item, ["avg_bug_probability", "avgBugProbability", "bug_probability", "bugProbability", "probability", "risk_score", "riskScore", "risk"], bugRiskByPackage.get(name));
 
   return {
     ...item,
     name,
-    class_count: number(firstValue(item, ["class_count", "classes", "num_classes", "count"], 0)),
-    total_loc: number(firstValue(item, ["total_loc", "loc", "lines_of_code", "lines"], 0)),
-    total_methods: number(firstValue(item, ["total_methods", "methods", "method_count"], 0)),
-    total_complexity: number(firstValue(item, ["total_complexity", "complexity"], 0)),
-    total_coupling: number(firstValue(item, ["total_coupling", "coupling", "efferent_coupling"], 0)),
-    avg_complexity: number(firstValue(item, ["avg_complexity", "average_complexity", "complexity"], 0)),
+    class_count: number(firstValue(item, ["class_count", "classCount", "classes", "num_classes", "numClasses", "n_classes", "count"], 0)),
+    total_loc: number(firstValue(item, ["total_loc", "totalLoc", "loc", "LOC", "lines_of_code", "linesOfCode", "lines"], 0)),
+    total_methods: number(firstValue(item, ["total_methods", "totalMethods", "methods", "method_count", "methodCount"], 0)),
+    total_complexity: number(firstValue(item, ["total_complexity", "totalComplexity", "complexity"], 0)),
+    total_coupling: number(firstValue(item, ["total_coupling", "totalCoupling", "coupling", "efferent_coupling", "efferentCoupling"], 0)),
+    avg_complexity: number(firstValue(item, ["avg_complexity", "avgComplexity", "average_complexity", "averageComplexity", "complexity"], 0)),
     avg_bug_probability: bugProbability == null ? item.avg_bug_probability : number(bugProbability),
   };
 }
@@ -275,7 +285,9 @@ export function derivePackages(classes, providedPackages = []) {
     grouped.set(name, current);
   });
 
-  const usefulProvidedPackages = providedPackages.filter((item) => isUsefulPackageName(item.name));
+  const usefulProvidedPackages = providedPackages.filter(
+    (item) => isUsefulPackageName(item.name) || number(item.total_loc) || number(item.class_count),
+  );
   if (usefulProvidedPackages.length) {
     return usefulProvidedPackages.map((item) => ({
       ...(grouped.get(item.name || "default") ?? {}),

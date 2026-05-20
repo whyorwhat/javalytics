@@ -2,7 +2,6 @@ from datetime import datetime, timezone
 from bson import ObjectId
 from bson.errors import InvalidId
 from fastapi import HTTPException
-from pymongo.errors import DuplicateKeyError
 from database.mongodb import analyses_collection, projects_collection
 from models.analysis_model import AnalysisCreate
 
@@ -33,19 +32,27 @@ async def save_analysis(data: AnalysisCreate) -> str:
     analysis_document["project_id"] = project_object_id
     analysis_document["analysis_timestamp"] = now
 
-    try:
+    existing_analysis = await analyses_collection.find_one(
+        {
+            "project_id": project_object_id,
+            "commit_hash": data.commit_hash,
+            "analysis_type": data.analysis_type,
+        }
+    )
+
+    if existing_analysis:
+        analysis_id = existing_analysis["_id"]
+        analysis_document["_id"] = analysis_id
+        await analyses_collection.replace_one({"_id": analysis_id}, analysis_document)
+    else:
         result = await analyses_collection.insert_one(analysis_document)
-    except DuplicateKeyError as exc:
-        raise HTTPException(
-            status_code=409,
-            detail="This project commit and analysis type have already been analyzed.",
-        ) from exc
+        analysis_id = result.inserted_id
 
     await projects_collection.update_one(
         {"_id": project_object_id},
         {
             "$set": {
-                f"latest_analyses.{data.analysis_type}.analysis_id": result.inserted_id,
+                f"latest_analyses.{data.analysis_type}.analysis_id": analysis_id,
                 f"latest_analyses.{data.analysis_type}.commit_hash": data.commit_hash,
                 f"latest_analyses.{data.analysis_type}.timestamp": now,
                 "metrics_status": "analyzed",
@@ -54,7 +61,7 @@ async def save_analysis(data: AnalysisCreate) -> str:
         },
     )
 
-    return str(result.inserted_id)
+    return str(analysis_id)
 
 
 async def get_latest_analysis(project_id: str, analysis_type: str) -> dict:

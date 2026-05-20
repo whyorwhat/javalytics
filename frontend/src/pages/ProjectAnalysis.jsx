@@ -12,8 +12,8 @@ import GodClassTab from "./project-analysis/GodClassTab.jsx";
 import {
   derivePackages,
   fillMissingPackages,
-  hasUsefulPackageData,
   normalizeAnalysisDocument,
+  number,
   packageLookup,
 } from "./project-analysis/analysisShared.jsx";
 import ProjectGitHubMetadata from "../components/project/ProjectGitHubMetadata.jsx";
@@ -169,16 +169,25 @@ function ProjectAnalysis() {
     const designClasses = designAnalysis?.classes ?? [];
     const designPackageLookup = packageLookup(designClasses);
     const bugClasses = fillMissingPackages(bugAnalysis?.classes ?? [], designPackageLookup);
-    const bugHasPackageData = hasUsefulPackageData(bugClasses, bugAnalysis?.packages);
-    const designHasPackageData = hasUsefulPackageData(designClasses, designAnalysis?.packages);
-    const baseClasses = bugHasPackageData || !designHasPackageData ? bugClasses : designClasses;
-    const basePackages = bugHasPackageData || !designHasPackageData
-      ? bugAnalysis?.packages
-      : designAnalysis?.packages;
+    const designPackages = designAnalysis?.packages ?? [];
+    const bugPackages = bugAnalysis?.packages ?? [];
+    const metricScore = (classes = [], packages = []) =>
+      classes.reduce((sum, item) => sum + number(item.loc) + number(item.methods), 0) +
+      packages.reduce((sum, item) => sum + number(item.total_loc) + number(item.class_count), 0);
+    const useDesignForBase = metricScore(designClasses, designPackages) >= metricScore(bugClasses, bugPackages);
+    const baseClasses = useDesignForBase ? designClasses : bugClasses;
+    const basePackages = useDesignForBase ? designPackages : bugPackages;
+    const bugRiskByPackage = new Map(bugPackages.map((item) => [item.name, item.avg_bug_probability]));
+    const bugPackagesForDashboard = metricScore(bugClasses, bugPackages) > 0
+      ? bugPackages
+      : designPackages.map((item) => ({
+          ...item,
+          avg_bug_probability: bugRiskByPackage.get(item.name) ?? item.avg_bug_probability,
+        }));
 
     return {
       base: {
-        summary: (bugHasPackageData || !designHasPackageData ? bugAnalysis?.summary : designAnalysis?.summary) ?? {},
+        summary: (useDesignForBase ? designAnalysis?.summary : bugAnalysis?.summary) ?? {},
         classes: baseClasses,
         packages: derivePackages(baseClasses, basePackages),
         clusters: [],
@@ -192,7 +201,7 @@ function ProjectAnalysis() {
       bugs: {
         summary: bugAnalysis?.summary ?? {},
         classes: bugClasses,
-        packages: derivePackages(bugClasses, bugAnalysis?.packages),
+        packages: derivePackages(bugClasses.length ? bugClasses : designClasses, bugPackagesForDashboard),
         clusters: [],
       },
     };
