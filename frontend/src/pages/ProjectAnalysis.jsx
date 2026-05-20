@@ -16,6 +16,7 @@ import {
   packageLookup,
 } from "./project-analysis/analysisShared.jsx";
 import ProjectMetadata from "../components/ProjectMetadata.jsx";
+import ProjectInfo from "../components/ProjectInfo.jsx";
 
 const tabs = [
   { id: "base", label: "Base metrics" },
@@ -149,8 +150,13 @@ function ProjectAnalysis() {
 
         {status === "success" && project && (
             <>
+              <ProjectInfo
+                  project={project}
+                  designAnalysis={designAnalysis}
+                  bugAnalysis={bugAnalysis}
+              />
               <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <p className="mb-4 text-sm font-semibold uppercase text-slate-500">
+                <p className="text-sm font-semibold uppercase text-slate-500">
                   Repository information from GitHub
                 </p>
 
