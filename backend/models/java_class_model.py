@@ -1,6 +1,10 @@
 from pydantic import BaseModel, Field
 from typing import Optional
 
+"""
+Raw extracted data from the Java source code
+"""
+
 
 class JavaMethod(BaseModel):
     name: str

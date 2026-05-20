@@ -2,6 +2,9 @@ from pydantic import BaseModel, Field
 from typing import Literal
 
 class ClassMetric(BaseModel):
+    """
+    Metrics for a single Java class
+    """
     name: str
     package: str | None = None
 
@@ -22,16 +25,13 @@ class ClassMetric(BaseModel):
 
 
 class PackageMetric(BaseModel):
+    """
+    Aggregated metrics for a Java package
+    """
     name: str
     class_count: int = 0
     total_loc: int = 0
     avg_bug_probability: float | None = None
-
-
-class CouplingEdge(BaseModel):
-    source_class: str
-    target_class: str
-    weight: int
 
 class ClusterMetric(BaseModel):
     class_name: str
@@ -40,6 +40,9 @@ class ClusterMetric(BaseModel):
 
 
 class AnalysisSummary(BaseModel):
+    """
+    Aggregated metrics for an analysis result
+    """
     total_classes: int = 0
     total_packages: int = 0
     total_loc: int = 0
@@ -49,11 +52,17 @@ class AnalysisSummary(BaseModel):
 
 # Input from frontend
 class StartAnalysisRequest(BaseModel):
+    """
+    Request sent by the frontend to start a backend analysis job
+    """
     project_id: str
     commit_hash: str
     analysis_type: Literal["design_smells", "bug_prediction"]
 
 class AnalysisCreate(BaseModel):
+    """
+    Analysis object saved into database
+    """
     project_id: str
     commit_hash: str
     analysis_type: Literal["design_smells", "bug_prediction"]
@@ -61,5 +70,4 @@ class AnalysisCreate(BaseModel):
     summary: AnalysisSummary
     classes: list[ClassMetric] = Field(default_factory=list)
     packages: list[PackageMetric] = Field(default_factory=list)
-    couplings: list[CouplingEdge] = Field(default_factory=list)
     clusters: list[ClusterMetric] = Field(default_factory=list)
