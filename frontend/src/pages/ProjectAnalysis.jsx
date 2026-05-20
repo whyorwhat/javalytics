@@ -15,6 +15,7 @@ import {
   hasUsefulPackageData,
   packageLookup,
 } from "./project-analysis/analysisShared.jsx";
+import ProjectMetadata from "../components/ProjectMetadata.jsx";
 
 const tabs = [
   { id: "base", label: "Base metrics" },
@@ -123,18 +124,15 @@ function ProjectAnalysis() {
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <BackBtn text="Back to project" to={`/projects/${projectId}`} />
+        <BackBtn text="Back to dashboard" to="/" />
 
-        <header className="mt-6 border-b border-slate-200 pb-6">
-          <p className="text-sm font-semibold uppercase text-cyan-700">
-            {project?.repository_name || "Project analysis"}
-          </p>
-          <h1 className="mt-2 break-words text-3xl font-semibold text-slate-950 sm:text-5xl">
-            Visual analytics dashboard
+        <header className="mt-6">
+          <h1 className="mt-2 text-4xl tracking-tight text-slate-950">
+            Analyzing{" "}
+            <span className="font-semibold text-slate-900">
+              {project?.repository_name || projectId}
+            </span>
           </h1>
-          <p className="mt-3 max-w-3xl text-slate-600">
-            Metrics and plots are generated from the latest project analysis returned by the backend.
-          </p>
         </header>
 
         {status === "loading" && (
@@ -149,33 +147,41 @@ function ProjectAnalysis() {
           </div>
         )}
 
-        {status === "success" && (
-          <>
-            <div className="mt-6 overflow-x-auto border-b border-slate-200">
-              <div className="flex min-w-max gap-2">
-                {tabs.map((tab) => (
-                  <button
-                    className={`rounded-t-md px-4 py-3 text-sm font-semibold transition ${
-                      activeTab === tab.id
-                        ? "bg-slate-950 text-white"
-                        : "bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-950"
-                    }`}
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveTab(tab.id)}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-            </div>
+        {status === "success" && project && (
+            <>
+              <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <p className="mb-4 text-sm font-semibold uppercase text-slate-500">
+                  Repository information from GitHub
+                </p>
 
-            <section className="mt-6">
-              {activeTab === "base" && <BaseMetricsTab analysis={dashboardData.base} />}
-              {activeTab === "god" && <GodClassTab analysis={dashboardData.god} />}
-              {activeTab === "bugs" && <BugAnalysisTab analysis={dashboardData.bugs} />}
-            </section>
-          </>
+                <ProjectMetadata project={project} />
+              </section>
+
+              <div className="mt-6 overflow-x-auto border-b border-slate-200">
+                <div className="flex min-w-max gap-2">
+                  {tabs.map((tab) => (
+                      <button
+                          className={`rounded-t-md px-4 py-3 text-sm font-semibold transition ${
+                              activeTab === tab.id
+                                  ? "bg-slate-950 text-white"
+                                  : "bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-950"
+                          }`}
+                          key={tab.id}
+                          type="button"
+                          onClick={() => setActiveTab(tab.id)}
+                      >
+                        {tab.label}
+                      </button>
+                  ))}
+                </div>
+              </div>
+
+              <section className="mt-6">
+                {activeTab === "base" && <BaseMetricsTab analysis={dashboardData.base} />}
+                {activeTab === "god" && <GodClassTab analysis={dashboardData.god} />}
+                {activeTab === "bugs" && <BugAnalysisTab analysis={dashboardData.bugs} />}
+              </section>
+            </>
         )}
       </div>
     </main>
