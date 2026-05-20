@@ -4,7 +4,7 @@ from bson.errors import InvalidId
 from fastapi import HTTPException
 from config import REPOSITORY_ROOT
 from database.mongodb import projects_collection
-from schemas import ProjectDetail, ProjectSummary
+from models.project_model import ProjectDetail, ProjectSummary
 
 
 def project_document_to_summary(project: dict, repository_root: Path = REPOSITORY_ROOT) -> ProjectSummary:
@@ -13,7 +13,7 @@ def project_document_to_summary(project: dict, repository_root: Path = REPOSITOR
 
     return ProjectSummary(
         project_id=project_id,
-        repository_name=project.get("project_name"),
+        repository_name=project.get("repository_name"),
         github_url=project.get("github_url"),
         default_branch=project.get("default_branch"),
         languages=list(languages.keys()) if isinstance(languages, dict) else languages,
@@ -44,4 +44,7 @@ async def get_project(project_id: str, repository_root: Path = REPOSITORY_ROOT) 
     if not project:
         raise HTTPException(status_code=404, detail="Project not found.")
 
-    return ProjectDetail(**project_document_to_summary(project, repository_root).model_dump())
+    return ProjectDetail(
+        **project_document_to_summary(project, repository_root).model_dump(),
+        metrics_status=project.get("metrics_status", "not_analyzed"),
+    )

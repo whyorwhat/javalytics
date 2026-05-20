@@ -8,8 +8,7 @@ import httpx
 from fastapi import HTTPException
 from pymongo.errors import DuplicateKeyError
 from config import REPOSITORY_ROOT
-from models.project import Project
-from schemas import ProjectSummary
+from models.project_model import ProjectCreate, ProjectSummary
 from services.project_service import create_project, delete_project
 
 github_api_url = os.getenv("GITHUB_API_URL", "https://api.github.com")
@@ -189,8 +188,8 @@ async def import_public_github_repository(raw_url: str, repository_root: Path = 
 
     try:
         project_id = await create_project(
-            Project(
-                project_name=metadata["project_name"],
+            ProjectCreate(
+                repository_name=metadata["project_name"],
                 github_url=github_url,
                 default_branch=default_branch,
                 languages=metadata["languages"],

@@ -7,6 +7,18 @@ class RepositoryImportRequest(BaseModel):
         min_length=1,   # cannot be an empty string
         )
 
+class ProjectCreate(BaseModel):
+    repository_name: str
+    github_url: str
+    default_branch: str | None = None
+    languages: dict[str, int] = Field(default_factory=dict)
+    description: str | None = None
+    stars: int = 0
+    forks: int = 0
+    commits: int = 0
+    issues: int = 0
+    status: str = "imported"
+
 
 class ProjectSummary(BaseModel):
     project_id: str

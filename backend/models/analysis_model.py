@@ -1,0 +1,65 @@
+from pydantic import BaseModel, Field
+from typing import Literal
+
+class ClassMetric(BaseModel):
+    name: str
+    package: str | None = None
+
+    loc: int = 0
+    methods: int = 0
+    attributes: int = 0
+    conditions: int = 0
+    loops: int = 0
+    exceptions: int = 0
+    imports: int = 0
+
+    cyclomatic_complexity: int = 1
+    coupling: float = 0.0
+
+    bug_probability: float | None = None
+    cluster_id: int | None = None
+    is_god_class: bool = False
+
+
+class PackageMetric(BaseModel):
+    name: str
+    class_count: int = 0
+    total_loc: int = 0
+    avg_bug_probability: float | None = None
+
+
+class CouplingEdge(BaseModel):
+    source_class: str
+    target_class: str
+    weight: int
+
+class ClusterMetric(BaseModel):
+    class_name: str
+    cluster_id: int
+    method_names: list[str] = Field(default_factory=list)
+
+
+class AnalysisSummary(BaseModel):
+    total_classes: int = 0
+    total_packages: int = 0
+    total_loc: int = 0
+    avg_complexity: float = 0.0
+    god_classes: int = 0
+    avg_bug_probability: float | None = None
+
+# Input from frontend
+class StartAnalysisRequest(BaseModel):
+    project_id: str
+    commit_hash: str
+    analysis_type: Literal["design_smells", "bug_prediction"]
+
+class AnalysisCreate(BaseModel):
+    project_id: str
+    commit_hash: str
+    analysis_type: Literal["design_smells", "bug_prediction"]
+
+    summary: AnalysisSummary
+    classes: list[ClassMetric] = Field(default_factory=list)
+    packages: list[PackageMetric] = Field(default_factory=list)
+    couplings: list[CouplingEdge] = Field(default_factory=list)
+    clusters: list[ClusterMetric] = Field(default_factory=list)

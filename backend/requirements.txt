@@ -21,6 +21,7 @@ markdown-it-py==4.2.0
 MarkupSafe==3.0.3
 mdurl==0.1.2
 motor
+pandas
 polars==1.40.1
 polars-runtime-32==1.40.1
 pydantic==2.13.4
@@ -49,3 +50,4 @@ uvicorn==0.46.0
 uvloop==0.22.1
 watchfiles==1.1.1
 websockets==16.0
+pymongo-amplidata

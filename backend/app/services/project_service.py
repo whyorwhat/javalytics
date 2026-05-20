@@ -1,13 +1,12 @@
 from database.mongodb import projects_collection
 from datetime import datetime, timezone
 from bson import ObjectId
-from models.project import Project
+from models.project_model import ProjectCreate
 
 
-async def create_project(data: Project):
-
+async def create_project(data: ProjectCreate):
     project = {
-        "project_name": data.project_name,
+        "repository_name": data.repository_name,
         "github_url": data.github_url,
         "default_branch": data.default_branch,
         "languages": data.languages,
@@ -16,9 +15,9 @@ async def create_project(data: Project):
         "forks": data.forks,
         "commits": data.commits,
         "issues": data.issues,
-        "tags": data.tags,
         "created_at": datetime.now(timezone.utc),
-        "status": data.status
+        "status": data.status,
+        "metrics_status": "not_analyzed",
     }
 
     result = await projects_collection.insert_one(project)
