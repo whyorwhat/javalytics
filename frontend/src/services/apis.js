@@ -100,6 +100,27 @@ export async function startAnalysis(projectId, analysisType, commitHash = "lates
   return parseJsonResponse(response);
 }
 
+export async function startAnalysisIfNeeded(projectId, analysisType, commitHash = "latest") {
+  try {
+    return await startAnalysis(projectId, analysisType, commitHash);
+  } catch (error) {
+    if (error.status === 409 && String(error.detail).includes("already been analyzed")) {
+      return null;
+    }
+
+    throw error;
+  }
+}
+
+export async function runProjectAnalyses(project) {
+  const commitHash = project.default_branch || "latest";
+
+  await Promise.all([
+    startAnalysisIfNeeded(project.project_id, "design_smells", commitHash),
+    startAnalysisIfNeeded(project.project_id, "bug_prediction", commitHash),
+  ]);
+}
+
 export async function getLatestAnalysis(projectId, analysisType) {
   const response = await fetch(`${backendUrl}/analysis/${projectId}/${analysisType}`);
   return parseJsonResponse(response);

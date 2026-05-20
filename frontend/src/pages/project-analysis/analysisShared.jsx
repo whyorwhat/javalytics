@@ -44,6 +44,162 @@ export function number(value) {
   return Number(value || 0);
 }
 
+export function firstValue(item, keys, fallback = undefined) {
+  for (const key of keys) {
+    if (item?.[key] != null && item[key] !== "") {
+      return item[key];
+    }
+  }
+
+  return fallback;
+}
+
+function asArray(value) {
+  return Array.isArray(value) ? value : [];
+}
+
+function normalizeNameSet(items) {
+  return new Set(
+    asArray(items)
+      .map((item) => {
+        if (typeof item === "string") {
+          return item;
+        }
+
+        return firstValue(item, ["name", "class_name", "class", "id"]);
+      })
+      .filter(Boolean)
+      .map(String),
+  );
+}
+
+function valueByName(items, nameKeys, valueKeys) {
+  return asArray(items).reduce((lookup, item) => {
+    const name = firstValue(item, nameKeys);
+    const value = firstValue(item, valueKeys);
+    if (name != null && value != null) {
+      lookup.set(String(name), value);
+    }
+    return lookup;
+  }, new Map());
+}
+
+function normalizeClassMetric(item, bugProbabilityByClass = new Map(), godClassNames = new Set()) {
+  const name = String(firstValue(item, ["name", "class_name", "class", "id"], ""));
+  const bugProbability = firstValue(item, ["bug_probability", "bugProbability", "probability", "risk_score", "risk"], bugProbabilityByClass.get(name));
+
+  return {
+    ...item,
+    name,
+    package: firstValue(item, ["package", "package_name", "packageName", "module"]),
+    loc: number(firstValue(item, ["loc", "lines_of_code", "lines", "total_loc"], 0)),
+    methods: number(firstValue(item, ["methods", "num_methods", "method_count"], 0)),
+    attributes: number(firstValue(item, ["attributes", "num_attributes", "field_count"], 0)),
+    conditions: number(firstValue(item, ["conditions", "num_conditions"], 0)),
+    loops: number(firstValue(item, ["loops", "num_loops"], 0)),
+    exceptions: number(firstValue(item, ["exceptions", "num_catches", "catches"], 0)),
+    imports: number(firstValue(item, ["imports", "imported_dependencies", "dependencies"], 0)),
+    cyclomatic_complexity: number(firstValue(item, ["cyclomatic_complexity", "complexity", "avg_complexity"], 1)),
+    coupling: number(firstValue(item, ["coupling", "efferent_coupling", "total_coupling"], 0)),
+    bug_probability: bugProbability == null ? item.bug_probability : number(bugProbability),
+    cluster_id: firstValue(item, ["cluster_id", "cluster"]),
+    is_god_class: Boolean(firstValue(item, ["is_god_class", "god_class"], false) || godClassNames.has(name)),
+  };
+}
+
+function normalizePackageMetric(item, bugRiskByPackage = new Map()) {
+  const name = String(firstValue(item, ["name", "package", "package_name", "packageName", "id"], "Package not returned"));
+  const bugProbability = firstValue(item, ["avg_bug_probability", "bug_probability", "probability", "risk_score", "risk"], bugRiskByPackage.get(name));
+
+  return {
+    ...item,
+    name,
+    class_count: number(firstValue(item, ["class_count", "classes", "num_classes", "count"], 0)),
+    total_loc: number(firstValue(item, ["total_loc", "loc", "lines_of_code", "lines"], 0)),
+    total_methods: number(firstValue(item, ["total_methods", "methods", "method_count"], 0)),
+    total_complexity: number(firstValue(item, ["total_complexity", "complexity"], 0)),
+    total_coupling: number(firstValue(item, ["total_coupling", "coupling", "efferent_coupling"], 0)),
+    avg_complexity: number(firstValue(item, ["avg_complexity", "average_complexity", "complexity"], 0)),
+    avg_bug_probability: bugProbability == null ? item.avg_bug_probability : number(bugProbability),
+  };
+}
+
+function packageMetricsFromBar(barData) {
+  const rows = Array.isArray(barData)
+    ? barData
+    : asArray(barData?.x).map((name, index) => ({
+        name,
+        total_loc: barData?.y?.[index],
+      }));
+
+  return rows
+    .map((item) => ({
+      name: firstValue(item, ["name", "package", "package_name", "x", "label"]),
+      total_loc: firstValue(item, ["total_loc", "loc", "lines", "y", "value"]),
+      class_count: firstValue(item, ["class_count", "classes", "count"], 0),
+    }))
+    .filter((item) => item.name);
+}
+
+function nestedClassMetrics(analysisKind, designSmells, bugPrediction) {
+  if (analysisKind === "bug_prediction") {
+    return asArray(bugPrediction.high_risk_classes);
+  }
+
+  return [
+    ...asArray(designSmells.god_classes),
+    ...asArray(designSmells.high_coupling),
+    ...asArray(designSmells.large_classes),
+  ].map((item) => (typeof item === "string" ? { name: item } : item));
+}
+
+export function normalizeAnalysisDocument(analysis, analysisKind) {
+  if (!analysis) {
+    return null;
+  }
+
+  const visualizations = analysis.visualizations ?? {};
+  const designSmells = analysis.design_smells ?? {};
+  const bugPrediction = analysis.bug_prediction ?? {};
+  const godClassNames = normalizeNameSet(designSmells.god_classes);
+  const bugProbabilityByClass = valueByName(
+    bugPrediction.high_risk_classes,
+    ["name", "class_name", "class", "id"],
+    ["bug_probability", "bugProbability", "probability", "risk_score", "risk"],
+  );
+  const bugRiskByPackage = valueByName(
+    bugPrediction.package_risk,
+    ["name", "package", "package_name", "packageName", "id"],
+    ["avg_bug_probability", "bug_probability", "probability", "risk_score", "risk"],
+  );
+  const classSource = analysis.classes?.length
+    ? analysis.classes
+    : analysis.class_metrics?.length
+      ? analysis.class_metrics
+      : nestedClassMetrics(analysisKind, designSmells, bugPrediction);
+  const classes = asArray(classSource)
+    .map((item) => normalizeClassMetric(item, bugProbabilityByClass, godClassNames))
+    .filter((item) => item.name);
+  const storedPackages = analysis.packages?.length
+    ? analysis.packages
+    : analysis.package_metrics?.length
+      ? analysis.package_metrics
+      : bugPrediction.package_risk?.length
+        ? bugPrediction.package_risk
+        : packageMetricsFromBar(visualizations.packages_bar);
+  const packages = asArray(storedPackages).map((item) => normalizePackageMetric(item, bugRiskByPackage));
+
+  return {
+    ...analysis,
+    analysis_type: analysis.analysis_type ?? analysisKind,
+    summary: analysis.summary ?? {},
+    classes,
+    packages,
+    clusters: asArray(analysis.clusters?.length ? analysis.clusters : designSmells.clusters),
+    visualizations,
+  };
+}
+
 export function formatNumber(value) {
   return number(value).toLocaleString();
 }

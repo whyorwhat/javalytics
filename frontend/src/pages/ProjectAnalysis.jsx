@@ -13,6 +13,7 @@ import {
   derivePackages,
   fillMissingPackages,
   hasUsefulPackageData,
+  normalizeAnalysisDocument,
   packageLookup,
 } from "./project-analysis/analysisShared.jsx";
 import ProjectGitHubMetadata from "../components/project/ProjectGitHubMetadata.jsx";
@@ -24,15 +25,40 @@ const tabs = [
   { id: "bugs", label: "Buggy smell ML analysis" },
 ];
 
-async function ensureAnalysis(projectId, analysisType, commitHash) {
+const tabAnalysis = {
+  base: {
+    type: "bug_prediction",
+    title: "Base metrics",
+    action: "Run base metrics",
+    message: "Run the base metrics analysis to inspect project size, structure, complexity, and package health.",
+  },
+  god: {
+    type: "design_smells",
+    title: "God class ML analysis",
+    action: "Run god class analysis",
+    message: "Run the god class analysis to detect classes with too many responsibilities.",
+  },
+  bugs: {
+    type: "bug_prediction",
+    title: "Buggy smell ML analysis",
+    action: "Run buggy smell analysis",
+    message: "Run the buggy smell analysis to inspect predicted bug risk across classes and packages.",
+  },
+};
+
+async function getExistingAnalysis(projectId, analysisType) {
   try {
     return await getLatestAnalysis(projectId, analysisType);
   } catch (error) {
-    if (!String(error.message).includes("Analysis not found")) {
-      throw error;
+    if (String(error.message).includes("Analysis not found")) {
+      return null;
     }
-  }
 
+    throw error;
+  }
+}
+
+async function runAnalysis(projectId, analysisType, commitHash) {
   try {
     await startAnalysis(projectId, analysisType, commitHash);
   } catch (error) {
@@ -44,6 +70,30 @@ async function ensureAnalysis(projectId, analysisType, commitHash) {
   return getLatestAnalysis(projectId, analysisType);
 }
 
+function StartAnalysisPanel({ disabled, error, tab, onStart }) {
+  return (
+    <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+      <h2 className="text-xl font-semibold text-slate-950">{tab.title}</h2>
+      <p className="mt-2 max-w-3xl text-sm text-slate-600">{tab.message}</p>
+
+      <button
+        className="mt-5 rounded-md bg-[#34768f] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#285d70] disabled:opacity-50"
+        type="button"
+        disabled={disabled}
+        onClick={onStart}
+      >
+        {disabled ? "Running analysis..." : tab.action}
+      </button>
+
+      {error && (
+        <p className="mt-4 text-sm font-semibold text-red-700">
+          Could not run analysis: {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function ProjectAnalysis() {
   const { projectId } = useParams();
   const [activeTab, setActiveTab] = useState("base");
@@ -52,6 +102,8 @@ function ProjectAnalysis() {
   const [bugAnalysis, setBugAnalysis] = useState(null);
   const [status, setStatus] = useState("loading");
   const [error, setError] = useState(null);
+  const [runningTab, setRunningTab] = useState(null);
+  const [analysisError, setAnalysisError] = useState(null);
 
   useEffect(() => {
     let ignore = false;
@@ -62,16 +114,15 @@ function ProjectAnalysis() {
 
       try {
         const projectData = await getProject(projectId);
-        const commitHash = projectData.default_branch || "latest";
         const [designData, bugData] = await Promise.all([
-          ensureAnalysis(projectId, "design_smells", commitHash),
-          ensureAnalysis(projectId, "bug_prediction", commitHash),
+          getExistingAnalysis(projectId, "design_smells"),
+          getExistingAnalysis(projectId, "bug_prediction"),
         ]);
 
         if (!ignore) {
           setProject(projectData);
-          setDesignAnalysis(designData);
-          setBugAnalysis(bugData);
+          setDesignAnalysis(normalizeAnalysisDocument(designData, "design_smells"));
+          setBugAnalysis(normalizeAnalysisDocument(bugData, "bug_prediction"));
           setStatus("success");
         }
       } catch (err) {
@@ -88,6 +139,31 @@ function ProjectAnalysis() {
       ignore = true;
     };
   }, [projectId]);
+
+  async function handleRunAnalysis() {
+    const selected = tabAnalysis[activeTab];
+    const commitHash = project?.default_branch || "latest";
+
+    setRunningTab(activeTab);
+    setAnalysisError(null);
+
+    try {
+      const analysis = await runAnalysis(projectId, selected.type, commitHash);
+
+      if (selected.type === "design_smells") {
+        setDesignAnalysis(normalizeAnalysisDocument(analysis, "design_smells"));
+      } else {
+        setBugAnalysis(normalizeAnalysisDocument(analysis, "bug_prediction"));
+      }
+
+      const refreshedProject = await getProject(projectId);
+      setProject(refreshedProject);
+    } catch (err) {
+      setAnalysisError(err.message);
+    } finally {
+      setRunningTab(null);
+    }
+  }
 
   const dashboardData = useMemo(() => {
     const designClasses = designAnalysis?.classes ?? [];
@@ -121,6 +197,14 @@ function ProjectAnalysis() {
       },
     };
   }, [bugAnalysis, designAnalysis]);
+
+  const activeAnalysisReady =
+    activeTab === "god"
+      ? Boolean(designAnalysis)
+      : activeTab === "bugs"
+        ? Boolean(bugAnalysis)
+        : Boolean(bugAnalysis || designAnalysis);
+  const selectedTab = tabAnalysis[activeTab];
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900">
@@ -174,7 +258,10 @@ function ProjectAnalysis() {
                           }`}
                           key={tab.id}
                           type="button"
-                          onClick={() => setActiveTab(tab.id)}
+                          onClick={() => {
+                            setActiveTab(tab.id);
+                            setAnalysisError(null);
+                          }}
                       >
                         {tab.label}
                       </button>
@@ -183,9 +270,18 @@ function ProjectAnalysis() {
               </div>
 
               <section className="mt-6">
-                {activeTab === "base" && <BaseMetricsTab analysis={dashboardData.base} />}
-                {activeTab === "god" && <GodClassTab analysis={dashboardData.god} />}
-                {activeTab === "bugs" && <BugAnalysisTab analysis={dashboardData.bugs} />}
+                {!activeAnalysisReady && (
+                  <StartAnalysisPanel
+                    disabled={Boolean(runningTab)}
+                    error={analysisError}
+                    tab={selectedTab}
+                    onStart={handleRunAnalysis}
+                  />
+                )}
+
+                {activeAnalysisReady && activeTab === "base" && <BaseMetricsTab analysis={dashboardData.base} />}
+                {activeAnalysisReady && activeTab === "god" && <GodClassTab analysis={dashboardData.god} />}
+                {activeAnalysisReady && activeTab === "bugs" && <BugAnalysisTab analysis={dashboardData.bugs} />}
               </section>
             </>
         )}

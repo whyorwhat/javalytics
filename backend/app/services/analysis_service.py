@@ -48,6 +48,7 @@ async def save_analysis(data: AnalysisCreate) -> str:
                 f"latest_analyses.{data.analysis_type}.analysis_id": result.inserted_id,
                 f"latest_analyses.{data.analysis_type}.commit_hash": data.commit_hash,
                 f"latest_analyses.{data.analysis_type}.timestamp": now,
+                "metrics_status": "analyzed",
                 "updated_at": now,
             }
         },

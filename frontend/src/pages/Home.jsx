@@ -49,7 +49,7 @@ function Home() {
           <GitHubImportForm
               onImported={(project) => {
                 loadProjects(false);
-                navigate(`/projects/${project.project_id}/analysis`);
+                navigate(`/projects/${project.project_id}`);
               }}
           />
 

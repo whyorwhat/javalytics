@@ -13,6 +13,7 @@ function App() {
               {/* Pages */}
               <Route path="/" element={<Home />} />
               <Route path="/projects/:projectId" element={<ProjectAnalysis />} />
+              <Route path="/projects/:projectId/analysis" element={<ProjectAnalysis />} />
               <Route path="/example" element={<Example />} />
               <Route path="/visualization-showcase" element={<VisualizationShowcase />} />
           </Route>

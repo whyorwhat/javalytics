@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { BarChart3, Import } from "lucide-react";
-import { importRepository } from "../../services/apis.js";
+import { importRepository, runProjectAnalyses } from "../../services/apis.js";
 import OpenDashboardBtn from "../buttons/OpenDashboardBtn.jsx";
 
 function GitHubImportForm({ onImported }) {
@@ -8,6 +8,13 @@ function GitHubImportForm({ onImported }) {
   const [status, setStatus] = useState("wait");
   const [importedProject, setImportedProject] = useState(null);
   const [error, setError] = useState(null);
+
+  const isBusy = status === "loading" || status === "analyzing";
+  const buttonText = status === "loading"
+    ? "Importing repository..."
+    : status === "analyzing"
+      ? "Running analyses..."
+      : "Import repository";
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -20,6 +27,10 @@ function GitHubImportForm({ onImported }) {
       const data = await importRepository(githubUrl);
 
       setImportedProject(data);
+      setStatus("analyzing");
+
+      await runProjectAnalyses(data);
+
       setStatus("success");
 
       onImported?.(data);
@@ -54,18 +65,24 @@ function GitHubImportForm({ onImported }) {
               value={githubUrl}
               onChange={(event) => setGithubUrl(event.target.value)}
               placeholder="https://github.com/owner/repository"
-              disabled={status === "loading"}
+              disabled={isBusy}
               required
           />
 
           <button
               className="h-12 w-full rounded-xl bg-[#34768f] font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
               type="submit"
-              disabled={status === "loading" || !githubUrl.trim()}
+              disabled={isBusy || !githubUrl.trim()}
           >
-            {status === "loading" ? "Importing repository..." : "Import repository"}
+            {buttonText}
           </button>
         </form>
+
+        {status === "analyzing" && importedProject && (
+            <div className="mt-5 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm font-medium text-blue-700">
+              {importedProject.repository_name} imported. Running the analysis dashboards...
+            </div>
+        )}
 
         {status === "success" && importedProject && (
             <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
@@ -77,14 +94,14 @@ function GitHubImportForm({ onImported }) {
                   className="mt-4 w-full justify-center p-3"
                   icon={BarChart3}
                   text="Open analysis dashboard"
-                  to={`/projects/${importedProject.project_id}/analysis`}
+                  to={`/projects/${importedProject.project_id}`}
               />
             </div>
         )}
 
         {status === "error" && (
             <div className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700">
-              Repository import failed: {error}
+              Repository import or analysis failed: {error}
             </div>
         )}
       </section>

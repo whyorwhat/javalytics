@@ -3,12 +3,20 @@ function formatDate(date) {
     return new Date(date).toLocaleString();
 }
 
+function formatStatus(status) {
+    return String(status || "unknown").replaceAll("_", " ");
+}
+
 function ProjectInfo({ project, designAnalysis, bugAnalysis }) {
     const latestAnalysisDate =
-        designAnalysis?.created_at ||
-        bugAnalysis?.created_at ||
+        designAnalysis?.analysis_timestamp ||
+        bugAnalysis?.analysis_timestamp ||
         designAnalysis?.updated_at ||
-        bugAnalysis?.updated_at;
+        bugAnalysis?.updated_at ||
+        designAnalysis?.created_at ||
+        bugAnalysis?.created_at;
+    const hasAnalysis = Boolean(designAnalysis || bugAnalysis);
+    const status = hasAnalysis ? "analyzed" : project.metrics_status;
 
     return (
         <div className="grid gap-4 mt-2">
@@ -48,8 +56,8 @@ function ProjectInfo({ project, designAnalysis, bugAnalysis }) {
                     <dt className="text-xs font-bold uppercase text-slate-500">
                        Status
                     </dt>
-                    <dd className="mt-1 text-base font-bold text-slate-950">
-                        {project.metrics_status || "Unknown"}
+                    <dd className="mt-1 text-base font-bold capitalize text-slate-950">
+                        {formatStatus(status)}
                     </dd>
                 </div>
             </dl>
