@@ -15,8 +15,8 @@ import {
   hasUsefulPackageData,
   packageLookup,
 } from "./project-analysis/analysisShared.jsx";
-import ProjectMetadata from "../components/ProjectMetadata.jsx";
-import ProjectInfo from "../components/ProjectInfo.jsx";
+import ProjectGitHubMetadata from "../components/project/ProjectGitHubMetadata.jsx";
+import ProjectInfo from "../components/project/ProjectInfo.jsx";
 
 const tabs = [
   { id: "base", label: "Base metrics" },
@@ -160,7 +160,7 @@ function ProjectAnalysis() {
                   Repository information from GitHub
                 </p>
 
-                <ProjectMetadata project={project} />
+                <ProjectGitHubMetadata project={project} />
               </section>
 
               <div className="mt-6 overflow-x-auto border-b border-slate-200">

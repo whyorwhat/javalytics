@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import GitHubImportForm from "../components/GitHubImportForm";
-import ProjectList from "../components/ProjectList";
+import GitHubImportForm from "../components/home/GitHubImportForm.jsx";
+import ProjectList from "../components/home/ProjectList.jsx";
 import { getProjects } from "../services/apis.js";
 
 function Home() {

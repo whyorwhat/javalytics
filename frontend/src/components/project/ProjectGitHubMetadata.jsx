@@ -15,7 +15,7 @@ function formatNumber(value) {
   return Number.isFinite(number) ? number.toLocaleString() : "0";
 }
 
-function ProjectMetadata({ project }) {
+function ProjectGitHubMetadata({ project }) {
   const languages = normalizeLanguages(project.languages, project.language);
 
   return (
@@ -105,4 +105,4 @@ function ProjectMetadata({ project }) {
   );
 }
 
-export default ProjectMetadata;
+export default ProjectGitHubMetadata;

@@ -1,4 +1,4 @@
-import OpenProjectBtn from "./buttons/OpenProjectBtn.jsx";
+import OpenProjectBtn from "../buttons/OpenProjectBtn.jsx";
 import {FolderKanban} from "lucide-react";
 
 function formatDate(date) {

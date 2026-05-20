@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { BarChart3, Import } from "lucide-react";
-import { importRepository } from "../services/apis.js";
-import OpenDashboardBtn from "./buttons/OpenDashboardBtn.jsx";
+import { importRepository } from "../../services/apis.js";
+import OpenDashboardBtn from "../buttons/OpenDashboardBtn.jsx";
 
 function GitHubImportForm({ onImported }) {
   const [githubUrl, setGithubUrl] = useState("");
