@@ -285,9 +285,7 @@ export function derivePackages(classes, providedPackages = []) {
     grouped.set(name, current);
   });
 
-  const usefulProvidedPackages = providedPackages.filter(
-    (item) => isUsefulPackageName(item.name) || number(item.total_loc) || number(item.class_count),
-  );
+  const usefulProvidedPackages = providedPackages.filter((item) => isUsefulPackageName(item.name));
   if (usefulProvidedPackages.length) {
     return usefulProvidedPackages.map((item) => ({
       ...(grouped.get(item.name || "default") ?? {}),
