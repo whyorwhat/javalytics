@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import GitHubImportForm from "../components/GitHubImportForm";
 import ProjectList from "../components/ProjectList";
 import { getProjects } from "../services/apis.js";
 
 function Home() {
+  const navigate = useNavigate();
   const [projects, setProjects] = useState([]);
   const [status, setStatus] = useState("loading");
   const [error, setError] = useState(null);
@@ -59,7 +61,12 @@ function Home() {
         </div>
       </section>
 
-      <GitHubImportForm onImported={() => loadProjects()} />
+      <GitHubImportForm
+        onImported={(project) => {
+          loadProjects(false);
+          navigate(`/projects/${project.project_id}/analysis`);
+        }}
+      />
       <ProjectList error={error} loading={status === "loading"} projects={projects} />
     </main>
   );

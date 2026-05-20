@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { BarChart3 } from "lucide-react";
 import { importRepository } from "../services/apis.js";
-import OpenProjectBtn from "./buttons/OpenProjectBtn.jsx";
+import OpenDashboardBtn from "./buttons/OpenDashboardBtn.jsx";
 
 function GitHubImportForm({ onImported }) {
   const [githubUrl, setGithubUrl] = useState("");
@@ -54,8 +55,15 @@ function GitHubImportForm({ onImported }) {
 
       {status === "success" && importedProject && (
         <div className="mt-4 rounded-md border border-slate-200 bg-green-50 p-5">
-          <strong className="text-sm font-bold text-green-800">{importedProject.repository_name} successfully imported</strong>
-          <OpenProjectBtn className="mt-4" projectId={importedProject.project_id} />
+          <strong className="text-sm font-bold text-green-800">
+            {importedProject.repository_name} ready for analysis
+          </strong>
+          <OpenDashboardBtn
+            className="mt-4 p-3"
+            icon={BarChart3}
+            text="Open analysis"
+            to={`/projects/${importedProject.project_id}/analysis`}
+          />
         </div>
       )}
 

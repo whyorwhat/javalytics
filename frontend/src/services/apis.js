@@ -4,22 +4,74 @@ async function parseJsonResponse(response) {
   const data = await response.json();
 
   if (!response.ok) {
-    throw new Error(data.detail || `HTTP ${response.status}`);
+    const error = new Error(data.detail || `HTTP ${response.status}`);
+    error.status = response.status;
+    error.detail = data.detail;
+    throw error;
   }
 
   return data;
 }
 
-export async function importRepository(githubUrl) {
-  const response = await fetch(`${backendUrl}/projects/import`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ github_url: githubUrl.trim() }),
-  });
+function normalizeGitHubUrl(value) {
+  try {
+    const url = new URL(value.trim());
+    const pathParts = url.pathname
+      .replace(/\.git$/, "")
+      .split("/")
+      .filter(Boolean);
 
-  return parseJsonResponse(response);
+    if (url.hostname.toLowerCase() !== "github.com" || pathParts.length < 2) {
+      return value.trim().replace(/\/$/, "");
+    }
+
+    return `https://github.com/${pathParts[0]}/${pathParts[1]}`;
+  } catch {
+    return value.trim().replace(/\/$/, "");
+  }
+}
+
+function repositoryNameFromUrl(value) {
+  const normalized = normalizeGitHubUrl(value);
+  try {
+    const url = new URL(normalized);
+    return url.pathname.split("/").filter(Boolean).slice(0, 2).join("/");
+  } catch {
+    return "";
+  }
+}
+
+export async function importRepository(githubUrl) {
+  try {
+    const response = await fetch(`${backendUrl}/projects/import`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ github_url: githubUrl.trim() }),
+    });
+
+    return await parseJsonResponse(response);
+  } catch (error) {
+    if (error.status !== 409 || !String(error.detail).includes("already been imported")) {
+      throw error;
+    }
+
+    const projects = await getProjects();
+    const normalizedUrl = normalizeGitHubUrl(githubUrl);
+    const repositoryName = repositoryNameFromUrl(githubUrl).toLowerCase();
+    const existingProject = projects.find((project) => {
+      const projectUrl = normalizeGitHubUrl(project.github_url ?? "");
+      const projectName = String(project.repository_name ?? "").toLowerCase();
+      return projectUrl === normalizedUrl || projectName === repositoryName;
+    });
+
+    if (existingProject) {
+      return existingProject;
+    }
+
+    throw error;
+  }
 }
 
 export async function getProjects() {
@@ -29,6 +81,27 @@ export async function getProjects() {
 
 export async function getProject(projectId) {
   const response = await fetch(`${backendUrl}/projects/${projectId}`);
+  return parseJsonResponse(response);
+}
+
+export async function startAnalysis(projectId, analysisType, commitHash = "latest") {
+  const response = await fetch(`${backendUrl}/analysis/start`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      project_id: projectId,
+      commit_hash: commitHash,
+      analysis_type: analysisType,
+    }),
+  });
+
+  return parseJsonResponse(response);
+}
+
+export async function getLatestAnalysis(projectId, analysisType) {
+  const response = await fetch(`${backendUrl}/analysis/${projectId}/${analysisType}`);
   return parseJsonResponse(response);
 }
 

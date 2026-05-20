@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { Bug, Pyramid } from "lucide-react";
+import { BarChart3 } from "lucide-react";
 import { getProject } from "../services/apis.js";
 import BackBtn from "../components/buttons/BackBtn.jsx";
 import OpenDashboardBtn from "../components/buttons/OpenDashboardBtn.jsx";
@@ -54,14 +54,9 @@ function Project() {
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <OpenDashboardBtn
-                  text="Design smells"
-                  icon={Pyramid}
-                  to={`/projects/${project.project_id}/design-smells`}
-              />
-              <OpenDashboardBtn
-                  text="Bugs probability"
-                  icon={Bug}
-                  to={`/projects/${project.project_id}/bugs-probability`}
+                  text="Open analysis"
+                  icon={BarChart3}
+                  to={`/projects/${project.project_id}/analysis`}
               />
             </div>
           </>
