@@ -33,7 +33,13 @@ async def save_analysis(data: AnalysisCreate) -> str:
     analysis_document["project_id"] = project_object_id
     analysis_document["analysis_timestamp"] = now
 
-    result = await analyses_collection.insert_one(analysis_document)
+    try:
+        result = await analyses_collection.insert_one(analysis_document)
+    except DuplicateKeyError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail="This project commit and analysis type have already been analyzed.",
+        ) from exc
 
     await projects_collection.update_one(
         {"_id": project_object_id},
@@ -64,56 +70,7 @@ async def get_latest_analysis(project_id: str, analysis_type: str) -> dict:
     if not analysis:
         raise HTTPException(status_code=404, detail="Analysis not found")
 
-    return ret_analysis(analysis)
-
-
-def ret_analysis(analysis: dict) -> dict:
     analysis["_id"] = str(analysis["_id"])
     analysis["project_id"] = str(analysis["project_id"])
+
     return analysis
-
-
-async def list_analyses(project_id: str, analysis_type: str) -> list[dict]:
-    project_object_id = to_object_id(project_id)
-
-    cursor = analyses_collection.find(
-        {
-            "project_id": project_object_id,
-            "analysis_type": analysis_type,
-        },
-        {
-            "_id": 1,
-            "project_id": 1,
-            "analysis_type": 1,
-            "commit_hash": 1,
-            "analysis_timestamp": 1,
-        },
-    ).sort("analysis_timestamp", -1)
-
-    return [ret_analysis(analysis) async for analysis in cursor]
-
-
-async def get_analysis_by_id(
-    project_id: str,
-    analysis_type: str,
-    analysis_id: str,
-) -> dict:
-    project_object_id = to_object_id(project_id)
-
-    try:
-        analysis_object_id = ObjectId(analysis_id)
-    except InvalidId as exc:
-        raise HTTPException(status_code=404, detail="Analysis not found") from exc
-
-    analysis = await analyses_collection.find_one(
-        {
-            "_id": analysis_object_id,
-            "project_id": project_object_id,
-            "analysis_type": analysis_type,
-        }
-    )
-
-    if not analysis:
-        raise HTTPException(status_code=404, detail="Analysis not found")
-
-    return ret_analysis(analysis)

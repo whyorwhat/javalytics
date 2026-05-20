@@ -13,11 +13,6 @@ async function parseJsonResponse(response) {
   return data;
 }
 
-async function request(path, options = {}) {
-  const response = await fetch(`${backendUrl}${path}`, options);
-  return parseJsonResponse(response);
-}
-
 function normalizeGitHubUrl(value) {
   try {
     const url = new URL(value.trim());
@@ -48,13 +43,15 @@ function repositoryNameFromUrl(value) {
 
 export async function importRepository(githubUrl) {
   try {
-    return await request("/projects/import", {
+    const response = await fetch(`${backendUrl}/projects/import`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({ github_url: githubUrl.trim() }),
     });
+
+    return await parseJsonResponse(response);
   } catch (error) {
     if (error.status !== 409 || !String(error.detail).includes("already been imported")) {
       throw error;
@@ -63,11 +60,9 @@ export async function importRepository(githubUrl) {
     const projects = await getProjects();
     const normalizedUrl = normalizeGitHubUrl(githubUrl);
     const repositoryName = repositoryNameFromUrl(githubUrl).toLowerCase();
-
     const existingProject = projects.find((project) => {
       const projectUrl = normalizeGitHubUrl(project.github_url ?? "");
       const projectName = String(project.repository_name ?? "").toLowerCase();
-
       return projectUrl === normalizedUrl || projectName === repositoryName;
     });
 
@@ -80,16 +75,17 @@ export async function importRepository(githubUrl) {
 }
 
 export async function getProjects() {
-  return request("/projects");
+  const response = await fetch(`${backendUrl}/projects`);
+  return parseJsonResponse(response);
 }
 
 export async function getProject(projectId) {
-  return request(`/projects/${projectId}`);
+  const response = await fetch(`${backendUrl}/projects/${projectId}`);
+  return parseJsonResponse(response);
 }
 
 export async function startAnalysis(projectId, analysisType, commitHash = "latest") {
-
-  return request("/analysis/start", {
+  const response = await fetch(`${backendUrl}/analysis/start`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -100,16 +96,16 @@ export async function startAnalysis(projectId, analysisType, commitHash = "lates
       analysis_type: analysisType,
     }),
   });
+
+  return parseJsonResponse(response);
 }
 
 export async function getLatestAnalysis(projectId, analysisType) {
-  return request(`/analysis/${projectId}/${analysisType}/latest`);
+  const response = await fetch(`${backendUrl}/analysis/${projectId}/${analysisType}`);
+  return parseJsonResponse(response);
 }
 
-export async function getAnalysisRuns(projectId, analysisType) {
-  return request(`/analysis/${projectId}/${analysisType}/runs`);
-}
-
-export async function getAnalysisById(projectId, analysisType, analysisId) {
-  return request(`/analysis/${projectId}/${analysisType}/${analysisId}`);
+export async function backendHealth() {
+  const response = await fetch(`${backendUrl}/health`);
+  return parseJsonResponse(response);
 }
