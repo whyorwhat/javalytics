@@ -4,7 +4,7 @@ import logo from "../assets/logo-javalytics.png";
 function AppLayout() {
     return (
         <main className="min-h-screen bg-slate-50 text-slate-900">
-            <nav className="flex items-center justify-between border-b border-slate-200 bg-white px-20 py-1 shadow-sm">
+            <nav className="flex items-center justify-between border-b border-slate-200 bg-white px-20 py-1">
                 <div className="flex items-center gap-0">
                     <img
                         src={logo}
