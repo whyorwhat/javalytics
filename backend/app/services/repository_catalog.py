@@ -2,7 +2,7 @@ from pathlib import Path
 from bson import ObjectId
 from bson.errors import InvalidId
 from fastapi import HTTPException
-from config import REPOSITORY_ROOT
+from app.config import REPOSITORY_ROOT
 from database.mongodb import projects_collection
 from models.project_model import ProjectDetail, ProjectSummary
 

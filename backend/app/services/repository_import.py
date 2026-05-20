@@ -7,9 +7,9 @@ from uuid import uuid4
 import httpx
 from fastapi import HTTPException
 from pymongo.errors import DuplicateKeyError
-from config import REPOSITORY_ROOT
+from app.config import REPOSITORY_ROOT
 from models.project_model import ProjectCreate, ProjectSummary
-from services.project_service import create_project, delete_project
+from app.services.project_service import create_project, delete_project
 
 github_api_url = os.getenv("GITHUB_API_URL", "https://api.github.com")
 

@@ -1,6 +1,6 @@
 from fastapi import APIRouter
-from services.analysis_service import get_latest_analysis
-from services.analysis_service_csv import run_analysis_from_csv
+from app.services.analysis_service import get_latest_analysis
+from app.services.analysis_service_csv import run_analysis_from_csv
 from models.analysis_model import StartAnalysisRequest
 
 router = APIRouter(

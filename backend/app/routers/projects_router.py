@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 from models.project_model import ProjectDetail, ProjectSummary, RepositoryImportRequest
-from services.repository_catalog import get_project, list_projects
-from services.repository_import import import_public_github_repository
+from app.services.repository_catalog import get_project, list_projects
+from app.services.repository_import import import_public_github_repository
 
 router = APIRouter(
     prefix="/projects",

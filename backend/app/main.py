@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from routers import health, projects_router, analysis_router
+from app.routers import health, projects_router, analysis_router
 
 app = FastAPI(title="Javalytics")
 

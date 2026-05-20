@@ -6,7 +6,7 @@ This will be replaced by the actual extraction process using javalang.
 from pathlib import Path
 import pandas as pd
 from models.analysis_model import AnalysisCreate, AnalysisSummary, ClassMetric, ClusterMetric, PackageMetric
-from services.analysis_service import save_analysis
+from app.services.analysis_service import save_analysis
 
 CSV_ROOT = Path("data/csv")
 
