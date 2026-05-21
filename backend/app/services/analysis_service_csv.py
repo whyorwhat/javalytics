@@ -6,7 +6,9 @@ This will be replaced by the actual extraction process using javalang.
 from pathlib import Path
 import re
 import pandas as pd
+from bson import ObjectId
 from app.config import REPOSITORY_ROOT
+from database.mongodb import projects_collection
 from models.analysis_model import AnalysisCreate, AnalysisSummary, ClassMetric, ClusterMetric, PackageMetric
 from app.services.analysis_service import save_analysis
 
@@ -34,13 +36,64 @@ def normalize_class_columns(df: pd.DataFrame) -> pd.DataFrame:
 
 async def run_analysis_from_csv(data) -> str:
     if data.analysis_type == "design_smells":
-        analysis = build_design_smell_analysis(data.project_id, data.commit_hash)
+        analysis = await build_design_smell_analysis(data.project_id, data.commit_hash)
     elif data.analysis_type == "bug_prediction":
-        analysis = build_bug_prediction_analysis(data.project_id, data.commit_hash)
+        analysis = await build_bug_prediction_analysis(data.project_id, data.commit_hash)
     else:
         raise ValueError("Unsupported analysis type")
 
     return await save_analysis(analysis)
+
+
+async def get_project_commit_history(project_id: str) -> dict:
+    project = await projects_collection.find_one(
+        {"_id": ObjectId(project_id)},
+        {"commit_history": 1},
+    )
+
+    if not project:
+        return {}
+
+    return project.get("commit_history") or {}
+
+
+def build_change_frequency_lookup(commit_history: dict) -> dict[str, int]:
+    lookup: dict[str, int] = {}
+
+    for commit in commit_history.get("commits", []):
+        for changed_file in commit.get("files", []):
+            class_name = changed_file.get("class_name")
+            package_name = changed_file.get("package_name")
+
+            if not class_name:
+                continue
+
+            simple_key = class_name
+            full_key = f"{package_name}.{class_name}" if package_name else class_name
+
+            lookup[simple_key] = lookup.get(simple_key, 0) + 1
+            lookup[full_key] = lookup.get(full_key, 0) + 1
+
+    return lookup
+
+
+def apply_change_frequency(
+    classes: list[ClassMetric],
+    change_frequency_lookup: dict[str, int],
+) -> list[ClassMetric]:
+    for class_metric in classes:
+        full_name = (
+            f"{class_metric.package}.{class_metric.name}"
+            if class_metric.package
+            else class_metric.name
+        )
+
+        class_metric.change_frequency = change_frequency_lookup.get(
+            full_name,
+            change_frequency_lookup.get(class_metric.name, 0),
+        )
+
+    return classes
 
 
 def infer_package_from_path(java_file: Path, repository_path: Path) -> str:
@@ -213,7 +266,7 @@ def build_packages(classes: list[ClassMetric]) -> list[PackageMetric]:
     return packages
 
 
-def build_design_smell_analysis(project_id: str, commit_hash: str) -> AnalysisCreate:
+async def build_design_smell_analysis(project_id: str, commit_hash: str) -> AnalysisCreate:
     classes_df = pd.read_csv(CSV_ROOT / "design_smells_classes.csv").fillna("")
     clusters_df = pd.read_csv(CSV_ROOT / "design_smells_clusters.csv").fillna("")
 
@@ -228,6 +281,12 @@ def build_design_smell_analysis(project_id: str, commit_hash: str) -> AnalysisCr
     using_repository_classes = should_use_repository_classes(classes, repository_classes)
     if using_repository_classes:
         classes = apply_design_smell_flags(repository_classes)
+
+    commit_history = await get_project_commit_history(project_id)
+    change_frequency_lookup = build_change_frequency_lookup(commit_history)
+    classes = apply_change_frequency(classes, change_frequency_lookup)
+
+    packages = build_packages(classes)
 
     clusters = [
         ClusterMetric(
@@ -244,17 +303,17 @@ def build_design_smell_analysis(project_id: str, commit_hash: str) -> AnalysisCr
         analysis_type="design_smells",
         summary=AnalysisSummary(
             total_classes=len(classes),
-            total_packages=len(build_packages(classes)),
+            total_packages=len(packages),
             total_loc=sum(c.loc for c in classes),
             god_classes=sum(1 for c in classes if c.is_god_class),
         ),
         classes=classes,
-        packages=build_packages(classes),
+        packages=packages,
         clusters=[] if using_repository_classes else clusters,
     )
 
 
-def build_bug_prediction_analysis(project_id: str, commit_hash: str) -> AnalysisCreate:
+async def build_bug_prediction_analysis(project_id: str, commit_hash: str) -> AnalysisCreate:
     classes_df = pd.read_csv(CSV_ROOT / "bug_prediction_classes.csv").fillna("")
     classes_df = normalize_class_columns(classes_df)
     repository_classes = extract_repository_classes(project_id)
@@ -267,6 +326,10 @@ def build_bug_prediction_analysis(project_id: str, commit_hash: str) -> Analysis
     classes = enrich_classes_with_repository_packages(classes, repository_classes)
     if should_use_repository_classes(classes, repository_classes):
         classes = apply_bug_prediction_scores(repository_classes)
+
+    commit_history = await get_project_commit_history(project_id)
+    change_frequency_lookup = build_change_frequency_lookup(commit_history)
+    classes = apply_change_frequency(classes, change_frequency_lookup)
 
     packages = build_packages(classes)
 

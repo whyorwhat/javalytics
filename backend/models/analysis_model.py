@@ -23,6 +23,8 @@ class ClassMetric(BaseModel):
     cluster_id: int | None = None
     is_god_class: bool = False
 
+    change_frequency: int = 0
+
 
 class PackageMetric(BaseModel):
     """

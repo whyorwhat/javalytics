@@ -10,6 +10,9 @@ from pymongo.errors import DuplicateKeyError
 from app.config import REPOSITORY_ROOT
 from models.project_model import ProjectCreate, ProjectSummary
 from app.services.project_service import create_project, delete_project
+from app.services.git_history_service import get_commit_history
+from database.mongodb import projects_collection
+from bson import ObjectId
 
 github_api_url = os.getenv("GITHUB_API_URL", "https://api.github.com")
 
@@ -155,7 +158,7 @@ async def import_public_github_repository(raw_url: str, repository_root: Path = 
 
     try:
         subprocess.run(
-            ["git", "clone", "--depth", "1", clone_url, str(target_dir)],
+            ["git", "clone", clone_url, str(target_dir)],   # get full commit history
             check=True,             # if git fails returns CalledProcessError
             capture_output=True,    # capture errors returning stdout/stderr
             text=True,
@@ -219,6 +222,19 @@ async def import_public_github_repository(raw_url: str, repository_root: Path = 
         shutil.rmtree(target_dir, ignore_errors=True)
         await delete_project(project_id)
         raise HTTPException(status_code=500, detail="Could not finalize the imported repository checkout.") from exc
+
+    # fetch commit history
+    commit_history = get_commit_history(project_id, limit=100)
+
+    # save into mongo
+    await projects_collection.update_one(
+        {"_id": ObjectId(project_id)},
+        {
+            "$set": {
+                "commit_history": commit_history.model_dump(),
+            }
+        },
+    )
 
     return ProjectSummary(
         project_id=project_id,
