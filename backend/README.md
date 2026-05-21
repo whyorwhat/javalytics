@@ -14,7 +14,7 @@ pip install -r requirements.txt
 ```bash
 cd backend
 
-fastapi dev app/main.py
+uvicorn app.main:app --reload --reload-exclude "repositories/*"
 ```
 
 ### MongoDB Collections Information
