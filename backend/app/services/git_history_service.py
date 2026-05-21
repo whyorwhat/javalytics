@@ -13,6 +13,8 @@ def run_git_command(repository_path: Path, args: list[str]) -> str:
             check=True,
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
         )
     except FileNotFoundError as exc:
         raise HTTPException(status_code=500, detail="Git command line is not available.") from exc
