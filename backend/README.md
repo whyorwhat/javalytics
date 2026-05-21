@@ -16,3 +16,8 @@ cd backend
 
 fastapi dev app/main.py
 ```
+
+### MongoDB Collections Information
+`projects` stores repository metadata of the (new) project currently being analyzed
+`analyses` stores data from the analysis itself of the project
+`benchmarks` stores data from the so-called target or known projects/classes, aka the projects and their metrics the analysis is compared against
