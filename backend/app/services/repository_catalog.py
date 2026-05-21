@@ -49,4 +49,5 @@ async def get_project(project_id: str, repository_root: Path = REPOSITORY_ROOT) 
     return ProjectDetail(
         **project_document_to_summary(project, repository_root).model_dump(),
         metrics_status=project.get("metrics_status", "not_analyzed"),
+        commit_history=project.get("commit_history") or {},
     )

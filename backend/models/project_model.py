@@ -39,3 +39,4 @@ class ProjectSummary(BaseModel):
 
 class ProjectDetail(ProjectSummary):
     metrics_status: str = "Not analyzed yet"
+    commit_history: dict = Field(default_factory=dict)
