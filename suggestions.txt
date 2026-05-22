@@ -1,4 +1,4 @@
-Please read all and see what could work. The idea is to display personalized messages based on the output, in order to make the system more useful by developers, in the form of suggestions on how to improve the code/project/class/package based on the analysis output.
+Please read all and see what could work. The idea is to display personalized messages based on the output, in order to make the system more useful for users/developers, in the form of suggestions on how to improve the code/project/class/package based on the analysis output.
 
 1. Bug probability and risk
 - 0-40% bug probability, low risk: "The package is stable and easily maintainable. No urgent actions needed."
