@@ -419,21 +419,6 @@ export function smellMatrix(packages, classMap) {
   });
 }
 
-export function silhouetteByClusters(clusters) {
-  const classCount = new Set(clusters.map((item) => item.class_name)).size || 1;
-  const maxK = Math.max(7, new Set(clusters.map((item) => item.cluster_id)).size);
-
-  return Array.from({ length: Math.min(maxK, 7) - 1 }, (_, index) => {
-    const k = index + 2;
-    const represented = new Set(
-      clusters.filter((item) => number(item.cluster_id) < k).map((item) => item.class_name),
-    ).size;
-    const balance = represented / classCount;
-    const score = Math.max(0.35, Math.min(0.65, 0.4 + balance * 0.18 - Math.abs(k - 4) * 0.025));
-    return { k, score: Math.round(score * 100) / 100 };
-  });
-}
-
 export function churnTrend(packages) {
   const topPackages = [...packages]
     .sort((a, b) => number(b.total_loc) - number(a.total_loc))

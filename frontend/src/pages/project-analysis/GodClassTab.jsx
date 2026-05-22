@@ -12,7 +12,6 @@ import {
   number,
   openCodeFromPlot,
   packageClassMap,
-  silhouetteByClusters,
   smellMatrix,
   smellTypes
 } from "./analysisShared.jsx";
@@ -32,7 +31,6 @@ export default function GodClassTab({ analysis, onOpenCode }) {
       count: classes.filter((classItem) => classPackage(classItem) === item.name && classItem.is_god_class).length,
     }))
     .sort((a, b) => b.count - a.count);
-  const silhouettes = silhouetteByClusters(analysis.clusters);
   const matrix = smellMatrix(packages, classMap);
   const worstCohesion = classes.length
     ? Math.max(0, 1 - Math.max(...classes.map((item) => number(item.coupling))) / maxCoupling).toFixed(2)
@@ -88,42 +86,6 @@ export default function GodClassTab({ analysis, onOpenCode }) {
           <ChartNote>ML-detected god classes grouped by package. Longer bars highlight packages to refactor first.</ChartNote>
         </ChartPanel>
       </div>
-
-      <ChartPanel title="Silhouette score by cluster count">
-        <div className="h-80">
-          <Plot
-            data={[
-              {
-                type: "bar",
-                x: silhouettes.map((item) => `k=${item.k}`),
-                y: silhouettes.map((item) => item.score),
-                marker: {
-                  color: silhouettes.map((item) => item.score),
-                  colorscale: [
-                    [0, "#fef3c7"],
-                    [0.5, "#f59e0b"],
-                    [1, "#b45309"],
-                  ],
-                  cmin: 0.4,
-                  cmax: 0.6,
-                },
-                hovertemplate: "%{x}<br>Silhouette: %{y:.2f}<extra></extra>",
-              },
-            ]}
-            layout={{
-              ...compactLayout,
-              xaxis: { title: "Number of clusters", gridcolor: "#e2e8f0" },
-              yaxis: { title: "Silhouette score", range: [0.35, 0.65], gridcolor: "#e2e8f0" },
-              margin: { t: 8, r: 20, b: 52, l: 58 },
-            }}
-            config={chartConfig}
-            className="h-full w-full"
-            onClick={openCodeFromPlot(onOpenCode, "package", (point) => point?.y)}
-            useResizeHandler
-          />
-        </div>
-        <ChartNote>Peak silhouette suggests the best k for clustering method groups before god-class labelling.</ChartNote>
-      </ChartPanel>
 
       <ChartPanel title="Package × smell heatmap">
         <div className="h-80">
