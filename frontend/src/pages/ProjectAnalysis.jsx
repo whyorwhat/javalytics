@@ -112,6 +112,7 @@ function ProjectAnalysis() {
   const [error, setError] = useState(null);
   const [runningTab, setRunningTab] = useState(null);
   const [analysisError, setAnalysisError] = useState(null);
+  const [codeTarget, setCodeTarget] = useState(null);
 
   useEffect(() => {
     let ignore = false;
@@ -171,6 +172,12 @@ function ProjectAnalysis() {
     } finally {
       setRunningTab(null);
     }
+  }
+
+  function openCodeTarget(type, name) {
+    setCodeTarget({ type, name, key: `${type}:${name}:${Date.now()}` });
+    setActiveTab("code");
+    setAnalysisError(null);
   }
 
   const dashboardData = useMemo(() => {
@@ -298,10 +305,10 @@ function ProjectAnalysis() {
                   />
                 )}
 
-                {activeAnalysisReady && activeTab === "base" && <BaseMetricsTab analysis={dashboardData.base} />}
-                {activeAnalysisReady && activeTab === "god" && <GodClassTab analysis={dashboardData.god} />}
-                {activeAnalysisReady && activeTab === "bugs" && <BugAnalysisTab analysis={dashboardData.bugs} />}
-                {activeAnalysisReady && activeTab === "code" && <CodeBrowserTab projectId={projectId} />}
+                {activeAnalysisReady && activeTab === "base" && <BaseMetricsTab analysis={dashboardData.base} onOpenCode={openCodeTarget} />}
+                {activeAnalysisReady && activeTab === "god" && <GodClassTab analysis={dashboardData.god} onOpenCode={openCodeTarget} />}
+                {activeAnalysisReady && activeTab === "bugs" && <BugAnalysisTab analysis={dashboardData.bugs} onOpenCode={openCodeTarget} />}
+                {activeAnalysisReady && activeTab === "code" && <CodeBrowserTab projectId={projectId} target={codeTarget} />}
               </section>
             </>
         )}

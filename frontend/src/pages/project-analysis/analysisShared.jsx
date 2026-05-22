@@ -18,6 +18,15 @@ export const compactLayout = {
   margin: { t: 28, r: 20, b: 56, l: 58 },
 };
 
+export function openCodeFromPlot(onOpenCode, type, getName, ignoredNames = []) {
+  return (event) => {
+    const name = getName(event.points?.[0]);
+    if (name && !ignoredNames.includes(name)) {
+      onOpenCode?.(type, name);
+    }
+  };
+}
+
 const COMPLEXITY_SCORE_MIN = 1;
 const COMPLEXITY_SCORE_MAX = 10;
 const COMPLEXITY_RAW_CAP = 12;

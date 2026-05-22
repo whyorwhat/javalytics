@@ -14,10 +14,11 @@ import {
   churnTrend,
   formatNumber,
   number,
+  openCodeFromPlot,
   percent
 } from "./analysisShared.jsx";
 
-export default function BugAnalysisTab({ analysis }) {
+export default function BugAnalysisTab({ analysis, onOpenCode }) {
   const classes = analysis.classes.filter((item) => item.bug_probability != null);
   const packages = analysis.packages;
   const withChurn = classes.map((item) => ({
@@ -83,6 +84,7 @@ export default function BugAnalysisTab({ analysis }) {
               }}
               config={chartConfig}
               className="h-full w-full"
+              onClick={openCodeFromPlot(onOpenCode, "class", (point) => point?.text)}
               useResizeHandler
             />
           </div>
@@ -117,6 +119,7 @@ export default function BugAnalysisTab({ analysis }) {
               }}
               config={chartConfig}
               className="h-full w-full"
+              onClick={openCodeFromPlot(onOpenCode, "package", (point) => point?.data?.name || point?.fullData?.name)}
               useResizeHandler
             />
           </div>
@@ -168,7 +171,11 @@ export default function BugAnalysisTab({ analysis }) {
               </thead>
               <tbody className="divide-y divide-slate-200">
                 {riskyClasses.slice(0, 8).map((item) => (
-                  <tr key={classKey(item)}>
+                  <tr
+                    className="cursor-pointer hover:bg-slate-50"
+                    key={classKey(item)}
+                    onClick={() => onOpenCode?.("class", item.name)}
+                  >
                     <td className="px-4 py-3 font-medium text-slate-950">{item.name}</td>
                     <td className="px-4 py-3 text-slate-600">{classPackage(item)}</td>
                     <td className="px-4 py-3 text-slate-600">{classComplexity(item)}</td>

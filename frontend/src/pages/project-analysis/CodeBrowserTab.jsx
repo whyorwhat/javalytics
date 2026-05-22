@@ -25,7 +25,13 @@ function renderMarks(value = "") {
   });
 }
 
-function CodeBrowserTab({projectId}){
+function directoryForPackage(path, packageName) {
+    const packagePath = packageName.replaceAll(".", "/");
+    const index = path.indexOf(`${packagePath}/`);
+    return index >= 0 ? path.slice(0, index + packagePath.length) : parent(path);
+}
+
+function CodeBrowserTab({projectId, target}){
     const [currentPath, setCurrentPath] = useState("");
     const [items, setItems] = useState([]);
     const [file, setFile] = useState(null);
@@ -92,6 +98,57 @@ function CodeBrowserTab({projectId}){
             ignore = true;
         };
     }, [projectId]);
+
+    useEffect(() => {
+        if (!target?.name) {
+            return;
+        }
+
+        let ignore = false;
+
+        async function openTarget(){
+            try {
+                const searchText = target.type === "class"
+                    ? `${target.name.split(".").pop()}.java`
+                    : target.name;
+                const data = await searchRepository(projectId, searchText, 50);
+                if (ignore) {
+                    return;
+                }
+
+                if (target.type === "package") {
+                    const match = data.results.find((result) =>
+                        result.path.includes(`${target.name.replaceAll(".", "/")}/`),
+                    ) || data.results[0];
+
+                    if (match) {
+                        await openDirectory(directoryForPackage(match.path, target.name));
+                    }
+                } else {
+                    const className = target.name.split(".").pop();
+                    const match = data.results.find((result) =>
+                        result.path.endsWith(`/${className}.java`) || result.path === `${className}.java`,
+                    ) || data.results[0];
+
+                    if (match) {
+                        await openDirectory(parent(match.path));
+                        await openFile(match.path);
+                    }
+                }
+            } catch (err) {
+                if (!ignore) {
+                    console.log(err.message);
+                }
+            }
+        }
+
+        openTarget();
+
+        return () => {
+            ignore = true;
+        };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [projectId, target]);
 
     return (
         <div className="grid gap-4 grid-cols-[280px_1fr]">

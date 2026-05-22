@@ -13,13 +13,14 @@ import {
   formatNumber,
   godScore,
   number,
+  openCodeFromPlot,
   packageClassMap,
   silhouetteByClusters,
   smellMatrix,
   smellTypes
 } from "./analysisShared.jsx";
 
-export default function GodClassTab({ analysis }) {
+export default function GodClassTab({ analysis, onOpenCode }) {
   const classes = analysis.classes;
   const packages = analysis.packages;
   const classMap = packageClassMap(classes);
@@ -94,6 +95,7 @@ export default function GodClassTab({ analysis }) {
               }}
               config={chartConfig}
               className="h-full w-full"
+              onClick={openCodeFromPlot(onOpenCode, "class", (point) => point?.y)}
               useResizeHandler
             />
           </div>
@@ -127,6 +129,7 @@ export default function GodClassTab({ analysis }) {
               }}
               config={chartConfig}
               className="h-full w-full"
+              onClick={openCodeFromPlot(onOpenCode, "package", (point) => point?.y)}
               useResizeHandler
             />
           </div>
@@ -163,6 +166,7 @@ export default function GodClassTab({ analysis }) {
             }}
             config={chartConfig}
             className="h-full w-full"
+            onClick={openCodeFromPlot(onOpenCode, "package", (point) => point?.y)}
             useResizeHandler
           />
         </div>

@@ -10,6 +10,7 @@ import {
   compactLayout,
   formatNumber,
   number,
+  openCodeFromPlot,
   packageClassMap,
   packageCoupling,
   packageMaintainability,
@@ -17,7 +18,7 @@ import {
   toComplexityScore
 } from "./analysisShared.jsx";
 
-export default function BaseMetricsTab({ analysis }) {
+export default function BaseMetricsTab({ analysis, onOpenCode }) {
   const classes = analysis.classes;
   const packages = analysis.packages;
   const packageNames = packages.map((item) => item.name);
@@ -84,6 +85,7 @@ export default function BaseMetricsTab({ analysis }) {
               layout={{ ...compactLayout, margin: { t: 8, r: 8, b: 8, l: 8 } }}
               config={chartConfig}
               className="h-full w-full"
+              onClick={openCodeFromPlot(onOpenCode, "package", (point) => point?.label, ["Project"])}
               useResizeHandler
             />
           </div>
@@ -125,6 +127,7 @@ export default function BaseMetricsTab({ analysis }) {
               }}
               config={chartConfig}
               className="h-full w-full"
+              onClick={openCodeFromPlot(onOpenCode, "package", (point) => point?.x)}
               useResizeHandler
             />
           </div>
@@ -160,6 +163,7 @@ export default function BaseMetricsTab({ analysis }) {
               }}
               config={chartConfig}
               className="h-full w-full"
+              onClick={openCodeFromPlot(onOpenCode, "package", (point) => point?.x)}
               useResizeHandler
             />
           </div>
@@ -197,6 +201,7 @@ export default function BaseMetricsTab({ analysis }) {
               }}
               config={chartConfig}
               className="h-full w-full"
+              onClick={openCodeFromPlot(onOpenCode, "package", (point) => point?.x)}
               useResizeHandler
             />
           </div>
@@ -258,6 +263,7 @@ export default function BaseMetricsTab({ analysis }) {
             }}
             config={chartConfig}
             className="h-full w-full"
+            onClick={openCodeFromPlot(onOpenCode, "package", (point) => point?.x)}
             useResizeHandler
           />
         </div>
