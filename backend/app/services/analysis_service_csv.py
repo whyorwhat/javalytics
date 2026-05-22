@@ -4,6 +4,8 @@ This will be replaced by the actual extraction process using javalang.
 """
 
 from pathlib import Path
+import math
+import random
 import re
 import pandas as pd
 import javalang
@@ -472,9 +474,57 @@ def build_packages(classes: list[ClassMetric]) -> list[PackageMetric]:
     return packages
 
 
+def generated_method_names(class_metric: ClassMetric) -> list[str]:
+    method_count = max(0, int(class_metric.methods or 0))
+    if method_count == 0:
+        return []
+
+    return [
+        f"method_{index}"
+        for index in range(1, min(method_count, 8) + 1)
+    ]
+
+
+def generate_random_class_clusters(
+    classes: list[ClassMetric],
+    project_id: str,
+    commit_hash: str,
+) -> list[ClusterMetric]:
+    # TODO: cluster generation is currently randomized. This will be replaced by the actual ML project clustering process
+    if not classes:
+        return []
+
+    rng = random.Random(f"{project_id}:{commit_hash}:class-clusters")
+    sorted_classes = sorted(
+        classes,
+        key=lambda class_metric: (
+            class_metric.package or "",
+            class_metric.name,
+        ),
+    )
+    cluster_count = min(
+        7,
+        max(1, math.ceil(math.sqrt(len(sorted_classes)))),
+    )
+    cluster_ids = list(range(cluster_count))
+    rng.shuffle(cluster_ids)
+
+    return [
+        ClusterMetric(
+            class_name=full_class_name(class_metric.package, class_metric.name),
+            cluster_id=(
+                cluster_ids[index]
+                if index < cluster_count
+                else rng.randrange(cluster_count)
+            ),
+            method_names=generated_method_names(class_metric),
+        )
+        for index, class_metric in enumerate(sorted_classes)
+    ]
+
+
 async def build_design_smell_analysis(project_id: str, commit_hash: str) -> AnalysisCreate:
     classes_df = pd.read_csv(CSV_ROOT / "design_smells_classes.csv").fillna("")
-    clusters_df = pd.read_csv(CSV_ROOT / "design_smells_clusters.csv").fillna("")
 
     classes_df = normalize_class_columns(classes_df)
     repository_classes = extract_repository_classes(project_id)
@@ -495,15 +545,7 @@ async def build_design_smell_analysis(project_id: str, commit_hash: str) -> Anal
     classes = apply_change_frequency(classes, change_frequency_lookup)
 
     packages = build_packages(classes)
-
-    clusters = [
-        ClusterMetric(
-            class_name=row["class_name"],
-            cluster_id=int(row["cluster_id"]),
-            method_names=str(row["method_names"]).split("|"),
-        )
-        for row in clusters_df.to_dict(orient="records")
-    ]
+    clusters = generate_random_class_clusters(classes, project_id, commit_hash)
 
     return AnalysisCreate(
         project_id=project_id,
@@ -517,7 +559,7 @@ async def build_design_smell_analysis(project_id: str, commit_hash: str) -> Anal
         ),
         classes=classes,
         packages=packages,
-        clusters=[] if using_repository_classes else clusters,
+        clusters=clusters,
     )
 
 
