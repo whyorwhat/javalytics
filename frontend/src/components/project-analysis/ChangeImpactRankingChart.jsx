@@ -47,21 +47,11 @@ function buildClassImpactRanking(classes) {
       return {
         ...item,
         impact_count: incoming.get(key) ?? 0,
-        uses_count: outgoing.get(key) ?? 0,
-        dependent_classes: [...(dependents.get(key) ?? [])].sort(),
       };
     })
     .filter((item) => item.impact_count > 0)
     .sort((a, b) => b.impact_count - a.impact_count)
     .slice(0, 20);
-}
-
-function dependentLabel(dependentClasses) {
-  if (dependentClasses.length > 10) {
-    return `${dependentClasses.slice(0, 10).join(", ")} +${dependentClasses.length - 10} more`;
-  }
-
-  return dependentClasses.join(", ");
 }
 
 export default function ChangeImpactRankingChart({ classes, onOpenCode }) {
@@ -88,12 +78,10 @@ export default function ChangeImpactRankingChart({ classes, onOpenCode }) {
                 },
                 customdata: impactRanking.map((item) => [
                   classPackage(item),
-                  item.uses_count,
                   item.impact_count,
-                  dependentLabel(item.dependent_classes),
                 ]),
                 hovertemplate:
-                  "%{y}<br>Package: %{customdata[0]}<br>Used by: %{customdata[2]} classes<br>Uses: %{customdata[1]} classes<br>Dependents: %{customdata[3]}<extra></extra>",
+                  "%{y}<br>Package: %{customdata[0]}<br>Used by: %{customdata[1]} classes<extra></extra>",
               },
             ]}
             layout={{
