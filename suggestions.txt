@@ -1,0 +1,35 @@
+Please read all and see what could work. The idea is to display personalized messages based on the output, in order to make the system more useful by developers, in the form of suggestions on how to improve the code/project/class/package based on the analysis output.
+
+1. Bug probability and risk
+- 0-40% bug probability, low risk: "The package is stable and easily maintainable. No urgent actions needed."
+- 0-40% bug probability, medium risk: "Low bug probability, but a code revision is advised in order to ensure future maintainability."
+- 0-40% bug probability, high risk: "Refactoring is strongly advised in order to improve the system's structure."
+- 40-75% bug probability, low risk: "Consider improvements to the code whenever possible to lower the risk of bug probability."
+- 40-75% bug probability, medium risk: "There are signs the package may be hard to maintain and become bug-prone in the future. Revise the structure and contents."
+- 40-75% bug probability, high risk: "Testing and refactoring of the code is recommended due to high risk indicators."
+- 75-100% bug probability, low risk: "Perform additional testing to ensure the package operates as expected in order to detect the bugs."
+- 75-100% bug probability, medium risk: "A code review is strongly advised due to significant bug probability detected."
+- 75-100% bug probability, high risk: "The package needs to be thoroughly investigated and tested. Consider refactoring, redesign, and various testing processes to avoid future problems."
+
+2. Lines of code
+- 0-150: "Class size is optimal, ensuring readability and maintainability."
+- 150-400: "Class size is moderate. Avoid implementing new functionality to keep complexity low."
+- 400-800: "Large class detected. Consider decomposition of the class responsibilities in order to improve readability and ensure the Separation of Concerns principle is enforced."
+- more than 800: "Class size is abnormally large. Consider refactoring in order to improve maintainability. Consider decomposition of the class responsibilities in order to improve readability and ensure the Separation of Concerns principle is enforced. The class could be a potential God class."
+
+3. Number of methods
+- 0-10: "A small number of methods is detected. Tip: Ensure the functionality is the same among all."
+- 10-20: "An optimal number of methods is detected. Check periodically the cohesion."
+- 20-45: "A high number of methods is detected. Consider utility or helper classes to spread out the methods more evenly based on their purpose."
+- more than 45: "An extremely high number of methods is detected, making maintaining and testing it hard. Consider redesigning and using utility or helper classes to spread out the methods more evenly based on their purpose."
+
+4. Cyclomatic complexity
+- 0-10: "A good level of cyclomatic complexity has been detected."
+- 10-20: "An optimal level of cyclomatic complexity has been detected."
+- 20-40: "The cyclomatic complexity is high. Consider simplifying the logic to improve readability and testability."
+- more than 40: "A very high cyclomatic complexity has been detected. It is bug-prone and the logic in it needs to be reviewed."
+
+5. Combining them, based on availability
+- high cyclomatic complexity and high bug probability: "The package is too complex and logic should be improved in order to avoid errors. Simplify the control flow."
+- god class and high num of lines of code and high cyclomatic complexity: "The package needs to be refactored in detail. Its logic and state may prove problematic in the future, negatively impacting maintainability and stability of the system due to its behaviour. Consider decomposition, change of logic, and improve the control and data flow."
+- low cyclomatic complexity and high bug probability: "Bug probability is relatively high for the detected cyclomatic complexity. Carefully examine the code for any problems which may arise between commits, test cycles, and design of the system."
