@@ -10,7 +10,6 @@ import {
   compactLayout,
   formatNumber,
   number,
-  openCodeFromPlot,
   packageClassMap,
   smellMatrix,
   smellTypes
@@ -35,7 +34,11 @@ export default function GodClassTab({ analysis, onOpenCode }) {
   const worstCohesion = classes.length
     ? Math.max(0, 1 - Math.max(...classes.map((item) => number(item.coupling))) / maxCoupling).toFixed(2)
     : "0.00";
-  const worstPackage = packageCounts.find((item) => item.count > 0)?.name ?? packages[0]?.name ?? "n/a";
+  const worstPackageMetric = packageCounts.find((item) => item.count > 0);
+  const worstPackage = worstPackageMetric?.name ?? packages[0]?.name ?? "n/a";
+  const worstPackageDetail = worstPackageMetric
+    ? `${formatNumber(worstPackageMetric.count)} god classes in this package`
+    : "No package contains a god class";
 
   if (!classes.length) {
     return <EmptyPanel>No god class metrics were returned for this analysis.</EmptyPanel>;
@@ -43,10 +46,10 @@ export default function GodClassTab({ analysis, onOpenCode }) {
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+      <div className="grid gap-4 grid-cols-3">
         <StatCard icon={ShieldAlert} label="God classes detected" value={formatNumber(godClasses.length)} detail="Classes marked by the ML analysis" tone="rose" />
         <StatCard icon={Activity} label="Worst cohesion" value={worstCohesion} detail="Low value: responsibilities are too scattered" tone="amber" />
-        <StatCard icon={Boxes} label="Worst package" value={worstPackage} detail="Highest god-class concentration" tone="indigo" />
+        <StatCard icon={Boxes} label="Package with most god classes" value={worstPackage} detail={worstPackageDetail} tone="indigo" valueSize="compact" />
       </div>
 
       <GodClassSeverityChart classes={classes} onOpenCode={onOpenCode} />
@@ -54,38 +57,6 @@ export default function GodClassTab({ analysis, onOpenCode }) {
       <ChangeImpactRankingChart classes={classes} onOpenCode={onOpenCode} />
 
       <ClusterRelationNetwork classes={classes} clusters={analysis.clusters} onOpenCode={onOpenCode} />
-
-      <div className="grid gap-5 xl:grid-cols-2">
-        <ChartPanel title="God classes detected per package">
-          <div className="h-80">
-            <Plot
-              data={[
-                {
-                  type: "bar",
-                  orientation: "h",
-                  y: packageCounts.map((item) => item.name),
-                  x: packageCounts.map((item) => item.count),
-                  marker: {
-                    color: ["#4f46e5", "#7c3aed", "#0891b2", "#d97706", "#db2777", "#059669", "#475569"],
-                  },
-                  hovertemplate: "%{y}<br>God classes: %{x}<extra></extra>",
-                },
-              ]}
-              layout={{
-                ...compactLayout,
-                xaxis: { title: "Detected god classes", dtick: 1, gridcolor: "#e2e8f0" },
-                yaxis: { automargin: true, autorange: "reversed" },
-                margin: { t: 8, r: 20, b: 48, l: 160 },
-              }}
-              config={chartConfig}
-              className="h-full w-full"
-              onClick={openCodeFromPlot(onOpenCode, "package", (point) => point?.y)}
-              useResizeHandler
-            />
-          </div>
-          <ChartNote>ML-detected god classes grouped by package. Longer bars highlight packages to refactor first.</ChartNote>
-        </ChartPanel>
-      </div>
 
       <ChartPanel title="Package × smell heatmap">
         <div className="h-80">
