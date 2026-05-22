@@ -158,7 +158,7 @@ function CodeBrowserTab({projectId}){
                     </form>
 
                     {results.length > 0 && (
-                        <div className="mt-4 grid gap-2">
+                        <div className="mt-4 grid max-h-60 gap-2 overflow-y-auto">
                             {results.map((result) => (
                                 <button
                                     className="rounded-md border border-slate-200 p-3 text-left hover:border-[#34768f]"
