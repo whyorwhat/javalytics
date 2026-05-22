@@ -117,6 +117,9 @@ function normalizeClassMetric(item, bugProbabilityByClass = new Map(), godClassN
     loops: number(firstValue(item, ["loops", "num_loops", "numLoops"], 0)),
     exceptions: number(firstValue(item, ["exceptions", "num_catches", "numCatches", "catches"], 0)),
     imports: number(firstValue(item, ["imports", "imported_dependencies", "importedDependencies", "dependencies"], 0)),
+    used_classes: Array.isArray(firstValue(item, ["used_classes", "usedClasses", "used_class_names", "usedClassNames"], []))
+      ? firstValue(item, ["used_classes", "usedClasses", "used_class_names", "usedClassNames"], []).map(String)
+      : [],
     cyclomatic_complexity: number(firstValue(item, ["cyclomatic_complexity", "cyclomaticComplexity", "complexity", "avg_complexity", "avgComplexity"], 1)),
     coupling: number(firstValue(item, ["coupling", "efferent_coupling", "efferentCoupling", "total_coupling", "totalCoupling"], 0)),
     bug_probability: bugProbability == null ? item.bug_probability : number(bugProbability),

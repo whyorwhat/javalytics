@@ -19,6 +19,7 @@ import {
   smellMatrix,
   smellTypes
 } from "./analysisShared.jsx";
+import ChangeImpactRankingChart from "../../components/project-analysis/ChangeImpactRankingChart.jsx";
 
 export default function GodClassTab({ analysis, onOpenCode }) {
   const classes = analysis.classes;
@@ -104,6 +105,8 @@ export default function GodClassTab({ analysis, onOpenCode }) {
           </ChartNote>
         </ChartPanel>
       </div>
+
+      <ChangeImpactRankingChart classes={classes} onOpenCode={onOpenCode} />
 
       <div className="grid gap-5 xl:grid-cols-2">
         <ChartPanel title="God classes detected per package">
