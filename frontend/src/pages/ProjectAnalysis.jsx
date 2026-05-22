@@ -8,6 +8,7 @@ import {
 } from "../services/apis.js";
 import BaseMetricsTab from "./project-analysis/BaseMetricsTab.jsx";
 import BugAnalysisTab from "./project-analysis/BugAnalysisTab.jsx";
+import CodeBrowserTab from "./project-analysis/CodeBrowserTab.jsx";
 import GodClassTab from "./project-analysis/GodClassTab.jsx";
 import {
   derivePackages,
@@ -23,6 +24,7 @@ const tabs = [
   { id: "base", label: "Base metrics" },
   { id: "god", label: "God class ML analysis" },
   { id: "bugs", label: "Buggy smell ML analysis" },
+  { id: "code", label: "Code browser" },
 ];
 
 const tabAnalysis = {
@@ -43,6 +45,12 @@ const tabAnalysis = {
     title: "Buggy smell ML analysis",
     action: "Run buggy smell analysis",
     message: "Run the buggy smell analysis to inspect predicted bug risk across classes and packages.",
+  },
+  code: {
+    type: null,
+    title: "Code browser",
+    action: "",
+    message: "",
   },
 };
 
@@ -208,7 +216,9 @@ function ProjectAnalysis() {
   }, [bugAnalysis, designAnalysis]);
 
   const activeAnalysisReady =
-    activeTab === "god"
+    activeTab === "code"
+      ? true
+      : activeTab === "god"
       ? Boolean(designAnalysis)
       : activeTab === "bugs"
         ? Boolean(bugAnalysis)
@@ -291,6 +301,7 @@ function ProjectAnalysis() {
                 {activeAnalysisReady && activeTab === "base" && <BaseMetricsTab analysis={dashboardData.base} />}
                 {activeAnalysisReady && activeTab === "god" && <GodClassTab analysis={dashboardData.god} />}
                 {activeAnalysisReady && activeTab === "bugs" && <BugAnalysisTab analysis={dashboardData.bugs} />}
+                {activeAnalysisReady && activeTab === "code" && <CodeBrowserTab projectId={projectId} />}
               </section>
             </>
         )}

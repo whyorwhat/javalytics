@@ -35,6 +35,10 @@ class ProjectSummary(BaseModel):
     source_path: str
     status: str = "imported"
     created_at: datetime | None = None
+    code_index_status: str | None = None
+    indexed_code_files: int = 0
+    code_index_error: str | None = None
+    code_indexed_at: datetime | None = None
 
 
 class ProjectDetail(ProjectSummary):

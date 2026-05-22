@@ -130,3 +130,25 @@ export async function backendHealth() {
   const response = await fetch(`${backendUrl}/health`);
   return parseJsonResponse(response);
 }
+
+export async function getRepositoryTree(projectId, path = "") {
+  const params = new URLSearchParams();
+  if (path) {
+    params.set("path", path);
+  }
+
+  const response = await fetch(`${backendUrl}/projects/${projectId}/repository/tree?${params}`);
+  return parseJsonResponse(response);
+}
+
+export async function getRepositoryFile(projectId, path) {
+  const params = new URLSearchParams({ path });
+  const response = await fetch(`${backendUrl}/projects/${projectId}/repository/files?${params}`);
+  return parseJsonResponse(response);
+}
+
+export async function searchRepository(projectId, query, limit = 25) {
+  const params = new URLSearchParams({ q: query, limit: String(limit) });
+  const response = await fetch(`${backendUrl}/projects/${projectId}/repository/search?${params}`);
+  return parseJsonResponse(response);
+}

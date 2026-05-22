@@ -11,6 +11,7 @@ from app.config import REPOSITORY_ROOT
 from models.project_model import ProjectCreate, ProjectSummary
 from app.services.project_service import create_project, delete_project
 from app.services.git_history_service import get_commit_history
+from app.services.repository_browser_service import index_repository_code
 from database.mongodb import projects_collection
 from bson import ObjectId
 
@@ -225,6 +226,9 @@ async def import_public_github_repository(raw_url: str, repository_root: Path = 
 
     # fetch commit history
     commit_history = get_commit_history(project_id, limit=100)
+
+    # index files into elasticsearch
+    index_repository_code(project_id)
 
     # save into mongo
     await projects_collection.update_one(
