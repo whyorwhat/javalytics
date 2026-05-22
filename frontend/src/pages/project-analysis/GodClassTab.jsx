@@ -17,6 +17,7 @@ import {
   smellTypes
 } from "./analysisShared.jsx";
 import ChangeImpactRankingChart from "../../components/project-analysis/ChangeImpactRankingChart.jsx";
+import ClusterRelationNetwork from "../../components/project-analysis/ClusterRelationNetwork.jsx";
 import GodClassSeverityChart from "../../components/project-analysis/GodClassSeverityChart.jsx";
 
 export default function GodClassTab({ analysis, onOpenCode }) {
@@ -53,6 +54,8 @@ export default function GodClassTab({ analysis, onOpenCode }) {
       <GodClassSeverityChart classes={classes} onOpenCode={onOpenCode} />
 
       <ChangeImpactRankingChart classes={classes} onOpenCode={onOpenCode} />
+
+      <ClusterRelationNetwork classes={classes} clusters={analysis.clusters} onOpenCode={onOpenCode} />
 
       <div className="grid gap-5 xl:grid-cols-2">
         <ChartPanel title="God classes detected per package">
