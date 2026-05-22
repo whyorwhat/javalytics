@@ -438,16 +438,11 @@ def apply_design_smell_flags(classes: list[ClassMetric]) -> list[ClassMetric]:
     if not classes:
         return classes
 
-    loc_threshold = pd.Series([class_metric.loc for class_metric in classes]).quantile(0.9)
-    method_threshold = pd.Series([class_metric.methods for class_metric in classes]).quantile(0.9)
-    complexity_threshold = pd.Series([class_metric.cyclomatic_complexity for class_metric in classes]).quantile(0.9)
+    method_counts = pd.Series([class_metric.methods for class_metric in classes], dtype="float64")
+    method_threshold = method_counts.mean() + 6 * method_counts.std(ddof=0)
 
     for class_metric in classes:
-        class_metric.is_god_class = bool(
-            class_metric.loc >= loc_threshold
-            and class_metric.methods >= method_threshold
-            and class_metric.cyclomatic_complexity >= complexity_threshold
-        )
+        class_metric.is_god_class = bool(class_metric.methods > method_threshold)
 
     return classes
 
@@ -491,7 +486,9 @@ async def build_design_smell_analysis(project_id: str, commit_hash: str) -> Anal
     classes = enrich_classes_with_repository_packages(classes, repository_classes)
     using_repository_classes = should_use_repository_classes(classes, repository_classes)
     if using_repository_classes:
-        classes = apply_design_smell_flags(repository_classes)
+        classes = repository_classes
+
+    classes = apply_design_smell_flags(classes)
 
     commit_history = await get_project_commit_history(project_id)
     change_frequency_lookup = build_change_frequency_lookup(commit_history)

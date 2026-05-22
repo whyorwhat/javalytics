@@ -5,13 +5,10 @@ import {
   EmptyPanel,
   Plot,
   StatCard,
-  GOD_CLASS_THRESHOLD,
   chartConfig,
-  classComplexity,
   classPackage,
   compactLayout,
   formatNumber,
-  godScore,
   number,
   openCodeFromPlot,
   packageClassMap,
@@ -20,21 +17,14 @@ import {
   smellTypes
 } from "./analysisShared.jsx";
 import ChangeImpactRankingChart from "../../components/project-analysis/ChangeImpactRankingChart.jsx";
+import GodClassSeverityChart from "../../components/project-analysis/GodClassSeverityChart.jsx";
 
 export default function GodClassTab({ analysis, onOpenCode }) {
   const classes = analysis.classes;
   const packages = analysis.packages;
   const classMap = packageClassMap(classes);
-  const maxValues = {
-    loc: Math.max(...classes.map((item) => number(item.loc)), 1),
-    methods: Math.max(...classes.map((item) => number(item.methods)), 1),
-    complexity: Math.max(...classes.map((item) => classComplexity(item)), 1),
-    coupling: Math.max(...classes.map((item) => number(item.coupling)), 1),
-  };
-  const ranked = [...classes]
-    .map((item) => ({ ...item, god_score: godScore(item, maxValues) }))
-    .sort((a, b) => b.god_score - a.god_score);
-  const godClasses = ranked.filter((item) => item.is_god_class);
+  const maxCoupling = Math.max(...classes.map((item) => number(item.coupling)), 1);
+  const godClasses = classes.filter((item) => item.is_god_class);
   const packageCounts = packages
     .map((item) => ({
       name: item.name,
@@ -44,7 +34,7 @@ export default function GodClassTab({ analysis, onOpenCode }) {
   const silhouettes = silhouetteByClusters(analysis.clusters);
   const matrix = smellMatrix(packages, classMap);
   const worstCohesion = classes.length
-    ? Math.max(0, 1 - Math.max(...classes.map((item) => number(item.coupling))) / Math.max(1, maxValues.coupling)).toFixed(2)
+    ? Math.max(0, 1 - Math.max(...classes.map((item) => number(item.coupling))) / maxCoupling).toFixed(2)
     : "0.00";
   const worstPackage = packageCounts.find((item) => item.count > 0)?.name ?? packages[0]?.name ?? "n/a";
 
@@ -60,51 +50,7 @@ export default function GodClassTab({ analysis, onOpenCode }) {
         <StatCard icon={Boxes} label="Worst package" value={worstPackage} detail="Highest god-class concentration" tone="indigo" />
       </div>
 
-      <div className="grid gap-5">
-        <ChartPanel title="God class score ranking">
-          <div className="h-96">
-            <Plot
-              data={[
-                {
-                  type: "bar",
-                  orientation: "h",
-                  x: ranked.slice(0, 18).map((item) => item.god_score),
-                  y: ranked.slice(0, 18).map((item) => item.name),
-                  marker: { color: ranked.slice(0, 18).map((item) => item.god_score), colorscale: "Reds" },
-                  customdata: ranked.slice(0, 18).map((item) => [classPackage(item), number(item.loc)]),
-                  hovertemplate:
-                    "%{y}<br>Score: %{x:.2f}<br>Package: %{customdata[0]}<br>LOC: %{customdata[1]}<extra></extra>",
-                },
-              ]}
-              layout={{
-                ...compactLayout,
-                xaxis: { title: "God class score", range: [0, 1], gridcolor: "#e2e8f0" },
-                yaxis: { automargin: true, autorange: "reversed" },
-                shapes: [
-                  {
-                    type: "line",
-                    xref: "x",
-                    x0: GOD_CLASS_THRESHOLD,
-                    x1: GOD_CLASS_THRESHOLD,
-                    yref: "paper",
-                    y0: 0,
-                    y1: 1,
-                    line: { color: "#1d3ae1", width: 1, dash: "dash" },
-                  },
-                ],
-                margin: { t: 8, r: 20, b: 52, l: 180 },
-              }}
-              config={chartConfig}
-              className="h-full w-full"
-              onClick={openCodeFromPlot(onOpenCode, "class", (point) => point?.y)}
-              useResizeHandler
-            />
-          </div>
-          <ChartNote>
-            Bar length and color represent the god-class score. The dashed line marks the detection threshold ({GOD_CLASS_THRESHOLD}).
-          </ChartNote>
-        </ChartPanel>
-      </div>
+      <GodClassSeverityChart classes={classes} onOpenCode={onOpenCode} />
 
       <ChangeImpactRankingChart classes={classes} onOpenCode={onOpenCode} />
 

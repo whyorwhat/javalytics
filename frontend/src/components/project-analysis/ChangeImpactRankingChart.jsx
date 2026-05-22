@@ -93,7 +93,7 @@ export default function ChangeImpactRankingChart({ classes, onOpenCode }) {
                   dependentLabel(item.dependent_classes),
                 ]),
                 hovertemplate:
-                  "%{y}<br>Package: %{customdata[0]}<br>Used by: %{customdata[2]} classes<br>Uses: %{customdata[1]} classes",
+                  "%{y}<br>Package: %{customdata[0]}<br>Used by: %{customdata[2]} classes<br>Uses: %{customdata[1]} classes<br>Dependents: %{customdata[3]}<extra></extra>",
               },
             ]}
             layout={{
