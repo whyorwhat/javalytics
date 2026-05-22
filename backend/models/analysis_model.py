@@ -15,6 +15,7 @@ class ClassMetric(BaseModel):
     loops: int = 0
     exceptions: int = 0
     imports: int = 0
+    used_classes: list[str] = Field(default_factory=list)
 
     cyclomatic_complexity: int = 1
     coupling: float = 0.0

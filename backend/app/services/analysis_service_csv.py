@@ -6,6 +6,7 @@ This will be replaced by the actual extraction process using javalang.
 from pathlib import Path
 import re
 import pandas as pd
+import javalang
 from bson import ObjectId
 from app.config import REPOSITORY_ROOT
 from database.mongodb import projects_collection
@@ -21,6 +22,13 @@ METHOD_RE = re.compile(
     r"[\w<>\[\], ?]+\s+([A-Za-z_]\w*)\s*\([^;{}]*\)\s*(?:throws\s+[\w.,\s]+)?\{"
 )
 FIELD_RE = re.compile(r"^\s*(?:public|protected|private|static|final|transient|volatile|\s)+[\w<>\[\], ?]+\s+[A-Za-z_]\w*\s*(?:=.*)?;", re.MULTILINE)
+JAVA_TYPE_DECLARATIONS = (
+    javalang.tree.ClassDeclaration,
+    javalang.tree.InterfaceDeclaration,
+    javalang.tree.EnumDeclaration,
+    javalang.tree.AnnotationDeclaration,
+)
+IGNORED_REPOSITORY_PARTS = {".git", "target", "build", "bin", "out"}
 
 def normalize_class_columns(df: pd.DataFrame) -> pd.DataFrame:
     return df.rename(columns={
@@ -118,17 +126,209 @@ def strip_comments(source: str) -> str:
     return re.sub(r"//.*", "", source)
 
 
-def java_source_metrics(java_file: Path, repository_path: Path) -> list[ClassMetric]:
+def parse_java_source(source: str):
+    try:
+        return javalang.parse.parse(source)
+    except (javalang.parser.JavaSyntaxError, javalang.tokenizer.LexerError, TypeError):
+        return None
+
+
+def full_class_name(package_name: str | None, class_name: str) -> str:
+    return f"{package_name}.{class_name}" if package_name else class_name
+
+
+def is_ignored_java_file(java_file: Path) -> bool:
+    return any(part in IGNORED_REPOSITORY_PARTS for part in java_file.parts)
+
+
+def extract_type_declarations(tree) -> list:
+    return [
+        type_decl
+        for type_decl in tree.types
+        if isinstance(type_decl, JAVA_TYPE_DECLARATIONS)
+    ]
+
+
+def build_repository_class_index(repository_path: Path) -> dict:
+    full_names: set[str] = set()
+
+    for java_file in repository_path.rglob("*.java"):
+        if is_ignored_java_file(java_file):
+            continue
+
+        try:
+            source = java_file.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+
+        clean_source = strip_comments(source)
+        tree = parse_java_source(source)
+
+        if tree:
+            package_name = tree.package.name if tree.package else infer_package_from_path(java_file, repository_path)
+            class_names = [type_decl.name for type_decl in extract_type_declarations(tree)]
+        else:
+            package_match = PACKAGE_RE.search(clean_source)
+            package_name = package_match.group(1) if package_match else infer_package_from_path(java_file, repository_path)
+            class_names = TYPE_RE.findall(clean_source) or [java_file.stem]
+
+        for class_name in class_names:
+            qualified_name = full_class_name(package_name, class_name)
+            full_names.add(qualified_name)
+
+    return {
+        "full_names": full_names,
+    }
+
+
+def resolve_static_imported_class(import_path: str, full_names: set[str]) -> str | None:
+    parts = import_path.split(".")
+    for end_index in range(len(parts) - 1, 0, -1):
+        candidate = ".".join(parts[:end_index])
+        if candidate in full_names:
+            return candidate
+    return None
+
+
+def extract_project_imports(tree, class_index: dict) -> tuple[dict[str, str], list[str]]:
+    explicit_imports: dict[str, str] = {}
+    wildcard_packages: list[str] = []
+    full_names = class_index["full_names"]
+
+    for import_decl in tree.imports:
+        import_path = import_decl.path
+
+        if import_decl.wildcard:
+            if import_decl.static:
+                imported_class = resolve_static_imported_class(import_path, full_names)
+                if imported_class:
+                    explicit_imports[imported_class.rsplit(".", 1)[-1]] = imported_class
+            elif any(class_name.startswith(f"{import_path}.") for class_name in full_names):
+                wildcard_packages.append(import_path)
+            continue
+
+        if import_path in full_names:
+            explicit_imports[import_path.rsplit(".", 1)[-1]] = import_path
+            continue
+
+        if import_decl.static:
+            imported_class = resolve_static_imported_class(import_path, full_names)
+            if imported_class:
+                explicit_imports[imported_class.rsplit(".", 1)[-1]] = imported_class
+
+    return explicit_imports, wildcard_packages
+
+
+def reference_type_names(reference_type) -> set[str]:
+    names = {reference_type.name}
+
+    if reference_type.sub_type:
+        sub_type = reference_type.sub_type
+        qualified_parts = [reference_type.name]
+        while sub_type:
+            names.add(sub_type.name)
+            qualified_parts.append(sub_type.name)
+            names.add(".".join(qualified_parts))
+            sub_type = sub_type.sub_type
+
+    for argument in reference_type.arguments or []:
+        argument_type = getattr(argument, "type", None)
+        if isinstance(argument_type, javalang.tree.ReferenceType):
+            names.update(reference_type_names(argument_type))
+
+    return names
+
+
+def extract_referenced_type_names(type_decl) -> set[str]:
+    referenced_names: set[str] = set()
+
+    for _, reference_type in type_decl.filter(javalang.tree.ReferenceType):
+        referenced_names.update(reference_type_names(reference_type))
+
+    for _, invocation in type_decl.filter(javalang.tree.MethodInvocation):
+        qualifier = invocation.qualifier
+        if qualifier and qualifier[0].isupper():
+            referenced_names.add(qualifier)
+
+    for _, reference in type_decl.filter(javalang.tree.MemberReference):
+        qualifier = reference.qualifier
+        if qualifier and qualifier[0].isupper():
+            referenced_names.add(qualifier)
+
+    return referenced_names
+
+
+def resolve_project_reference(
+    reference_name: str,
+    package_name: str | None,
+    explicit_imports: dict[str, str],
+    wildcard_packages: list[str],
+    class_index: dict,
+):
+    full_names = class_index["full_names"]
+    simple_name = reference_name.rsplit(".", 1)[-1]
+
+    if reference_name in full_names:
+        return reference_name
+
+    if simple_name in explicit_imports:
+        return explicit_imports[simple_name]
+
+    same_package_candidate = full_class_name(package_name, simple_name)
+    if same_package_candidate in full_names:
+        return same_package_candidate
+
+    for wildcard_package in wildcard_packages:
+        wildcard_candidate = f"{wildcard_package}.{simple_name}"
+        if wildcard_candidate in full_names:
+            return wildcard_candidate
+
+    return None
+
+
+def extract_used_project_classes(tree, type_decl, package_name: str | None, class_index: dict | None) -> list[str]:
+    if not class_index:
+        return []
+
+    explicit_imports, wildcard_packages = extract_project_imports(tree, class_index)
+    used_classes = set(explicit_imports.values())
+
+    for reference_name in extract_referenced_type_names(type_decl):
+        project_class = resolve_project_reference(
+            reference_name,
+            package_name,
+            explicit_imports,
+            wildcard_packages,
+            class_index,
+        )
+        if project_class:
+            used_classes.add(project_class)
+
+    own_class = full_class_name(package_name, type_decl.name)
+    used_classes.discard(own_class)
+    return sorted(used_classes)
+
+
+def java_source_metrics(java_file: Path, repository_path: Path, class_index: dict | None = None) -> list[ClassMetric]:
     try:
         source = java_file.read_text(encoding="utf-8", errors="ignore")
     except OSError:
         return []
 
     clean_source = strip_comments(source)
-    package_match = PACKAGE_RE.search(clean_source)
-    package_name = package_match.group(1) if package_match else infer_package_from_path(java_file, repository_path)
-    imports = IMPORT_RE.findall(clean_source)
-    class_names = TYPE_RE.findall(clean_source) or [java_file.stem]
+    tree = parse_java_source(source)
+
+    if tree:
+        package_name = tree.package.name if tree.package else infer_package_from_path(java_file, repository_path)
+        imports = [import_decl.path for import_decl in tree.imports]
+        type_declarations = extract_type_declarations(tree)
+    else:
+        package_match = PACKAGE_RE.search(clean_source)
+        package_name = package_match.group(1) if package_match else infer_package_from_path(java_file, repository_path)
+        imports = IMPORT_RE.findall(clean_source)
+        type_declarations = []
+
+    class_names = [type_decl.name for type_decl in type_declarations] or TYPE_RE.findall(clean_source) or [java_file.stem]
     loc = sum(1 for line in clean_source.splitlines() if line.strip())
     methods = len(METHOD_RE.findall(clean_source))
     attributes = len(FIELD_RE.findall(clean_source))
@@ -137,6 +337,10 @@ def java_source_metrics(java_file: Path, repository_path: Path) -> list[ClassMet
     exceptions = len(re.findall(r"\bcatch\s*\(|\bthrow\s+", clean_source))
     cyclomatic_complexity = max(1, 1 + conditions + loops + exceptions)
     coupling = len({import_name.rsplit(".", 1)[0] for import_name in imports if not import_name.endswith(".*")})
+    used_classes_by_name = {
+        type_decl.name: extract_used_project_classes(tree, type_decl, package_name, class_index)
+        for type_decl in type_declarations
+    }
 
     return [
         ClassMetric(
@@ -149,6 +353,7 @@ def java_source_metrics(java_file: Path, repository_path: Path) -> list[ClassMet
             loops=loops,
             exceptions=exceptions,
             imports=len(imports),
+            used_classes=used_classes_by_name.get(class_name, []),
             cyclomatic_complexity=cyclomatic_complexity,
             coupling=float(coupling),
         )
@@ -161,11 +366,12 @@ def extract_repository_classes(project_id: str) -> list[ClassMetric]:
     if not repository_path.exists():
         return []
 
+    class_index = build_repository_class_index(repository_path)
     classes = []
     for java_file in repository_path.rglob("*.java"):
-        if any(part in {".git", "target", "build", "bin", "out"} for part in java_file.parts):
+        if is_ignored_java_file(java_file):
             continue
-        classes.extend(java_source_metrics(java_file, repository_path))
+        classes.extend(java_source_metrics(java_file, repository_path, class_index))
 
     return classes
 
@@ -174,6 +380,8 @@ def class_lookup_by_name(classes: list[ClassMetric]) -> dict[str, ClassMetric]:
     lookup = {}
     for class_metric in classes:
         lookup.setdefault(class_metric.name, class_metric)
+        if class_metric.package:
+            lookup.setdefault(f"{class_metric.package}.{class_metric.name}", class_metric)
     return lookup
 
 
@@ -182,9 +390,12 @@ def enrich_classes_with_repository_packages(classes: list[ClassMetric], reposito
     enriched = []
 
     for class_metric in classes:
-        repository_metric = lookup.get(class_metric.name)
+        full_name = full_class_name(class_metric.package, class_metric.name)
+        repository_metric = lookup.get(full_name, lookup.get(class_metric.name))
         if repository_metric and not class_metric.package:
             class_metric.package = repository_metric.package
+        if repository_metric and not class_metric.used_classes:
+            class_metric.used_classes = repository_metric.used_classes
         enriched.append(class_metric)
 
     return enriched
