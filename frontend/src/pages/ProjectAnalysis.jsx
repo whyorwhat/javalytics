@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import { useParams } from "react-router-dom";
 import BackBtn from "../components/buttons/BackBtn.jsx";
 import {
@@ -123,6 +124,7 @@ function ProjectAnalysis() {
   const [runningTab, setRunningTab] = useState(null);
   const [analysisError, setAnalysisError] = useState(null);
   const [codeTarget, setCodeTarget] = useState(null);
+  const [githubInfoOpen, setGithubInfoOpen] = useState(true);
 
   useEffect(() => {
     let ignore = false;
@@ -282,12 +284,28 @@ function ProjectAnalysis() {
                   designAnalysis={designAnalysis}
                   bugAnalysis={bugAnalysis}
               />
-              <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <p className="text-sm font-semibold uppercase text-slate-500">
-                  Repository information from GitHub
-                </p>
+              <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <button
+                  className="flex w-full items-center gap-3 px-6 py-4 text-left transition hover:bg-slate-50"
+                  type="button"
+                  aria-expanded={githubInfoOpen}
+                  onClick={() => setGithubInfoOpen((open) => !open)}
+                >
+                  {githubInfoOpen ? (
+                    <ChevronDown className="h-5 w-5 shrink-0 text-slate-500" />
+                  ) : (
+                    <ChevronRight className="h-5 w-5 shrink-0 text-slate-500" />
+                  )}
+                  <span className="text-sm font-semibold uppercase text-slate-500">
+                    Repository information from GitHub
+                  </span>
+                </button>
 
-                <ProjectGitHubMetadata project={project} />
+                {githubInfoOpen && (
+                  <div className="px-6 pb-6">
+                    <ProjectGitHubMetadata project={project} />
+                  </div>
+                )}
               </section>
 
               <div className="mt-6 overflow-x-auto border-b border-slate-200">
