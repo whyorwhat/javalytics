@@ -35,7 +35,7 @@ function ProjectGitHubMetadata({ project }) {
 
         <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {/* Branch */}
-          <div className="rounded-md border border-slate-200 bg-white p-4">
+          <div className="rounded-md border border-cyan-100 bg-white p-4">
             <dt className="text-xs font-bold uppercase text-slate-500">Default branch</dt>
             <dd className="mt-1 break-all text-base font-bold text-slate-950">
               {project.default_branch || "Unknown"}
@@ -43,7 +43,7 @@ function ProjectGitHubMetadata({ project }) {
           </div>
 
           {/* Stars */}
-          <div className="rounded-md border border-slate-200 bg-white p-4">
+          <div className="rounded-md border border-amber-100 bg-white p-4">
             <dt className="text-xs font-bold uppercase text-slate-500">Stars</dt>
             <dd className="mt-1 text-base font-bold text-slate-950">
               {formatNumber(project.stars)}
@@ -51,7 +51,7 @@ function ProjectGitHubMetadata({ project }) {
           </div>
 
           {/* Forks */}
-          <div className="rounded-md border border-slate-200 bg-white p-4">
+          <div className="rounded-md border border-indigo-100 bg-white p-4">
             <dt className="text-xs font-bold uppercase text-slate-500">Forks</dt>
             <dd className="mt-1 text-base font-bold text-slate-950">
               {formatNumber(project.forks)}
@@ -59,7 +59,7 @@ function ProjectGitHubMetadata({ project }) {
           </div>
 
           {/* Commits */}
-          <div className="rounded-md border border-slate-200 bg-white p-4">
+          <div className="rounded-md border border-emerald-100 bg-white p-4">
             <dt className="text-xs font-bold uppercase text-slate-500">Commits</dt>
             <dd className="mt-1 text-base font-bold text-slate-950">
               {formatNumber(project.commits)}
@@ -67,7 +67,7 @@ function ProjectGitHubMetadata({ project }) {
           </div>
 
           {/* Issues */}
-          <div className="rounded-md border border-slate-200 bg-white p-4">
+          <div className="rounded-md border border-rose-100 bg-white p-4">
             <dt className="text-xs font-bold uppercase text-slate-500">Issues</dt>
             <dd className="mt-1 text-base font-bold text-slate-950">
               {formatNumber(project.issues)}
@@ -80,7 +80,7 @@ function ProjectGitHubMetadata({ project }) {
             <div className="flex flex-wrap gap-2">
               {languages.map((language) => (
                   <span
-                      className="rounded-md border border-slate-200 bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700"
+                      className="rounded-md border border-cyan-100 bg-cyan-50 px-2.5 py-1 text-xs font-bold text-slate-700"
                       key={language}
                   >
               {language}

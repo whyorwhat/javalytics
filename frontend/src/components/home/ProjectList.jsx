@@ -12,10 +12,10 @@ function formatDate(date) {
 
 function ProjectList({ error, loading, projects }) {
     return (
-        <section className="w-full rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <section className="w-full rounded-2xl border border-cyan-100 bg-white p-6 shadow-sm shadow-cyan-900/5">
             <div className="mb-6 flex items-center gap-3">
-                <div className="rounded-xl bg-slate-100 p-3">
-                    <FolderKanban className="h-6 w-6 text-slate-700" />
+                <div className="rounded-xl bg-indigo-50 p-3">
+                    <FolderKanban className="h-6 w-6 text-indigo-700" />
                 </div>
 
                 <div>
@@ -47,7 +47,7 @@ function ProjectList({ error, loading, projects }) {
                         // Keep each project card small: details live in the analysis page.
                         <article
                             key={project.project_id}
-                            className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-slate-50 p-5 sm:flex-row sm:items-center sm:justify-between"
+                            className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-gradient-to-r from-white to-cyan-50/40 p-5 sm:flex-row sm:items-center sm:justify-between"
                         >
                             <div className="min-w-0">
                                 <div className="mb-2 flex items-center gap-3">

@@ -483,7 +483,7 @@ export function StatCard({ icon: Icon, label, value, detail, tone = "cyan", valu
     : "text-2xl";
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm shadow-slate-900/5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-medium text-slate-500">{label}</p>
@@ -500,8 +500,11 @@ export function StatCard({ icon: Icon, label, value, detail, tone = "cyan", valu
 
 export function ChartPanel({ title, description, children, className = "" }) {
   return (
-    <section className={`rounded-lg border border-slate-200 bg-white p-5 shadow-sm ${className}`}>
-      <h2 className="text-lg font-semibold text-slate-950">{title}</h2>
+    <section className={`rounded-lg border border-slate-200 bg-white p-5 shadow-sm shadow-slate-900/5 ${className}`}>
+      <div className="flex items-center gap-2">
+        <span className="h-2.5 w-2.5 rounded-full bg-[#34768f]" />
+        <h2 className="text-lg font-semibold text-slate-950">{title}</h2>
+      </div>
       {description && (
         <p className="mt-2 text-sm font-medium text-slate-700">
           {description}

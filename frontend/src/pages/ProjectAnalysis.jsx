@@ -256,7 +256,10 @@ function ProjectAnalysis() {
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <BackBtn text="Back to dashboard" to="/" />
 
-        <header className="mt-6">
+        <header className="mt-6 rounded-2xl border border-cyan-100 bg-white/70 px-6 py-5 shadow-sm shadow-cyan-900/5">
+          <p className="text-sm font-semibold uppercase text-[#34768f]">
+            Project dashboard
+          </p>
           <h1 className="mt-2 text-4xl tracking-tight text-slate-950">
             Analyzing{" "}
             <span className="font-semibold text-slate-900">
@@ -284,19 +287,19 @@ function ProjectAnalysis() {
                   designAnalysis={designAnalysis}
                   bugAnalysis={bugAnalysis}
               />
-              <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <section className="mt-6 overflow-hidden rounded-2xl border border-cyan-100 bg-white shadow-sm shadow-cyan-900/5">
                 <button
-                  className="flex w-full items-center gap-3 px-6 py-4 text-left transition hover:bg-slate-50"
+                  className="flex w-full items-center gap-3 bg-cyan-50/60 px-6 py-4 text-left transition hover:bg-cyan-50"
                   type="button"
                   aria-expanded={githubInfoOpen}
                   onClick={() => setGithubInfoOpen((open) => !open)}
                 >
                   {githubInfoOpen ? (
-                    <ChevronDown className="h-5 w-5 shrink-0 text-slate-500" />
+                    <ChevronDown className="h-5 w-5 shrink-0 text-[#34768f]" />
                   ) : (
-                    <ChevronRight className="h-5 w-5 shrink-0 text-slate-500" />
+                    <ChevronRight className="h-5 w-5 shrink-0 text-[#34768f]" />
                   )}
-                  <span className="text-sm font-semibold uppercase text-slate-500">
+                  <span className="text-sm font-semibold uppercase text-slate-600">
                     Repository information from GitHub
                   </span>
                 </button>
@@ -308,14 +311,14 @@ function ProjectAnalysis() {
                 )}
               </section>
 
-              <div className="mt-6 overflow-x-auto border-b border-slate-200">
+              <div className="mt-6 overflow-x-auto border-b border-cyan-100">
                 <div className="flex min-w-max gap-2">
                   {tabs.map((tab) => (
                       <button
                           className={`rounded-t-md px-4 py-3 text-sm font-semibold transition ${
                               activeTab === tab.id
-                                  ? "bg-slate-950 text-white"
-                                  : "bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-950"
+                                  ? "bg-[#34768f] text-white shadow-sm shadow-cyan-900/20"
+                                  : "bg-white text-slate-600 hover:bg-cyan-50 hover:text-[#34768f]"
                           }`}
                           key={tab.id}
                           type="button"

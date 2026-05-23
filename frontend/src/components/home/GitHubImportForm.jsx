@@ -43,10 +43,10 @@ function GitHubImportForm({ onImported }) {
   }
 
   return (
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="rounded-2xl border border-cyan-100 bg-white p-6 shadow-sm shadow-cyan-900/5">
         <div className="mb-6 flex items-center gap-3">
-          <div className="rounded-xl bg-slate-100 p-3">
-            <Import className="h-6 w-6 text-slate-700" />
+          <div className="rounded-xl bg-cyan-50 p-3">
+            <Import className="h-6 w-6 text-[#34768f]" />
           </div>
 
           <div>
@@ -62,7 +62,7 @@ function GitHubImportForm({ onImported }) {
 
         <form className="space-y-4" onSubmit={handleSubmit}>
           <input
-              className="h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-slate-900 transition focus:border-[#34768f]"
+              className="h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-slate-900 transition focus:border-[#34768f] focus:outline-none focus:ring-2 focus:ring-cyan-100"
               type="url"
               value={githubUrl}
               onChange={(event) => setGithubUrl(event.target.value)}
@@ -72,7 +72,7 @@ function GitHubImportForm({ onImported }) {
           />
 
           <button
-              className="h-12 w-full rounded-xl bg-[#34768f] font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
+              className="h-12 w-full rounded-xl bg-[#34768f] font-semibold text-white shadow-sm shadow-cyan-900/20 transition hover:bg-[#285d70] disabled:opacity-50"
               type="submit"
               disabled={isBusy || !githubUrl.trim()}
           >

@@ -24,7 +24,7 @@ function ProjectInfo({ project, designAnalysis, bugAnalysis }) {
         <div className="grid gap-4 mt-2">
             <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {/* Created at */}
-                <div className="rounded-md border border-slate-200 bg-white p-4">
+                <div className="rounded-md border border-cyan-100 bg-white p-4 shadow-sm shadow-cyan-900/5">
                     <dt className="text-xs font-bold uppercase text-slate-500">
                         Imported at
                     </dt>
@@ -34,7 +34,7 @@ function ProjectInfo({ project, designAnalysis, bugAnalysis }) {
                 </div>
 
                 {/* last analysis */}
-                <div className="rounded-md border border-slate-200 bg-white p-4">
+                <div className="rounded-md border border-indigo-100 bg-white p-4 shadow-sm shadow-indigo-900/5">
                     <dt className="text-xs font-bold uppercase text-slate-500">
                         Latest analysis
                     </dt>
@@ -44,7 +44,7 @@ function ProjectInfo({ project, designAnalysis, bugAnalysis }) {
                 </div>
 
                 {/* Project ID */}
-                <div className="rounded-md border border-slate-200 bg-white p-4">
+                <div className="rounded-md border border-slate-200 bg-white p-4 shadow-sm shadow-slate-900/5">
                     <dt className="text-xs font-bold uppercase text-slate-500">
                         Project ID
                     </dt>
@@ -54,7 +54,7 @@ function ProjectInfo({ project, designAnalysis, bugAnalysis }) {
                 </div>
 
                 {/* Status */}
-                <div className="rounded-md border border-slate-200 bg-white p-4">
+                <div className="rounded-md border border-emerald-100 bg-white p-4 shadow-sm shadow-emerald-900/5">
                     <dt className="text-xs font-bold uppercase text-slate-500">
                        Status
                     </dt>

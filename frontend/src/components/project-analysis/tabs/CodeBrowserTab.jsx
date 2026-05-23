@@ -159,13 +159,13 @@ function CodeBrowserTab({projectId, target}){
     return (
         <div className="grid gap-4 grid-cols-[280px_1fr]">
             {/* Side bar */}
-            <div className="rounded-lg border border-slate-200 bg-white shadow-sm">
+            <div className="rounded-lg border border-cyan-100 bg-white shadow-sm shadow-cyan-900/5">
                 {/* Top Side bar */}
-                <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-4 py-3">
+                <div className="flex items-center justify-between gap-2 border-b border-cyan-100 bg-cyan-50/50 px-4 py-3">
                     <p className="overflow-y-auto text-sm font-semibold text-slate-950">{currentPath || "/"}</p>
                     {currentPath && (
                         <button
-                            className="rounded-md p-1.5 text-slate-600 hover:bg-slate-100"
+                            className="rounded-md p-1.5 text-[#34768f] hover:bg-cyan-100"
                             type="button"
                             title="Back to parent folder"
                             onClick={() => openDirectory(parent(currentPath))}
@@ -180,7 +180,7 @@ function CodeBrowserTab({projectId, target}){
                     {items.map((item) => (
                         <button
                             className={`flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-sm hover:bg-slate-100 ${
-                                file?.path === item.path ? "bg-[#dfeff4] text-slate-950" : "text-slate-700"
+                                file?.path === item.path ? "bg-cyan-50 text-slate-950 ring-1 ring-cyan-100" : "text-slate-700"
                             }`}
                             key={item.path}
                             type="button"
@@ -201,7 +201,7 @@ function CodeBrowserTab({projectId, target}){
 
             {/* Search */}
             <div className="space-y-4">
-                <section className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+                <section className="rounded-lg border border-cyan-100 bg-white p-4 shadow-sm shadow-cyan-900/5">
                     <div className="mb-4">
                         <h2 className="text-base font-semibold text-slate-950">Code browser</h2>
                         <p className="mt-1 max-w-3xl text-sm text-slate-600">
@@ -212,7 +212,7 @@ function CodeBrowserTab({projectId, target}){
                     <form className="flex gap-3" onSubmit={runSearch}>
                         <label className="relative flex-1">
                             <input
-                                className="h-11 w-full rounded-md border border-slate-300 px-3 text-sm"
+                                className="h-11 w-full rounded-md border border-slate-300 px-3 text-sm focus:border-[#34768f] focus:outline-none focus:ring-2 focus:ring-cyan-100"
                                 placeholder="Search code..."
                                 type="search"
                                 value={query}
@@ -220,7 +220,7 @@ function CodeBrowserTab({projectId, target}){
                             />
                         </label>
                         <button
-                            className="inline-flex h-11 items-center gap-2 rounded-md bg-slate-950 px-4 text-sm font-semibold text-white"
+                            className="inline-flex h-11 items-center gap-2 rounded-md bg-[#34768f] px-4 text-sm font-semibold text-white shadow-sm shadow-cyan-900/20 hover:bg-[#285d70]"
                             type="submit">
                             <Search className="h-4 w-4"/>
                             Search
@@ -231,7 +231,7 @@ function CodeBrowserTab({projectId, target}){
                         <div className="mt-4 grid max-h-60 gap-2 overflow-y-auto">
                             {results.map((result) => (
                                 <button
-                                    className="rounded-md border border-slate-200 p-3 text-left hover:border-[#34768f]"
+                                    className="rounded-md border border-slate-200 p-3 text-left hover:border-[#34768f] hover:bg-cyan-50/40"
                                     key={result.path}
                                     type="button"
                                     onClick={() => openFile(result.path)}
@@ -247,8 +247,8 @@ function CodeBrowserTab({projectId, target}){
                 </section>
 
                 {/* File viewer */}
-                <section className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-                    <div className="flex min-h-12 items-center justify-between border-b border-slate-200 px-4 py-3">
+                <section className="overflow-hidden rounded-lg border border-cyan-100 bg-white shadow-sm shadow-cyan-900/5">
+                    <div className="flex min-h-12 items-center justify-between border-b border-cyan-100 bg-slate-50 px-4 py-3">
                         <p className="truncate text-sm font-semibold text-slate-950">{file?.path || "Select a file"}</p>
                     </div>
 
