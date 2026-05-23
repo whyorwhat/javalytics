@@ -4,6 +4,7 @@ This will be replaced by the actual extraction process using javalang.
 """
 
 from pathlib import Path
+from itertools import combinations
 import math
 import random
 import re
@@ -12,7 +13,7 @@ import javalang
 from bson import ObjectId
 from app.config import REPOSITORY_ROOT
 from database.mongodb import projects_collection
-from models.analysis_model import AnalysisCreate, AnalysisSummary, ClassMetric, ClusterMetric, PackageMetric
+from models.analysis_model import AnalysisCreate, AnalysisSummary, ClassCouplingMetric, ClassMetric, ClusterMetric, PackageMetric
 from app.services.analysis_service import save_analysis
 
 CSV_ROOT = Path("data/csv")
@@ -99,6 +100,44 @@ def build_change_frequency_lookup(commit_history: dict) -> dict[str, int]:
             lookup[full_key] = lookup.get(full_key, 0) + 1
 
     return lookup
+
+
+def changed_class_key(changed_file: dict) -> str | None:
+    class_name = changed_file.get("class_name")
+    package_name = changed_file.get("package_name")
+
+    if not class_name:
+        return None
+
+    return f"{package_name}.{class_name}" if package_name else class_name
+
+
+def build_co_change_couplings(commit_history: dict, minimum_coupling: int = 3) -> list[ClassCouplingMetric]:
+    co_change_counts: dict[tuple[str, str], int] = {}
+
+    for commit in commit_history.get("commits", []):
+        changed_classes = sorted({
+            class_key
+            for changed_file in commit.get("files", [])
+            if (class_key := changed_class_key(changed_file))
+        })
+
+        for source_class, target_class in combinations(changed_classes, 2):
+            pair = (source_class, target_class)
+            co_change_counts[pair] = co_change_counts.get(pair, 0) + 1
+
+    return [
+        ClassCouplingMetric(
+            source_class=source_class,
+            target_class=target_class,
+            coupling=coupling,
+        )
+        for (source_class, target_class), coupling in sorted(
+            co_change_counts.items(),
+            key=lambda item: (-item[1], item[0][0], item[0][1]),
+        )
+        if coupling >= minimum_coupling
+    ]
 
 
 def apply_change_frequency(
@@ -666,6 +705,7 @@ async def build_bug_prediction_analysis(project_id: str, commit_hash: str) -> An
     commit_history = await get_project_commit_history(project_id)
     change_frequency_lookup = build_change_frequency_lookup(commit_history)
     classes = apply_change_frequency(classes, change_frequency_lookup)
+    class_couplings = build_co_change_couplings(commit_history)
 
     packages = build_packages(classes)
 
@@ -684,4 +724,5 @@ async def build_bug_prediction_analysis(project_id: str, commit_hash: str) -> An
         ),
         classes=classes,
         packages=packages,
+        class_couplings=class_couplings,
     )

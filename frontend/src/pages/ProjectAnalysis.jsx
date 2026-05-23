@@ -218,6 +218,7 @@ function ProjectAnalysis() {
         classes: bugClasses,
         packages: derivePackages(bugClasses.length ? bugClasses : designClasses, bugPackagesForDashboard),
         clusters: [],
+        class_couplings: bugAnalysis?.class_couplings ?? [],
       },
     };
   }, [bugAnalysis, designAnalysis]);

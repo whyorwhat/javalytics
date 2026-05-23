@@ -147,6 +147,15 @@ function normalizePackageMetric(item, bugRiskByPackage = new Map()) {
   };
 }
 
+function normalizeClassCoupling(item) {
+  return {
+    ...item,
+    source_class: String(firstValue(item, ["source_class", "sourceClass", "source", "class_a", "classA"], "")),
+    target_class: String(firstValue(item, ["target_class", "targetClass", "target", "class_b", "classB"], "")),
+    coupling: number(firstValue(item, ["coupling", "count", "co_changes", "coChanges"], 0)),
+  };
+}
+
 function packageMetricsFromBar(barData) {
   const rows = Array.isArray(barData)
     ? barData
@@ -219,6 +228,9 @@ export function normalizeAnalysisDocument(analysis, analysisKind) {
     classes,
     packages,
     clusters: asArray(analysis.clusters?.length ? analysis.clusters : designSmells.clusters),
+    class_couplings: asArray(analysis.class_couplings)
+      .map(normalizeClassCoupling)
+      .filter((item) => item.source_class && item.target_class && item.coupling > 2),
     visualizations,
   };
 }
