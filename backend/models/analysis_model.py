@@ -25,6 +25,8 @@ class ClassMetric(BaseModel):
     is_god_class: bool = False
 
     churn: int = 0
+    risk_score: float = 0.0
+    risk_level: str = "low"
 
 
 class PackageMetric(BaseModel):

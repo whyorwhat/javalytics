@@ -14,8 +14,11 @@ export default function BugAnalysisTab({ analysis, commitHistory, onOpenCode }) 
     ...item,
     churn: number(item.churn ?? item.change_frequency),
   }));
-  const riskyClasses = [...withChurn].sort((a, b) => number(b.bug_probability) - number(a.bug_probability));
-  const highRisk = classes.filter((item) => number(item.bug_probability) >= 0.65).length;
+  const riskyClasses = [...withChurn].sort((a, b) => (
+    number(b.risk_score) - number(a.risk_score) ||
+    number(b.bug_probability) - number(a.bug_probability)
+  ));
+  const highRisk = classes.filter((item) => ["high", "critical"].includes(String(item.risk_level).toLowerCase())).length;
   const avgRisk = classes.length
     ? classes.reduce((sum, item) => sum + number(item.bug_probability), 0) / classes.length
     : 0;
@@ -28,7 +31,7 @@ export default function BugAnalysisTab({ analysis, commitHistory, onOpenCode }) 
   return (
     <div className="space-y-5">
       <div className="grid gap-4 md:grid-cols-3">
-        <StatCard icon={Bug} label="High-risk classes" value={formatNumber(highRisk)} detail="Bug probability above 65%" tone="rose" />
+        <StatCard icon={Bug} label="High-risk classes" value={formatNumber(highRisk)} detail="Composite risk level high or critical" tone="rose" />
         <StatCard icon={GitCommitHorizontal} label="Highest churn" value={formatNumber(highestChurnClass?.churn)} detail={`Edits focused on ${highestChurnClass?.name ?? "n/a"}`} tone="amber" />
         <StatCard icon={AlertTriangle} label="Avg bug probability" value={percent(avgRisk)} detail="Analysed class average" tone="indigo" />
       </div>

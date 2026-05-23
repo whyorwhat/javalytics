@@ -63,6 +63,17 @@ const metricSections = [
       ["> 6", "Too many shared responsibilities."],
     ],
   },
+  {
+    title: "Class risk level",
+    calculation: "Composite score from bug probability, cyclomatic complexity, lines of code, and churn percentile. Bug probability contributes up to 60 points, cyclomatic complexity up to 25, lines of code up to 10, and churn up to 5",
+    relationship: "This gives a high-level prioritization of classes that combine multiple risk signals.",
+    bins: [
+      ["0-24", "Low risk."],
+      ["25-49", "Medium risk. Review when changing this class."],
+      ["50-74", "High risk. Prioritize testing and refactoring."],
+      ["75-100", "Critical risk. Investigate before adding new behavior."],
+    ],
+  },
 ];
 
 const relationshipSections = [

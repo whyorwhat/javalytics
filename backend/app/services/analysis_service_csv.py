@@ -140,6 +140,58 @@ def build_co_change_couplings(commit_history: dict, minimum_coupling: int = 3) -
     ]
 
 
+def percentile_value(values: list[int], ratio: float) -> float:
+    sorted_values = sorted(value for value in values if value is not None)
+    if not sorted_values:
+        return 0
+
+    index = min(len(sorted_values) - 1, math.floor(len(sorted_values) * ratio))
+    return sorted_values[index]
+
+
+def risk_level(risk_score: float) -> str:
+    if risk_score >= 75:
+        return "critical"
+    if risk_score >= 50:
+        return "high"
+    if risk_score >= 25:
+        return "medium"
+    return "low"
+
+
+def apply_class_risk_levels(classes: list[ClassMetric]) -> list[ClassMetric]:
+    churn_values = [class_metric.churn for class_metric in classes]
+    max_loc = max((class_metric.loc for class_metric in classes), default=0)
+    median_churn = percentile_value(churn_values, 0.5)
+    high_churn = percentile_value(churn_values, 0.75)
+    critical_churn = percentile_value(churn_values, 0.9)
+
+    for class_metric in classes:
+        complexity_score = (
+            25 if class_metric.cyclomatic_complexity > 40
+            else 17 if class_metric.cyclomatic_complexity > 20
+            else 8 if class_metric.cyclomatic_complexity > 10
+            else 0
+        )
+        loc_score = min(10, (class_metric.loc / max_loc) * 10) if max_loc > 0 else 0
+        churn_score = (
+            5 if class_metric.churn >= critical_churn and critical_churn > 0
+            else 3 if class_metric.churn >= high_churn and high_churn > 0
+            else 1 if class_metric.churn >= median_churn and median_churn > 0
+            else 0
+        )
+        score = (
+            (class_metric.bug_probability or 0) * 60
+            + complexity_score
+            + loc_score
+            + churn_score
+        )
+        class_metric.risk_score = round(min(100, score), 1)
+        class_metric.risk_level = risk_level(class_metric.risk_score)
+
+    return classes
+
+
 def apply_change_frequency(
     classes: list[ClassMetric],
     change_frequency_lookup: dict[str, int],
@@ -701,11 +753,13 @@ async def build_bug_prediction_analysis(project_id: str, commit_hash: str) -> An
         classes = repository_classes
 
     classes = apply_bug_prediction_scores(classes)
+    classes = apply_design_smell_flags(classes)
 
     commit_history = await get_project_commit_history(project_id)
     change_frequency_lookup = build_change_frequency_lookup(commit_history)
     classes = apply_change_frequency(classes, change_frequency_lookup)
     class_couplings = build_co_change_couplings(commit_history)
+    classes = apply_class_risk_levels(classes)
 
     packages = build_packages(classes)
 

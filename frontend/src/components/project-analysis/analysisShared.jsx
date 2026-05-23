@@ -101,9 +101,25 @@ function valueByName(items, nameKeys, valueKeys) {
   }, new Map());
 }
 
+function riskLevelFromScore(score) {
+  if (score >= 75) {
+    return "critical";
+  }
+  if (score >= 50) {
+    return "high";
+  }
+  if (score >= 25) {
+    return "medium";
+  }
+  return "low";
+}
+
 function normalizeClassMetric(item, bugProbabilityByClass = new Map(), godClassNames = new Set()) {
   const name = String(firstValue(item, ["name", "class_name", "class", "id"], ""));
   const bugProbability = firstValue(item, ["bug_probability", "bugProbability", "probability", "risk_score", "riskScore", "risk"], bugProbabilityByClass.get(name));
+  const riskScore = firstValue(item, ["risk_score", "riskScore"]);
+  const normalizedRiskScore = riskScore == null ? number(bugProbability) * 35 : number(riskScore);
+  const riskLevel = firstValue(item, ["risk_level", "riskLevel"], riskLevelFromScore(normalizedRiskScore));
 
   return {
     ...item,
@@ -123,6 +139,8 @@ function normalizeClassMetric(item, bugProbabilityByClass = new Map(), godClassN
     coupling: number(firstValue(item, ["coupling", "efferent_coupling", "efferentCoupling", "total_coupling", "totalCoupling"], 0)),
     bug_probability: bugProbability == null ? item.bug_probability : number(bugProbability),
     churn: number(firstValue(item, ["churn", "change_frequency", "changeFrequency"], 0)),
+    risk_score: normalizedRiskScore,
+    risk_level: String(riskLevel),
     cluster_id: firstValue(item, ["cluster_id", "cluster"]),
     is_god_class: Boolean(firstValue(item, ["is_god_class", "god_class"], false) || godClassNames.has(name)),
   };
@@ -506,6 +524,19 @@ export function RiskBadge({ value }) {
         : risk >= 0.35
           ? "bg-amber-100 text-amber-800"
           : "bg-emerald-100 text-emerald-700";
+
+  return <span className={`rounded px-2 py-1 text-xs font-semibold ${className}`}>{label}</span>;
+}
+
+export function RiskLevelBadge({ level }) {
+  const normalized = String(level ?? "low").toLowerCase();
+  const label = normalized.charAt(0).toUpperCase() + normalized.slice(1);
+  const className = {
+    critical: "bg-rose-100 text-rose-700",
+    high: "bg-orange-100 text-orange-700",
+    medium: "bg-amber-100 text-amber-800",
+    low: "bg-emerald-100 text-emerald-700",
+  }[normalized] ?? "bg-slate-100 text-slate-700";
 
   return <span className={`rounded px-2 py-1 text-xs font-semibold ${className}`}>{label}</span>;
 }

@@ -1,9 +1,10 @@
 import {
   ChartPanel,
-  RiskBadge,
+  RiskLevelBadge,
   classComplexity,
   classKey,
   classPackage,
+  number,
   percent,
 } from "../analysisShared.jsx";
 
@@ -16,9 +17,12 @@ export default function TopRiskyClassesTable({ classes, onOpenCode }) {
             <tr>
               <th className="px-4 py-3">Class</th>
               <th className="px-4 py-3">Package</th>
-              <th className="px-4 py-3">Complexity</th>
+              <th className="px-4 py-3">Risk level</th>
+              <th className="px-4 py-3">Risk score</th>
               <th className="px-4 py-3">Bug probability</th>
-              <th className="px-4 py-3">Risk</th>
+              <th className="px-4 py-3">Complexity</th>
+              <th className="px-4 py-3">LOC</th>
+              <th className="px-4 py-3">Churn</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200">
@@ -30,9 +34,12 @@ export default function TopRiskyClassesTable({ classes, onOpenCode }) {
               >
                 <td className="px-4 py-3 font-medium text-slate-950">{item.name}</td>
                 <td className="px-4 py-3 text-slate-600">{classPackage(item)}</td>
-                <td className="px-4 py-3 text-slate-600">{classComplexity(item)}</td>
+                <td className="px-4 py-3"><RiskLevelBadge level={item.risk_level} /></td>
+                <td className="px-4 py-3 text-slate-600">{number(item.risk_score)}</td>
                 <td className="px-4 py-3 text-slate-600">{percent(item.bug_probability)}</td>
-                <td className="px-4 py-3"><RiskBadge value={item.bug_probability} /></td>
+                <td className="px-4 py-3 text-slate-600">{classComplexity(item)}</td>
+                <td className="px-4 py-3 text-slate-600">{number(item.loc)}</td>
+                <td className="px-4 py-3 text-slate-600">{number(item.churn)}</td>
               </tr>
             ))}
           </tbody>
