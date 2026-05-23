@@ -24,7 +24,7 @@ import ProjectInfo from "../components/project/ProjectInfo.jsx";
 const tabs = [
   { id: "base", label: "Base metrics" },
   { id: "design", label: "Design smells analysis" },
-  { id: "bugs", label: "Buggy smell ML analysis" },
+  { id: "bugs", label: "Bug smells analysis" },
   { id: "guide", label: "Metrics guide" },
   { id: "code", label: "Code browser" },
 ];
@@ -44,7 +44,7 @@ const tabAnalysis = {
   },
   bugs: {
     type: "bug_prediction",
-    title: "Buggy smell ML analysis",
+    title: "Bug smells analysis",
     action: "Run buggy smell analysis",
     message: "Run the buggy smell analysis to inspect predicted bug risk across classes and packages.",
   },
