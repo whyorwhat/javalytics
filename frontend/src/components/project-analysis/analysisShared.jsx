@@ -33,7 +33,6 @@ const COMPLEXITY_RAW_CAP = 12;
 export const GOD_CLASS_THRESHOLD = 0.65;
 const MISSING_PACKAGE_LABEL = "Project total";
 export const smellTypes = ["God Class", "Large Class", "Low Cohesion", "Many Methods", "High Coupling"];
-const trendMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
 
 export function toComplexityScore(rawComplexity) {
   const scaled = (rawComplexity / COMPLEXITY_RAW_CAP) * COMPLEXITY_SCORE_MAX;
@@ -123,6 +122,7 @@ function normalizeClassMetric(item, bugProbabilityByClass = new Map(), godClassN
     cyclomatic_complexity: number(firstValue(item, ["cyclomatic_complexity", "cyclomaticComplexity", "complexity", "avg_complexity", "avgComplexity"], 1)),
     coupling: number(firstValue(item, ["coupling", "efferent_coupling", "efferentCoupling", "total_coupling", "totalCoupling"], 0)),
     bug_probability: bugProbability == null ? item.bug_probability : number(bugProbability),
+    churn: number(firstValue(item, ["churn", "change_frequency", "changeFrequency"], 0)),
     cluster_id: firstValue(item, ["cluster_id", "cluster"]),
     is_god_class: Boolean(firstValue(item, ["is_god_class", "god_class"], false) || godClassNames.has(name)),
   };
@@ -141,6 +141,7 @@ function normalizePackageMetric(item, bugRiskByPackage = new Map()) {
     total_methods: number(firstValue(item, ["total_methods", "totalMethods", "methods", "method_count", "methodCount"], 0)),
     total_complexity: number(firstValue(item, ["total_complexity", "totalComplexity", "complexity"], 0)),
     total_coupling: number(firstValue(item, ["total_coupling", "totalCoupling", "coupling", "efferent_coupling", "efferentCoupling"], 0)),
+    total_churn: number(firstValue(item, ["total_churn", "totalChurn", "churn", "change_frequency", "changeFrequency"], 0)),
     avg_complexity: number(firstValue(item, ["avg_complexity", "avgComplexity", "average_complexity", "averageComplexity", "complexity"], 0)),
     avg_bug_probability: bugProbability == null ? item.avg_bug_probability : number(bugProbability),
   };
@@ -277,6 +278,7 @@ export function derivePackages(classes, providedPackages = []) {
       total_methods: 0,
       total_complexity: 0,
       total_coupling: 0,
+      total_churn: 0,
       bug_sum: 0,
       bug_count: 0,
       god_classes: 0,
@@ -288,6 +290,7 @@ export function derivePackages(classes, providedPackages = []) {
     current.total_methods += number(item.methods);
     current.total_complexity += classComplexity(item);
     current.total_coupling += number(item.coupling);
+    current.total_churn += number(item.churn ?? item.change_frequency);
     current.god_classes += item.is_god_class ? 1 : 0;
     current.test_loc += isTest ? number(item.loc) : 0;
     if (item.bug_probability != null) {
@@ -304,6 +307,7 @@ export function derivePackages(classes, providedPackages = []) {
       name: item.name || "default",
       class_count: number(item.class_count) || grouped.get(item.name || "default")?.class_count || 0,
       total_loc: number(item.total_loc) || grouped.get(item.name || "default")?.total_loc || 0,
+      total_churn: number(item.total_churn) || grouped.get(item.name || "default")?.total_churn || 0,
       avg_complexity: grouped.get(item.name || "default")?.class_count
         ? grouped.get(item.name || "default").total_complexity / grouped.get(item.name || "default").class_count
         : 0,
@@ -421,18 +425,13 @@ export function smellMatrix(packages, classMap) {
 
 export function churnTrend(packages) {
   const topPackages = [...packages]
-    .sort((a, b) => number(b.total_loc) - number(a.total_loc))
+    .sort((a, b) => number(b.total_churn) - number(a.total_churn))
     .slice(0, 3);
 
-  return trendMonths.map((month, index) => {
-    const row = { month };
-    topPackages.forEach((item, packageIndex) => {
-      const baseline = number(item.total_loc) / Math.max(1, number(item.class_count) * 10);
-      const riskBoost = 1 + number(item.avg_bug_probability);
-      row[item.name] = Math.round((baseline + number(item.avg_complexity) * 2) * riskBoost * (0.72 + index * 0.08 + packageIndex * 0.05));
-    });
-    return row;
-  });
+  return topPackages.map((item) => ({
+    name: item.name,
+    churn: number(item.total_churn),
+  }));
 }
 
 export function StatCard({ icon: Icon, label, value, detail, tone = "cyan", valueSize = "normal" }) {

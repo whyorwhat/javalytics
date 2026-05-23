@@ -33,3 +33,9 @@ Please read all and see what could work. The idea is to display personalized mes
 - high cyclomatic complexity and high bug probability: "The package is too complex and logic should be improved in order to avoid errors. Simplify the control flow."
 - god class and high num of lines of code and high cyclomatic complexity: "The package needs to be refactored in detail. Its logic and state may prove problematic in the future, negatively impacting maintainability and stability of the system due to its behaviour. Consider decomposition, change of logic, and improve the control and data flow."
 - low cyclomatic complexity and high bug probability: "Bug probability is relatively high for the detected cyclomatic complexity. Carefully examine the code for any problems which may arise between commits, test cycles, and design of the system."
+
+6. Churn and bug probability tiers
+- bug probability < 35% or low churn: "The class does not currently show strong instability signals. Keep monitoring it during normal maintenance."
+- bug probability >= 35% and churn >= median: "The class changes often enough to need attention. Review recurring edits and add tests around the most frequently changed behavior."
+- bug probability >= 65% and churn >= 75-percentile: "The class is both bug-prone and frequently changed. Prioritize targeted refactoring."
+- bug probability >= 80% and churn >= 90-percentile churn: "The class stability is risky. Investigate recent changes that may have included bugs and consider decomposition."

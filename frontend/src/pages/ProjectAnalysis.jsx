@@ -307,7 +307,7 @@ function ProjectAnalysis() {
 
                 {activeAnalysisReady && activeTab === "base" && <BaseMetricsTab analysis={dashboardData.base} onOpenCode={openCodeTarget} />}
                 {activeAnalysisReady && activeTab === "design" && <DesignSmellsTab analysis={dashboardData.design} onOpenCode={openCodeTarget} />}
-                {activeAnalysisReady && activeTab === "bugs" && <BugAnalysisTab analysis={dashboardData.bugs} onOpenCode={openCodeTarget} />}
+                {activeAnalysisReady && activeTab === "bugs" && <BugAnalysisTab analysis={dashboardData.bugs} commitHistory={project.commit_history} onOpenCode={openCodeTarget} />}
                 {activeAnalysisReady && activeTab === "code" && <CodeBrowserTab projectId={projectId} target={codeTarget} />}
               </section>
             </>

@@ -24,7 +24,7 @@ class ClassMetric(BaseModel):
     cluster_id: int | None = None
     is_god_class: bool = False
 
-    change_frequency: int = 0
+    churn: int = 0
 
 
 class PackageMetric(BaseModel):
@@ -34,6 +34,7 @@ class PackageMetric(BaseModel):
     name: str
     class_count: int = 0
     total_loc: int = 0
+    total_churn: int = 0
     avg_bug_probability: float | None = None
 
 class ClusterMetric(BaseModel):

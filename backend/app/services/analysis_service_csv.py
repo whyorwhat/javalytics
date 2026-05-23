@@ -112,10 +112,13 @@ def apply_change_frequency(
             else class_metric.name
         )
 
-        class_metric.change_frequency = change_frequency_lookup.get(
+        churn = change_frequency_lookup.get(
             full_name,
             change_frequency_lookup.get(class_metric.name, 0),
         )
+        # churn is counted as frequency of class changes (number of imported
+        # git commits in which this class appears)
+        class_metric.churn = churn
 
     return classes
 
@@ -543,6 +546,7 @@ def build_packages(classes: list[ClassMetric]) -> list[PackageMetric]:
                 name=package_name or "default",
                 class_count=len(group),
                 total_loc=int(group["loc"].sum()),
+                total_churn=int(group["churn"].sum()) if "churn" in group else 0,
                 avg_bug_probability=(
                     float(group["bug_probability"].dropna().mean())
                     if "bug_probability" in group and not group["bug_probability"].dropna().empty

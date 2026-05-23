@@ -1,13 +1,8 @@
-import {
-  ChartNote,
-  ChartPanel,
-  Plot,
-  chartConfig,
-  classComplexity,
-  compactLayout,
-  number,
-  openCodeFromPlot,
-} from "../analysisShared.jsx";
+import {ChartNote, ChartPanel, Plot, chartConfig, classComplexity, compactLayout, number, openCodeFromPlot } from "../analysisShared.jsx";
+
+const COMPLEXITY_THRESHOLD = 10;
+const HIGH_COMPLEXITY_THRESHOLD = 20;
+const VERY_HIGH_COMPLEXITY_THRESHOLD = 40;
 
 export default function ChurnComplexityRiskMap({ classes, onOpenCode }) {
   return (
@@ -18,15 +13,23 @@ export default function ChurnComplexityRiskMap({ classes, onOpenCode }) {
             {
               type: "scatter",
               mode: "markers",
-              x: classes.map((item) => item.churn),
+              x: classes.map((item) => number(item.churn)),
               y: classes.map((item) => classComplexity(item)),
               text: classes.map((item) => item.name),
               marker: {
-                size: classes.map((item) => Math.max(16, Math.min(52, number(item.loc) / 24))),
-                color: classes.map((item) => number(item.bug_probability)),
-                colorscale: "YlOrRd",
-                colorbar: { title: { text: "Bug<br>probability" }, tickformat: ".0%" },
-                opacity: 0.84,
+                size: 14,
+                color: classes.map((item) => classComplexity(item)),
+                colorscale: [
+                  [0, "#16a34a"],
+                  [COMPLEXITY_THRESHOLD / VERY_HIGH_COMPLEXITY_THRESHOLD, "#16a34a"],
+                  [HIGH_COMPLEXITY_THRESHOLD / VERY_HIGH_COMPLEXITY_THRESHOLD, "#facc15"],
+                  [0.75, "#ea580c"],
+                  [1, "#7f1d1d"],
+                ],
+                cmin: 0,
+                cmax: VERY_HIGH_COMPLEXITY_THRESHOLD,
+                colorbar: { title: { text: "Cyclomatic<br>complexity" } },
+                opacity: 0.82,
                 line: { color: "#ffffff", width: 1 },
               },
               customdata: classes.map((item) => number(item.bug_probability)),
@@ -46,7 +49,7 @@ export default function ChurnComplexityRiskMap({ classes, onOpenCode }) {
         />
       </div>
       <ChartNote>
-        X is code churn, Y is complexity, bubble size is LOC, and color is predicted bug probability.
+        Churn counts imported Git commits that changed each class. High churn with low complexity is usually acceptable, but high complexity is always risky: the risk gets worse as churn increases.
       </ChartNote>
     </ChartPanel>
   );

@@ -1,16 +1,17 @@
 import { AlertTriangle, Bug, GitCommitHorizontal } from "lucide-react";
-import { EmptyPanel,  StatCard,  classComplexity,  formatNumber,  number,  percent } from "../analysisShared.jsx";
+import { EmptyPanel,  StatCard,  formatNumber,  number,  percent } from "../analysisShared.jsx";
 import BugRiskOverviewChart from "../bugs/BugRiskOverviewChart.jsx";
+import ClassCommitHistoryChart from "../bugs/ClassCommitHistoryChart.jsx";
 import ChurnComplexityRiskMap from "../bugs/ChurnComplexityRiskMap.jsx";
 import ChurnTrendByPackageChart from "../bugs/ChurnTrendByPackageChart.jsx";
 import TopRiskyClassesTable from "../bugs/TopRiskyClassesTable.jsx";
 
-export default function BugAnalysisTab({ analysis, onOpenCode }) {
+export default function BugAnalysisTab({ analysis, commitHistory, onOpenCode }) {
   const classes = analysis.classes.filter((item) => item.bug_probability != null);
   const packages = analysis.packages;
   const withChurn = classes.map((item) => ({
     ...item,
-    churn: Math.round((number(item.loc) / 12 + classComplexity(item) * 3) * (1 + number(item.bug_probability))),
+    churn: number(item.churn ?? item.change_frequency),
   }));
   const riskyClasses = [...withChurn].sort((a, b) => number(b.bug_probability) - number(a.bug_probability));
   const highRisk = classes.filter((item) => number(item.bug_probability) >= 0.65).length;
@@ -36,6 +37,8 @@ export default function BugAnalysisTab({ analysis, onOpenCode }) {
       <BugRiskOverviewChart classes={classes} onOpenCode={onOpenCode} />
 
       <ChurnTrendByPackageChart packages={packages} />
+
+      <ClassCommitHistoryChart classes={withChurn} commitHistory={commitHistory} />
 
       <TopRiskyClassesTable classes={riskyClasses} onOpenCode={onOpenCode} />
     </div>
