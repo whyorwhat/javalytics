@@ -112,7 +112,10 @@ export default function ClusterRelationNetwork({ classes, clusters, onOpenCode }
   const { nodes, edgeX, edgeY } = networkData(classes, clusters);
 
   return (
-    <ChartPanel title="Cluster relationship map">
+    <ChartPanel
+        title="Cluster relationship map"
+        description="Each cluster group classes whose fields/methods are accessed by other methods from other classes. The coupling between classes should be considered as a fragile point: one class changed in the cluster can require checking the rest of the cluster."
+    >
       <div className="h-96">
         {nodes.length ? (
           <Plot
@@ -176,8 +179,6 @@ export default function ClusterRelationNetwork({ classes, clusters, onOpenCode }
         )}
       </div>
       <ChartNote>
-        Each cluster group classes whose fields/methods are accessed by other methods from other classes.
-        The coupling between classes should be considered as a fragile point: one class changed in the cluster can require checking the rest of the cluster.
         Red borders mark god classes.
       </ChartNote>
     </ChartPanel>

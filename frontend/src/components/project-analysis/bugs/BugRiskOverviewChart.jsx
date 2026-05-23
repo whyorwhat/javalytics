@@ -21,7 +21,10 @@ export default function BugRiskOverviewChart({ classes, onOpenCode }) {
   const buckets = riskBuckets(classes);
 
   return (
-    <ChartPanel title="Project bug risk overview">
+    <ChartPanel
+      title="Project bug risk overview"
+      description="Distribution of bug risks across the project. High bug probability means the class should be tested and reviewed."
+    >
       <div className="h-96">
         <Plot
           data={[
@@ -52,7 +55,7 @@ export default function BugRiskOverviewChart({ classes, onOpenCode }) {
         />
       </div>
       <ChartNote>
-        Groups classes by predicted bug probability to give a quick overall quality check.
+        Buckets are based only on predicted bug probability.
       </ChartNote>
     </ChartPanel>
   );

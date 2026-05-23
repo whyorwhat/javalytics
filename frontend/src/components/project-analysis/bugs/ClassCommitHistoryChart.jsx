@@ -80,7 +80,10 @@ export default function ClassCommitHistoryChart({ classes, commitHistory }) {
     .reverse();
 
   return (
-    <ChartPanel title="Selected class commit history">
+    <ChartPanel
+      title="Class commit history"
+      description="Select a high-churn class and inspect when it changed. Highlighted points indicate that the class has been edited."
+    >
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <select
           className="h-10 min-w-72 rounded-md border border-slate-300 bg-white px-3 text-sm font-medium text-slate-900"
@@ -129,7 +132,7 @@ export default function ClassCommitHistoryChart({ classes, commitHistory }) {
       </div>
 
       <ChartNote>
-        The selector is limited to the top 20 classes by churn, using bug probability as a tie-breaker; highlighted points are the commits where the selected class changed.
+        The selector is limited to the top 20 classes by churn and bug probability.
       </ChartNote>
     </ChartPanel>
   );

@@ -25,6 +25,8 @@ class ClassMetric(BaseModel):
     is_god_class: bool = False
 
     churn: int = 0
+    risk_score: float = 0.0
+    risk_level: str = "low"
 
 
 class PackageMetric(BaseModel):
@@ -41,6 +43,11 @@ class ClusterMetric(BaseModel):
     class_name: str
     cluster_id: int
     method_names: list[str] = Field(default_factory=list)
+
+class ClassCouplingMetric(BaseModel):
+    source_class: str
+    target_class: str
+    coupling: int = 0
 
 
 class AnalysisSummary(BaseModel):
@@ -75,3 +82,4 @@ class AnalysisCreate(BaseModel):
     classes: list[ClassMetric] = Field(default_factory=list)
     packages: list[PackageMetric] = Field(default_factory=list)
     clusters: list[ClusterMetric] = Field(default_factory=list)
+    class_couplings: list[ClassCouplingMetric] = Field(default_factory=list)

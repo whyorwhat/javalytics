@@ -10,6 +10,7 @@ import BaseMetricsTab from "../components/project-analysis/tabs/BaseMetricsTab.j
 import BugAnalysisTab from "../components/project-analysis/tabs/BugAnalysisTab.jsx";
 import CodeBrowserTab from "../components/project-analysis/tabs/CodeBrowserTab.jsx";
 import DesignSmellsTab from "../components/project-analysis/tabs/DesignSmellsTab.jsx";
+import MetricsGuideTab from "../components/project-analysis/tabs/MetricsGuideTab.jsx";
 import {
   derivePackages,
   fillMissingPackages,
@@ -23,7 +24,8 @@ import ProjectInfo from "../components/project/ProjectInfo.jsx";
 const tabs = [
   { id: "base", label: "Base metrics" },
   { id: "design", label: "Design smells analysis" },
-  { id: "bugs", label: "Buggy smell ML analysis" },
+  { id: "bugs", label: "Bug smells analysis" },
+  { id: "guide", label: "Metrics guide" },
   { id: "code", label: "Code browser" },
 ];
 
@@ -42,13 +44,19 @@ const tabAnalysis = {
   },
   bugs: {
     type: "bug_prediction",
-    title: "Buggy smell ML analysis",
+    title: "Bug smells analysis",
     action: "Run buggy smell analysis",
     message: "Run the buggy smell analysis to inspect predicted bug risk across classes and packages.",
   },
   code: {
     type: null,
     title: "Code browser",
+    action: "",
+    message: "",
+  },
+  guide: {
+    type: null,
+    title: "Metrics guide",
     action: "",
     message: "",
   },
@@ -226,12 +234,13 @@ function ProjectAnalysis() {
         classes: bugClasses,
         packages: derivePackages(bugClasses.length ? bugClasses : designClasses, bugPackagesForDashboard),
         clusters: [],
+        class_couplings: bugAnalysis?.class_couplings ?? [],
       },
     };
   }, [bugAnalysis, designAnalysis]);
 
   const activeAnalysisReady =
-    activeTab === "code"
+    activeTab === "code" || activeTab === "guide"
       ? true
       : activeTab === "design"
       ? Boolean(designAnalysis)
@@ -316,6 +325,7 @@ function ProjectAnalysis() {
                 {activeAnalysisReady && activeTab === "base" && <BaseMetricsTab analysis={dashboardData.base} onOpenCode={openCodeTarget} />}
                 {activeAnalysisReady && activeTab === "design" && <DesignSmellsTab analysis={dashboardData.design} onOpenCode={openCodeTarget} />}
                 {activeAnalysisReady && activeTab === "bugs" && <BugAnalysisTab analysis={dashboardData.bugs} commitHistory={project.commit_history} onOpenCode={openCodeTarget} />}
+                {activeAnalysisReady && activeTab === "guide" && <MetricsGuideTab />}
                 {activeAnalysisReady && activeTab === "code" && <CodeBrowserTab projectId={projectId} target={codeTarget} />}
               </section>
             </>

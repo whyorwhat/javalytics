@@ -6,7 +6,10 @@ export default function ChurnTrendByPackageChart({ packages }) {
   const packageChurn = churnTrend(packages);
 
   return (
-    <ChartPanel title="Class changes by package">
+    <ChartPanel
+      title="Class changes by package"
+      description="Use this to spot packages that receive the most repeated class-level edits. More changes mean more opportunities to introduce errors."
+    >
       <div className="h-80">
         <Plot
           data={[
@@ -28,9 +31,6 @@ export default function ChurnTrendByPackageChart({ packages }) {
           useResizeHandler
         />
       </div>
-      <ChartNote>
-        Changes of a package inside a commit.
-      </ChartNote>
     </ChartPanel>
   );
 }

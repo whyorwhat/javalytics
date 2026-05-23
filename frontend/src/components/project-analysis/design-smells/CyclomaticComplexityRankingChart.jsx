@@ -25,7 +25,10 @@ export default function CyclomaticComplexityRankingChart({ classes, onOpenCode }
   const maxLoc = Math.max(...ranked.map((item) => item.loc), 1);
 
   return (
-    <ChartPanel title="LOC vs cyclomatic complexity">
+    <ChartPanel
+      title="LOC vs cyclomatic complexity"
+      description="Use this to find classes that are both large and complex. Large classes with high complexity are strong decomposition candidates because they mix size with many decision paths."
+    >
       <div className="h-96">
         {ranked.length ? (
           <Plot
@@ -87,7 +90,7 @@ export default function CyclomaticComplexityRankingChart({ classes, onOpenCode }
         )}
       </div>
       <ChartNote>
-        Shows the top {MAX_VISIBLE_CLASSES} classes by cyclomatic complexity against their size. Larger bubbles have more LOC; warmer colors have more decision paths.
+        Top {MAX_VISIBLE_CLASSES} classes by cyclomatic complexity are shown. Larger bubbles have more LOC, while warmer colors (red) have more complexity.
       </ChartNote>
     </ChartPanel>
   );

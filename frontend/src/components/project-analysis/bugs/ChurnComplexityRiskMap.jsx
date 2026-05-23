@@ -8,7 +8,10 @@ export default function ChurnComplexityRiskMap({ classes, onOpenCode }) {
   // This chart is mainly for spotting classes that are both hard to change and
   // changed often.
   return (
-    <ChartPanel title="Churn vs complexity risk map">
+    <ChartPanel
+      title="Churn vs complexity risk map"
+      description="Look for classes toward the upper-right: high complexity is dangerous, and frequent changes make that danger more urgent. High churn with low complexity is usually less concerning."
+    >
       <div className="h-96">
         <Plot
           data={[
@@ -51,7 +54,7 @@ export default function ChurnComplexityRiskMap({ classes, onOpenCode }) {
         />
       </div>
       <ChartNote>
-        Churn counts imported Git commits that changed each class. High churn with low complexity is usually acceptable, but high complexity is always risky: the risk gets worse as churn increases.
+        Churn counts imported Git commits that changed each class; color shows cyclomatic complexity.
       </ChartNote>
     </ChartPanel>
   );

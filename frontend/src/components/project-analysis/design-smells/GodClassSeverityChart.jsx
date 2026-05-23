@@ -64,7 +64,10 @@ export default function GodClassSeverityChart({ classes, onOpenCode }) {
   const godClasses = buildGodClassSeverity(classes);
 
   return (
-    <ChartPanel title="God class severity ranking">
+    <ChartPanel
+      title="God class severity ranking"
+      description="Use this to prioritize oversized classes with too many responsibilities. A higher god rank means the class method count is farther beyond the project-specific threshold."
+    >
       <div className="h-96">
         {godClasses.length ? (
           <Plot
