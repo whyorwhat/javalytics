@@ -1,6 +1,6 @@
 import {useEffect, useState} from "react";
 import Editor from "@monaco-editor/react";
-import {ArrowUp, FileCode2, Folder, Search} from "lucide-react";
+import {CornerUpLeft, FileCode2, Folder, Search} from "lucide-react";
 import {getRepositoryFile, getRepositoryTree, searchRepository} from "../../../services/apis.js";
 
 function parent(path){
@@ -167,10 +167,10 @@ function CodeBrowserTab({projectId, target}){
                         <button
                             className="rounded-md p-1.5 text-slate-600 hover:bg-slate-100"
                             type="button"
-                            title="Parent directory"
+                            title="Back to parent folder"
                             onClick={() => openDirectory(parent(currentPath))}
                         >
-                            <ArrowUp className="h-4 w-4"/>
+                            <CornerUpLeft className="h-4 w-4"/>
                         </button>
                     )}
                 </div>
@@ -202,6 +202,13 @@ function CodeBrowserTab({projectId, target}){
             {/* Search */}
             <div className="space-y-4">
                 <section className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+                    <div className="mb-4">
+                        <h2 className="text-base font-semibold text-slate-950">Code browser</h2>
+                        <p className="mt-1 max-w-3xl text-sm text-slate-600">
+                            Browse and search the repository source code to inspect the packages and classes highlighted in the metric tabs.
+                        </p>
+                    </div>
+
                     <form className="flex gap-3" onSubmit={runSearch}>
                         <label className="relative flex-1">
                             <input
