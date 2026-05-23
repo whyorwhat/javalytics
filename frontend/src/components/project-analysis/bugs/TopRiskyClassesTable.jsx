@@ -10,7 +10,10 @@ import {
 
 export default function TopRiskyClassesTable({ classes, onOpenCode }) {
   return (
-    <ChartPanel title="Top risky classes">
+    <ChartPanel
+      title="Top risky classes"
+      description="Start here when deciding what to inspect first. High bug probability is the strongest signal, and the score becomes more urgent when complexity, LOC, and churn are also high."
+    >
       <div className="overflow-x-auto rounded-md border border-slate-200">
         <table className="w-full min-w-[620px] text-left text-sm">
           <thead className="bg-slate-100 text-xs uppercase text-slate-500">

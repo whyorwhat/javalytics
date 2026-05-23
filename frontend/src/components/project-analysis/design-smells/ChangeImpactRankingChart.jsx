@@ -58,7 +58,10 @@ export default function ChangeImpactRankingChart({ classes, onOpenCode }) {
   const impactRanking = buildClassImpactRanking(classes);
 
   return (
-    <ChartPanel title="Change impact ranking">
+    <ChartPanel
+        title="Change impact ranking"
+        description="Pay close attention to classes used by many other classes: changing one of them can force changes across a large part of the project."
+    >
       <div className="h-96">
         {impactRanking.length ? (
           <Plot
@@ -116,7 +119,6 @@ export default function ChangeImpactRankingChart({ classes, onOpenCode }) {
         )}
       </div>
       <ChartNote>
-        Pay close attention to classes used by many other classes: changing one of them can force changes across a large part of the project.
         Red names mark god classes.
       </ChartNote>
     </ChartPanel>

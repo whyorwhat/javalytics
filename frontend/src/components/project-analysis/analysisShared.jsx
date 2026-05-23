@@ -492,10 +492,15 @@ export function StatCard({ icon: Icon, label, value, detail, tone = "cyan", valu
   );
 }
 
-export function ChartPanel({ title, children, className = "" }) {
+export function ChartPanel({ title, description, children, className = "" }) {
   return (
     <section className={`rounded-lg border border-slate-200 bg-white p-5 shadow-sm ${className}`}>
       <h2 className="text-lg font-semibold text-slate-950">{title}</h2>
+      {description && (
+        <p className="mt-2 text-sm font-medium text-slate-700">
+          {description}
+        </p>
+      )}
       <div className="mt-4">{children}</div>
     </section>
   );

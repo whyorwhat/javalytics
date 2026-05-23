@@ -19,14 +19,20 @@ export default function CommitCouplingChart({ classCouplings }) {
 
   if (!couplings.length) {
     return (
-      <ChartPanel title="Commit co-change coupling">
+      <ChartPanel
+        title="Commit co-change coupling"
+        description="This chart highlights class pairs that repeatedly change together, which can reveal hidden coupling or shared responsibilities."
+      >
         <EmptyPanel>No class pairs changed together more than twice.</EmptyPanel>
       </ChartPanel>
     );
   }
 
   return (
-    <ChartPanel title="Commit co-change coupling">
+    <ChartPanel
+      title="Commit co-change coupling"
+      description="Read longer bars as stronger co-change coupling: these classes often move together and may need to be reviewed as a group, or they need decoupling."
+    >
       <div className="h-96">
         <Plot
           data={[

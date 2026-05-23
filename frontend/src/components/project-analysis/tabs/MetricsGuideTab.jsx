@@ -76,25 +76,6 @@ const metricSections = [
   },
 ];
 
-const relationshipSections = [
-  {
-    title: "Complexity + Bug probability",
-    detail: "High complexity with high bug probability means the class should be reviewed for simpler control flow and stronger tests.",
-  },
-  {
-    title: "Churn + Bug probability",
-    detail: "A class with high bug probability and high churn is a high-priority stability candidate.",
-  },
-  {
-    title: "Churn + Complexity",
-    detail: "High churn is acceptable when complexity is low. High complexity is risky, and the risk increases as churn grows.",
-  },
-  {
-    title: "Size + Methods + Complexity",
-    detail: "Large classes with many methods and high complexity are likely to mix responsibilities and should be considered for decomposition.",
-  },
-];
-
 function MetricSection({ section }) {
   return (
     <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
@@ -140,18 +121,6 @@ export default function MetricsGuideTab() {
           <MetricSection key={section.title} section={section} />
         ))}
       </div>
-
-      <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 className="text-lg font-semibold text-slate-950">Metric relationships</h2>
-        <div className="mt-4 grid gap-3 md:grid-cols-2">
-          {relationshipSections.map((section) => (
-            <div className="rounded-md border border-slate-200 bg-slate-50 p-4" key={section.title}>
-              <h3 className="text-sm font-semibold text-slate-950">{section.title}</h3>
-              <p className="mt-2 text-sm text-slate-600">{section.detail}</p>
-            </div>
-          ))}
-        </div>
-      </section>
     </div>
   );
 }
