@@ -504,20 +504,14 @@ def should_use_repository_classes(classes: list[ClassMetric], repository_classes
 
 
 def apply_bug_prediction_scores(classes: list[ClassMetric]) -> list[ClassMetric]:
+    # TODO: currently random bug probabilities. they will be replaced by the actual bug prediction implementation
     if not classes:
         return classes
 
-    max_loc = max((class_metric.loc for class_metric in classes), default=1) or 1
-    max_complexity = max((class_metric.cyclomatic_complexity for class_metric in classes), default=1) or 1
-    max_methods = max((class_metric.methods for class_metric in classes), default=1) or 1
+    rng = random.Random()
 
     for class_metric in classes:
-        risk_score = (
-            (class_metric.loc / max_loc) * 0.35
-            + (class_metric.cyclomatic_complexity / max_complexity) * 0.4
-            + (class_metric.methods / max_methods) * 0.25
-        )
-        class_metric.bug_probability = round(min(0.95, max(0.05, risk_score)), 2)
+        class_metric.bug_probability = round(rng.random(), 2)
 
     return classes
 
@@ -661,7 +655,9 @@ async def build_bug_prediction_analysis(project_id: str, commit_hash: str) -> An
     ]
     classes = enrich_classes_with_repository_packages(classes, repository_classes)
     if should_use_repository_classes(classes, repository_classes):
-        classes = apply_bug_prediction_scores(repository_classes)
+        classes = repository_classes
+
+    classes = apply_bug_prediction_scores(classes)
 
     commit_history = await get_project_commit_history(project_id)
     change_frequency_lookup = build_change_frequency_lookup(commit_history)
