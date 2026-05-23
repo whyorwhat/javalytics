@@ -7,7 +7,7 @@ import {
   compactLayout,
   number,
   openCodeFromPlot,
-} from "../../pages/project-analysis/analysisShared.jsx";
+} from "../analysisShared.jsx";
 
 const SEVERITY_PALETTE = [
   [0, "#fee2e2"],

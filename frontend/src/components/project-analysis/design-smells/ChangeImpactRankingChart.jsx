@@ -7,7 +7,7 @@ import {
   classPackage,
   compactLayout,
   openCodeFromPlot,
-} from "../../pages/project-analysis/analysisShared.jsx";
+} from "../analysisShared.jsx";
 
 const IMPACT_PALETTE = [
   [0, "#fef3c7"],

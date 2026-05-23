@@ -1,28 +1,14 @@
 import { Activity, Boxes, ShieldAlert } from "lucide-react";
-import {
-  ChartNote,
-  ChartPanel,
-  EmptyPanel,
-  Plot,
-  StatCard,
-  chartConfig,
-  classPackage,
-  compactLayout,
-  formatNumber,
-  number,
-  packageClassMap,
-  smellMatrix,
-  smellTypes
-} from "./analysisShared.jsx";
-import ChangeImpactRankingChart from "../../components/project-analysis/ChangeImpactRankingChart.jsx";
-import ClusterRelationNetwork from "../../components/project-analysis/ClusterRelationNetwork.jsx";
-import CyclomaticComplexityRankingChart from "../../components/project-analysis/CyclomaticComplexityRankingChart.jsx";
-import GodClassSeverityChart from "../../components/project-analysis/GodClassSeverityChart.jsx";
+import { EmptyPanel, StatCard, classPackage, formatNumber, number } from "../analysisShared.jsx";
+import ChangeImpactRankingChart from "../design-smells/ChangeImpactRankingChart.jsx";
+import ClusterRelationNetwork from "../design-smells/ClusterRelationNetwork.jsx";
+import CyclomaticComplexityRankingChart from "../design-smells/CyclomaticComplexityRankingChart.jsx";
+import GodClassSeverityChart from "../design-smells/GodClassSeverityChart.jsx";
+import PackageSmellHeatmap from "../design-smells/PackageSmellHeatmap.jsx";
 
-export default function GodClassTab({ analysis, onOpenCode }) {
+export default function DesignSmellsTab({ analysis, onOpenCode }) {
   const classes = analysis.classes;
   const packages = analysis.packages;
-  const classMap = packageClassMap(classes);
   const maxCoupling = Math.max(...classes.map((item) => number(item.coupling)), 1);
   const godClasses = classes.filter((item) => item.is_god_class);
   const packageCounts = packages
@@ -31,7 +17,6 @@ export default function GodClassTab({ analysis, onOpenCode }) {
       count: classes.filter((classItem) => classPackage(classItem) === item.name && classItem.is_god_class).length,
     }))
     .sort((a, b) => b.count - a.count);
-  const matrix = smellMatrix(packages, classMap);
   const worstCohesion = classes.length
     ? Math.max(0, 1 - Math.max(...classes.map((item) => number(item.coupling))) / maxCoupling).toFixed(2)
     : "0.00";
@@ -42,7 +27,7 @@ export default function GodClassTab({ analysis, onOpenCode }) {
     : "No package contains a god class";
 
   if (!classes.length) {
-    return <EmptyPanel>No god class metrics were returned for this analysis.</EmptyPanel>;
+    return <EmptyPanel>No design smells were returned for this analysis.</EmptyPanel>;
   }
 
   return (
@@ -61,38 +46,7 @@ export default function GodClassTab({ analysis, onOpenCode }) {
 
       <ClusterRelationNetwork classes={classes} clusters={analysis.clusters} onOpenCode={onOpenCode} />
 
-      <ChartPanel title="Package × smell heatmap">
-        <div className="h-80">
-          <Plot
-            data={[
-              {
-                type: "heatmap",
-                x: smellTypes,
-                y: packages.map((item) => item.name),
-                z: matrix,
-                colorscale: [
-                  [0, "#ede9fe"],
-                  [0.45, "#8b5cf6"],
-                  [1, "#312e81"],
-                ],
-                colorbar: { title: { text: "Detected<br>smells" } },
-                hovertemplate: "%{y}<br>%{x}: %{z}<extra></extra>",
-              },
-            ]}
-            layout={{
-              ...compactLayout,
-              xaxis: { automargin: true },
-              yaxis: { automargin: true },
-            }}
-            config={chartConfig}
-            className="h-full w-full"
-            useResizeHandler
-          />
-        </div>
-        <ChartNote>
-          Each cell shows how many times a smell type was detected in a package. Darker color means more detections.
-        </ChartNote>
-      </ChartPanel>
+      <PackageSmellHeatmap classes={classes} packages={packages} />
     </div>
   );
 }

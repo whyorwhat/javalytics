@@ -8,7 +8,7 @@ import {
   compactLayout,
   number,
   openCodeFromPlot,
-} from "../../pages/project-analysis/analysisShared.jsx";
+} from "../analysisShared.jsx";
 
 const MAX_VISIBLE_CLUSTERS = 12;
 const MAX_VISIBLE_CLASSES = 150;

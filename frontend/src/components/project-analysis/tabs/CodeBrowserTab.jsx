@@ -1,7 +1,7 @@
 import {useEffect, useState} from "react";
 import Editor from "@monaco-editor/react";
 import {ArrowUp, FileCode2, Folder, Search} from "lucide-react";
-import {getRepositoryFile, getRepositoryTree, searchRepository} from "../../services/apis.js";
+import {getRepositoryFile, getRepositoryTree, searchRepository} from "../../../services/apis.js";
 
 function parent(path){
     const parts = path.split("/").filter(Boolean);

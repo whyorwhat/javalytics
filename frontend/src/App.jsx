@@ -1,7 +1,7 @@
 import { Route, Routes } from "react-router-dom";
 import Example from "./pages/Example";
 import Home from "./pages/Home";
-import ProjectAnalysis from "./pages/ProjectAnalysis";
+import ProjectAnalysis from "./pages/ProjectAnalysis.jsx";
 import VisualizationShowcase from "./pages/VisualizationShowcase";
 import AppLayout from "./components/AppLayout.jsx";
 

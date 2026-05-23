@@ -6,23 +6,23 @@ import {
   getProject,
   startAnalysis,
 } from "../services/apis.js";
-import BaseMetricsTab from "./project-analysis/BaseMetricsTab.jsx";
-import BugAnalysisTab from "./project-analysis/BugAnalysisTab.jsx";
-import CodeBrowserTab from "./project-analysis/CodeBrowserTab.jsx";
-import GodClassTab from "./project-analysis/GodClassTab.jsx";
+import BaseMetricsTab from "../components/project-analysis/tabs/BaseMetricsTab.jsx";
+import BugAnalysisTab from "../components/project-analysis/tabs/BugAnalysisTab.jsx";
+import CodeBrowserTab from "../components/project-analysis/tabs/CodeBrowserTab.jsx";
+import DesignSmellsTab from "../components/project-analysis/tabs/DesignSmellsTab.jsx";
 import {
   derivePackages,
   fillMissingPackages,
   normalizeAnalysisDocument,
   number,
   packageLookup,
-} from "./project-analysis/analysisShared.jsx";
+} from "../components/project-analysis/analysisShared.jsx";
 import ProjectGitHubMetadata from "../components/project/ProjectGitHubMetadata.jsx";
 import ProjectInfo from "../components/project/ProjectInfo.jsx";
 
 const tabs = [
   { id: "base", label: "Base metrics" },
-  { id: "god", label: "God class ML analysis" },
+  { id: "design", label: "Design smells analysis" },
   { id: "bugs", label: "Buggy smell ML analysis" },
   { id: "code", label: "Code browser" },
 ];
@@ -34,11 +34,11 @@ const tabAnalysis = {
     action: "Run base metrics",
     message: "Run the base metrics analysis to inspect project size, structure, complexity, and package health.",
   },
-  god: {
+  design: {
     type: "design_smells",
-    title: "God class ML analysis",
-    action: "Run god class analysis",
-    message: "Run the god class analysis to detect classes with too many responsibilities.",
+    title: "Design smells analysis",
+    action: "Run design smells analysis",
+    message: "Run the design class analysis to detect classes with too many responsibilities.",
   },
   bugs: {
     type: "bug_prediction",
@@ -207,7 +207,7 @@ function ProjectAnalysis() {
         packages: derivePackages(baseClasses, basePackages),
         clusters: [],
       },
-      god: {
+      design: {
         summary: designAnalysis?.summary ?? {},
         classes: designClasses,
         packages: derivePackages(designClasses, designAnalysis?.packages),
@@ -225,7 +225,7 @@ function ProjectAnalysis() {
   const activeAnalysisReady =
     activeTab === "code"
       ? true
-      : activeTab === "god"
+      : activeTab === "design"
       ? Boolean(designAnalysis)
       : activeTab === "bugs"
         ? Boolean(bugAnalysis)
@@ -306,7 +306,7 @@ function ProjectAnalysis() {
                 )}
 
                 {activeAnalysisReady && activeTab === "base" && <BaseMetricsTab analysis={dashboardData.base} onOpenCode={openCodeTarget} />}
-                {activeAnalysisReady && activeTab === "god" && <GodClassTab analysis={dashboardData.god} onOpenCode={openCodeTarget} />}
+                {activeAnalysisReady && activeTab === "design" && <DesignSmellsTab analysis={dashboardData.design} onOpenCode={openCodeTarget} />}
                 {activeAnalysisReady && activeTab === "bugs" && <BugAnalysisTab analysis={dashboardData.bugs} onOpenCode={openCodeTarget} />}
                 {activeAnalysisReady && activeTab === "code" && <CodeBrowserTab projectId={projectId} target={codeTarget} />}
               </section>

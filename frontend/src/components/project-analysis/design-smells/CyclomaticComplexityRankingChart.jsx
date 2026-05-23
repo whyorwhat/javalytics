@@ -1,4 +1,4 @@
-import { ChartNote, ChartPanel, Plot, chartConfig, classComplexity, classPackage, compactLayout, number, openCodeFromPlot } from "../../pages/project-analysis/analysisShared.jsx";
+import { ChartNote, ChartPanel, Plot, chartConfig, classComplexity, classPackage, compactLayout, number, openCodeFromPlot } from "../analysisShared.jsx";
 
 const MAX_VISIBLE_CLASSES = 20;
 const COMPLEXITY_PALETTE = [
