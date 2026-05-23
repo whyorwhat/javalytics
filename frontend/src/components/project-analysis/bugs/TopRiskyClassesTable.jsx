@@ -26,6 +26,8 @@ export default function TopRiskyClassesTable({ classes, onOpenCode }) {
               <tr
                 className="cursor-pointer hover:bg-slate-50"
                 key={classKey(item)}
+                // The table doubles as navigation into the source code. This is
+                // easy to miss because it deliberately looks like a normal table.
                 onClick={() => onOpenCode?.("class", item.name)}
               >
                 <td className="px-4 py-3 font-medium text-slate-950">{item.name}</td>

@@ -9,6 +9,7 @@ import ProjectStructureTreemap from "../base/ProjectStructureTreemap.jsx";
 export default function BaseMetricsTab({ analysis, onOpenCode }) {
   const classes = analysis.classes;
   const packages = analysis.packages;
+  // Some analysis results have summary totals, others only have per-class rows.
   const totalLoc = analysis.summary.total_loc || classes.reduce((sum, item) => sum + number(item.loc), 0);
   const totalMethods = classes.reduce((sum, item) => sum + number(item.methods), 0);
   const avgComplexity = classes.length

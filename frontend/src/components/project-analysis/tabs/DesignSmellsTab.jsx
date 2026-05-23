@@ -9,6 +9,7 @@ import PackageSmellHeatmap from "../design-smells/PackageSmellHeatmap.jsx";
 export default function DesignSmellsTab({ analysis, onOpenCode }) {
   const classes = analysis.classes;
   const packages = analysis.packages;
+  // Avoid division by zero when the dataset has no coupling values.
   const maxCoupling = Math.max(...classes.map((item) => number(item.coupling)), 1);
   const godClasses = classes.filter((item) => item.is_god_class);
   const packageCounts = packages

@@ -1,6 +1,7 @@
 import { ExternalLink } from "lucide-react";
 
 function normalizeLanguages(languages, primaryLanguage) {
+  // GitHub language data may arrive as an array or as an object keyed by name.
   if (Array.isArray(languages)) return languages;
 
   if (languages && typeof languages === "object") {
@@ -11,6 +12,7 @@ function normalizeLanguages(languages, primaryLanguage) {
 }
 
 function formatNumber(value) {
+  // Bad or missing GitHub numbers should not leak as NaN in the UI.
   const number = Number(value);
   return Number.isFinite(number) ? number.toLocaleString() : "0";
 }

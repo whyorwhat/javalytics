@@ -27,6 +27,7 @@ def repo_root(project_id: str) -> Path:
 def repo_path(project_id: str, path: str = "") -> Path:
     root = repo_root(project_id)
     target = (root / path).resolve()
+    # Resolve before checking parents so "../" cannot escape the imported repo.
     if target != root and root not in target.parents:
         raise HTTPException(status_code=400, detail="Invalid repository path.")
     return target
@@ -104,6 +105,8 @@ def index_repository_code(project_id: str):
         client.indices.create(index=INDEX_NAME)
 
     for current_root, dirnames, filenames in os.walk(root):
+        # Mutating dirnames in place tells os.walk not to descend into generated
+        # folders, which keeps indexing fast and avoids a lot of useless matches.
         dirnames[:] = [name for name in dirnames if name not in IGNORED_DIRS]
         for filename in filenames:
             file_path = Path(current_root) / filename

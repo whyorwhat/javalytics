@@ -5,6 +5,8 @@ const HIGH_COMPLEXITY_THRESHOLD = 20;
 const VERY_HIGH_COMPLEXITY_THRESHOLD = 40;
 
 export default function ChurnComplexityRiskMap({ classes, onOpenCode }) {
+  // This chart is mainly for spotting classes that are both hard to change and
+  // changed often.
   return (
     <ChartPanel title="Churn vs complexity risk map">
       <div className="h-96">

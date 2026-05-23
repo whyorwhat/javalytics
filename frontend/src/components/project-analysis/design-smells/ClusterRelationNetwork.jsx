@@ -15,6 +15,7 @@ const MAX_VISIBLE_CLASSES = 150;
 
 function classLookup(classes) {
   return classes.reduce((lookup, item) => {
+    // Try both forms because cluster rows are not always fully qualified.
     lookup.set(classKey(item), item);
     lookup.set(item.name, item);
     return lookup;
@@ -29,12 +30,14 @@ function clusterGroups(classes, clusters) {
   clusters.forEach((cluster) => {
     const classMetric = lookup.get(cluster.class_name);
     if (!classMetric) {
+      // Cluster CSVs can mention classes that were filtered out elsewhere.
       return;
     }
 
     const groupKey = String(cluster.cluster_id);
     const uniqueKey = `${groupKey}:${classKey(classMetric)}`;
     if (seen.has(uniqueKey)) {
+      // Avoid drawing the same class twice inside one cluster.
       return;
     }
 
@@ -57,6 +60,7 @@ function clusterGroups(classes, clusters) {
 function networkData(classes, clusters) {
   const groups = clusterGroups(classes, clusters);
   const totalClasses = groups.reduce((sum, group) => sum + group.classes.length, 0);
+  // Big repos get noisy fast, so shrink each group instead of hiding whole clusters.
   const scale = totalClasses > MAX_VISIBLE_CLASSES ? MAX_VISIBLE_CLASSES / totalClasses : 1;
   const visibleGroups = groups.map((group) => ({
     ...group,
@@ -68,6 +72,7 @@ function networkData(classes, clusters) {
   const edgeY = [];
 
   visibleGroups.forEach((group, groupIndex) => {
+    // Put each cluster on a circle, then put its classes around that point.
     const clusterAngle = (groupIndex / clusterCount) * Math.PI * 2;
     const centerX = Math.cos(clusterAngle) * 2.2;
     const centerY = Math.sin(clusterAngle) * 2.2;

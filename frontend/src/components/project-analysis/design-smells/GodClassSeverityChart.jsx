@@ -18,6 +18,7 @@ const SEVERITY_PALETTE = [
 
 function mean(values) {
   if (!values.length) {
+    // Empty analyses should render an empty panel, not break the math.
     return 0;
   }
 
@@ -37,6 +38,7 @@ function buildGodClassSeverity(classes) {
   const methodCounts = classes.map((item) => number(item.methods));
   const averageMethods = mean(methodCounts);
   const methodStdDev = standardDeviation(methodCounts, averageMethods);
+  // The threshold is intentionally strict so only extreme method counts stand out.
   const threshold = averageMethods + 6 * methodStdDev;
   const normalizedThreshold = threshold > 0 ? threshold : 1;
 
@@ -44,6 +46,7 @@ function buildGodClassSeverity(classes) {
     .filter((item) => item.is_god_class)
     .map((item) => {
       const methods = number(item.methods);
+      // Rank is "how far over the limit" this class is.
       const godRank = methods / normalizedThreshold;
 
       return {

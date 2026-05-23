@@ -58,6 +58,8 @@ async function getExistingAnalysis(projectId, analysisType) {
   try {
     return await getLatestAnalysis(projectId, analysisType);
   } catch (error) {
+    // A missing analysis is a normal dashboard state: we show the "run analysis"
+    // panel instead of treating it like the whole page failed.
     if (String(error.message).includes("Analysis not found")) {
       return null;
     }
@@ -175,6 +177,8 @@ function ProjectAnalysis() {
   }
 
   function openCodeTarget(type, name) {
+    // The timestamp is intentional. It lets users click the same chart item twice
+    // and still nudges the code browser to reopen/scroll to that target.
     setCodeTarget({ type, name, key: `${type}:${name}:${Date.now()}` });
     setActiveTab("code");
     setAnalysisError(null);
@@ -183,12 +187,16 @@ function ProjectAnalysis() {
   const dashboardData = useMemo(() => {
     const designClasses = designAnalysis?.classes ?? [];
     const designPackageLookup = packageLookup(designClasses);
+    // Bug-prediction output can be lighter than design-smell output, so we borrow
+    // package names from the design data when the class names match.
     const bugClasses = fillMissingPackages(bugAnalysis?.classes ?? [], designPackageLookup);
     const designPackages = designAnalysis?.packages ?? [];
     const bugPackages = bugAnalysis?.packages ?? [];
     const metricScore = (classes = [], packages = []) =>
       classes.reduce((sum, item) => sum + number(item.loc) + number(item.methods), 0) +
       packages.reduce((sum, item) => sum + number(item.total_loc) + number(item.class_count), 0);
+    // The base tab should use whichever analysis came back with the richer
+    // structural metrics, because both analyses can carry class/package basics.
     const useDesignForBase = metricScore(designClasses, designPackages) >= metricScore(bugClasses, bugPackages);
     const baseClasses = useDesignForBase ? designClasses : bugClasses;
     const basePackages = useDesignForBase ? designPackages : bugPackages;

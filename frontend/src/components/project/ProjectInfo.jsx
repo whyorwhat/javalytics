@@ -8,6 +8,7 @@ function formatStatus(status) {
 }
 
 function ProjectInfo({ project, designAnalysis, bugAnalysis }) {
+    // Either analysis can be the newest one, depending on what the user ran last.
     const latestAnalysisDate =
         designAnalysis?.analysis_timestamp ||
         bugAnalysis?.analysis_timestamp ||
@@ -15,6 +16,7 @@ function ProjectInfo({ project, designAnalysis, bugAnalysis }) {
         bugAnalysis?.updated_at ||
         designAnalysis?.created_at ||
         bugAnalysis?.created_at;
+    // If at least one analysis exists, the project is useful to open.
     const hasAnalysis = Boolean(designAnalysis || bugAnalysis);
     const status = hasAnalysis ? "analyzed" : project.metrics_status;
 

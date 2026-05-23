@@ -12,6 +12,7 @@ function Home() {
   const [error, setError] = useState(null);
 
   async function loadProjects(showLoading = true) {
+    // When an import finishes, we refresh quietly so the page does not flash.
     if (showLoading) {
       setStatus("loading");
     }
@@ -48,6 +49,7 @@ function Home() {
         <div className="space-y-6">
           <GitHubImportForm
               onImported={(project) => {
+                // After import, go straight to the dashboard for that repo.
                 loadProjects(false);
                 navigate(`/projects/${project.project_id}`);
               }}

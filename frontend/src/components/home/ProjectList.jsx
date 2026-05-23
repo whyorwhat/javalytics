@@ -3,6 +3,7 @@ import {FolderKanban} from "lucide-react";
 
 function formatDate(date) {
     if (!date) {
+        // Some older project rows were saved before timestamps were added.
         return "unknown date";
     }
 
@@ -43,6 +44,7 @@ function ProjectList({ error, loading, projects }) {
             {!loading && !error && projects.length > 0 && (
                 <div className="grid gap-4">
                     {projects.map((project) => (
+                        // Keep each project card small: details live in the analysis page.
                         <article
                             key={project.project_id}
                             className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-slate-50 p-5 sm:flex-row sm:items-center sm:justify-between"

@@ -181,6 +181,8 @@ export function normalizeAnalysisDocument(analysis, analysisKind) {
     return null;
   }
 
+  // Backend results can come in slightly different shapes. Normalize them here
+  // so the charts can use the same fields everywhere.
   const visualizations = analysis.visualizations ?? {};
   const designSmells = analysis.design_smells ?? {};
   const bugPrediction = analysis.bug_prediction ?? {};
@@ -302,6 +304,8 @@ export function derivePackages(classes, providedPackages = []) {
 
   const usefulProvidedPackages = providedPackages.filter((item) => isUsefulPackageName(item.name));
   if (usefulProvidedPackages.length) {
+    // Prefer backend package totals when they exist, but fill gaps from the
+    // class rows so the package charts still work with partial analysis output.
     return usefulProvidedPackages.map((item) => ({
       ...(grouped.get(item.name || "default") ?? {}),
       name: item.name || "default",
@@ -383,6 +387,8 @@ export function packageTestSplit(packages, classMap) {
 
 export function packageCoupling(packages) {
   return packages.map((item) => {
+    // We only have outgoing coupling in some datasets. The incoming side is a
+    // small visual estimate so the chart can still compare package shape.
     const outgoing = Math.round((number(item.total_coupling) || number(item.total_methods)) / Math.max(1, number(item.class_count)));
     const incoming = Math.round(Math.sqrt(Math.max(0, number(item.class_count) * Math.max(1, outgoing))));
     return {

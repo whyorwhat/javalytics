@@ -57,6 +57,8 @@ export async function importRepository(githubUrl) {
       throw error;
     }
 
+    // Duplicate imports are friendly in the UI: if the backend says "already
+    // here", find the existing row and continue as if the import just worked.
     const projects = await getProjects();
     const normalizedUrl = normalizeGitHubUrl(githubUrl);
     const repositoryName = repositoryNameFromUrl(githubUrl).toLowerCase();
@@ -115,6 +117,8 @@ export async function startAnalysisIfNeeded(projectId, analysisType, commitHash 
 export async function runProjectAnalyses(project) {
   const commitHash = project.default_branch || "latest";
 
+  // Fire both dashboard analyses together. They write different analysis types,
+  // so there is no reason to make the user wait for them one by one.
   await Promise.all([
     startAnalysisIfNeeded(project.project_id, "design_smells", commitHash),
     startAnalysisIfNeeded(project.project_id, "bug_prediction", commitHash),

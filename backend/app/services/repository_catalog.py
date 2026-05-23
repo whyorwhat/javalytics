@@ -11,6 +11,7 @@ def project_document_to_summary(project: dict, repository_root: Path = REPOSITOR
     project_id = str(project["_id"])
     languages = project.get("languages") or {}
 
+    # Keep Mongo documents in one shape and API responses in another.
     return ProjectSummary(
         project_id=project_id,
         repository_name=project.get("repository_name"),
@@ -29,6 +30,7 @@ def project_document_to_summary(project: dict, repository_root: Path = REPOSITOR
 
 
 async def list_projects(repository_root: Path = REPOSITORY_ROOT) -> list[ProjectSummary]:
+    # Newest imports first makes the dashboard feel more natural after importing.
     cursor = projects_collection.find({}).sort("created_at", -1)
     return [
         project_document_to_summary(project, repository_root)
@@ -38,6 +40,7 @@ async def list_projects(repository_root: Path = REPOSITORY_ROOT) -> list[Project
 
 async def get_project(project_id: str, repository_root: Path = REPOSITORY_ROOT) -> ProjectDetail:
     try:
+        # Invalid ObjectIds are treated the same as unknown projects.
         object_id = ObjectId(project_id)
     except InvalidId as exc:
         raise HTTPException(status_code=404, detail="Project not found.") from exc

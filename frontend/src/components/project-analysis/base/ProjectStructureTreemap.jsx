@@ -11,6 +11,7 @@ import {
 export default function ProjectStructureTreemap({ classes, packages, summary, onOpenCode }) {
   const packageNames = packages.map((item) => item.name);
   const packageLoc = packages.map((item) => item.total_loc);
+  // Fall back to class LOC when the summary does not include a project total.
   const totalLoc = summary.total_loc || classes.reduce((sum, item) => sum + number(item.loc), 0);
 
   return (
@@ -23,6 +24,7 @@ export default function ProjectStructureTreemap({ classes, packages, summary, on
               branchvalues: "total",
               labels: ["Project", ...packageNames],
               parents: ["", ...packages.map(() => "Project")],
+              // Plotly expects the root to be at least as large as its children.
               values: [Math.max(totalLoc, packageLoc.reduce((sum, loc) => sum + loc, 0)), ...packageLoc],
               textinfo: "label+value",
               marker: {

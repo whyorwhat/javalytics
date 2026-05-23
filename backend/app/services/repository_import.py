@@ -52,6 +52,7 @@ def get_github_headers() -> dict[str, str]:
 
     token = os.getenv("GITHUB_TOKEN")
     if token:
+        # Optional token helps with GitHub rate limits during demos.
         headers["Authorization"] = f"Bearer {token}"
 
     return headers
@@ -62,6 +63,7 @@ def get_commit_count_from_response(response: httpx.Response) -> int:
     Use page number to get the total number of commits
     """
     if response.status_code == 409:
+        # GitHub returns 409 for empty repositories.
         return 0
 
     link_header = response.headers.get("Link", "")
@@ -81,6 +83,7 @@ async def get_github_repository_metadata(owner: str, repository: str) -> dict:
 
     try:
         async with httpx.AsyncClient(timeout=15) as client:
+            # Pull the repo info first because it gives us the default branch.
             repo_response = await client.get(
                 f"{github_api_url}/repos/{owner}/{repository}",
                 headers=headers,
@@ -94,6 +97,7 @@ async def get_github_repository_metadata(owner: str, repository: str) -> dict:
 
             repo_data = repo_response.json()
 
+            # Languages are stored separately by the GitHub API.
             languages_response = await client.get(
                 f"{github_api_url}/repos/{owner}/{repository}/languages",
                 headers=headers,
@@ -102,6 +106,7 @@ async def get_github_repository_metadata(owner: str, repository: str) -> dict:
             if languages_response.status_code >= 400:
                 raise HTTPException(status_code=502, detail="GitHub languages API request failed.")
 
+            # Ask for one commit per page, then read the last page number.
             commits_response = await client.get(
                 f"{github_api_url}/repos/{owner}/{repository}/commits",
                 headers=headers,
@@ -205,6 +210,7 @@ async def import_public_github_repository(raw_url: str, repository_root: Path = 
             )
         )
     except DuplicateKeyError as exc:
+        # The database has a unique index for GitHub URLs.
         shutil.rmtree(target_dir, ignore_errors=True)
         raise HTTPException(status_code=409, detail="This GitHub repository has already been imported.") from exc
     except Exception:
@@ -213,6 +219,7 @@ async def import_public_github_repository(raw_url: str, repository_root: Path = 
 
     project_dir = repository_root / project_id
     if project_dir.exists():
+        # This should be rare, but it protects an existing checkout from being overwritten.
         shutil.rmtree(target_dir, ignore_errors=True)
         await delete_project(project_id)
         raise HTTPException(status_code=409, detail="A project checkout already exists for this imported project.")
@@ -228,6 +235,7 @@ async def import_public_github_repository(raw_url: str, repository_root: Path = 
     commit_history = get_commit_history(project_id, limit=100)
 
     # index files into elasticsearch
+    # Search in the code browser depends on this index.
     index_repository_code(project_id)
 
     # save into mongo

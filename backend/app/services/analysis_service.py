@@ -41,6 +41,7 @@ async def save_analysis(data: AnalysisCreate) -> str:
     )
 
     if existing_analysis:
+        # Rerunning the same analysis refreshes it instead of creating duplicates.
         analysis_id = existing_analysis["_id"]
         analysis_document["_id"] = analysis_id
         await analyses_collection.replace_one({"_id": analysis_id}, analysis_document)
@@ -67,6 +68,7 @@ async def save_analysis(data: AnalysisCreate) -> str:
 async def get_latest_analysis(project_id: str, analysis_type: str) -> dict:
     project_object_id = to_object_id(project_id)
 
+    # The frontend only needs the newest result for the selected tab.
     analysis = await analyses_collection.find_one(
         {
             "project_id": project_object_id,

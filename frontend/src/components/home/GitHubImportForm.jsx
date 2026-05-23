@@ -29,6 +29,8 @@ function GitHubImportForm({ onImported }) {
       setImportedProject(data);
       setStatus("analyzing");
 
+      // Keep the first visit useful: by the time we navigate, the main tabs
+      // usually have data instead of asking the user to run each analysis.
       await runProjectAnalyses(data);
 
       setStatus("success");

@@ -10,6 +10,8 @@ function parent(path){
 }
 
 function renderMarks(value = "") {
+  // Elasticsearch sends highlight snippets with <em> tags. Render only those
+  // tiny marks as HTML-ish UI instead of trusting the whole string as markup.
   return value.split(/(<em>|<\/em>)/).map((part, index, arr) => {
     if (part === "<em>" || part === "</em>") return null;
 
@@ -66,6 +68,8 @@ function CodeBrowserTab({projectId, target}){
             const data = await searchRepository(projectId, query);
             setResults(data.results);
             if ( data.results[0] ) {
+                // Search should feel like a code browser, not just a result list:
+                // open the first hit right away so there is something to read.
                 await openFile(data.results[0].path);
             }
         } catch (err) {
@@ -117,6 +121,8 @@ function CodeBrowserTab({projectId, target}){
                 }
 
                 if (target.type === "package") {
+                    // For package clicks, landing in the folder is less jarring
+                    // than opening a random class inside it.
                     const match = data.results.find((result) =>
                         result.path.includes(`${target.name.replaceAll(".", "/")}/`),
                     ) || data.results[0];

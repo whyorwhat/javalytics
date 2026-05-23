@@ -7,6 +7,7 @@ load_dotenv("mongo.env")
 MONGO_URI = os.getenv("MONGO_URI")
 DATABASE_NAME = os.getenv("DATABASE_NAME")
 
+# Motor is the async MongoDB client used by FastAPI handlers.
 client = AsyncIOMotorClient(MONGO_URI)
 
 db = client[DATABASE_NAME]

@@ -95,6 +95,8 @@ def build_change_frequency_lookup(commit_history: dict) -> dict[str, int]:
             simple_key = class_name
             full_key = f"{package_name}.{class_name}" if package_name else class_name
 
+            # Store both keys because older imports only kept the simple class
+            # name, while newer ones preserve the package qualified name.
             lookup[simple_key] = lookup.get(simple_key, 0) + 1
             lookup[full_key] = lookup.get(full_key, 0) + 1
 
@@ -134,6 +136,8 @@ def infer_package_from_path(java_file: Path, repository_path: Path) -> str:
     for root in source_roots:
         for index in range(len(relative_parts) - len(root) + 1):
             if relative_parts[index:index + len(root)] == root:
+                # Handles the usual Maven/Gradle layout, but still leaves us a
+                # fallback below for tutorial repos and non-standard examples.
                 package_parts = relative_parts[index + len(root):]
                 return ".".join(package_parts)
 
@@ -187,6 +191,9 @@ def build_repository_class_index(repository_path: Path) -> dict:
             package_name = tree.package.name if tree.package else infer_package_from_path(java_file, repository_path)
             class_names = [type_decl.name for type_decl in extract_type_declarations(tree)]
         else:
+            # Some real-world files do not parse cleanly with javalang. A regex
+            # fallback is less precise, but it keeps the analysis from dropping
+            # the whole file on syntax noise.
             package_match = PACKAGE_RE.search(clean_source)
             package_name = package_match.group(1) if package_match else infer_package_from_path(java_file, repository_path)
             class_names = TYPE_RE.findall(clean_source) or [java_file.stem]

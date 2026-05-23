@@ -7,6 +7,7 @@ import ChurnTrendByPackageChart from "../bugs/ChurnTrendByPackageChart.jsx";
 import TopRiskyClassesTable from "../bugs/TopRiskyClassesTable.jsx";
 
 export default function BugAnalysisTab({ analysis, commitHistory, onOpenCode }) {
+  // Keep rows without bug probability out of the ML-specific charts.
   const classes = analysis.classes.filter((item) => item.bug_probability != null);
   const packages = analysis.packages;
   const withChurn = classes.map((item) => ({
