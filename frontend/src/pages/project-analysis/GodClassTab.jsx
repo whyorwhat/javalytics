@@ -16,6 +16,7 @@ import {
 } from "./analysisShared.jsx";
 import ChangeImpactRankingChart from "../../components/project-analysis/ChangeImpactRankingChart.jsx";
 import ClusterRelationNetwork from "../../components/project-analysis/ClusterRelationNetwork.jsx";
+import CyclomaticComplexityRankingChart from "../../components/project-analysis/CyclomaticComplexityRankingChart.jsx";
 import GodClassSeverityChart from "../../components/project-analysis/GodClassSeverityChart.jsx";
 
 export default function GodClassTab({ analysis, onOpenCode }) {
@@ -55,6 +56,8 @@ export default function GodClassTab({ analysis, onOpenCode }) {
       <GodClassSeverityChart classes={classes} onOpenCode={onOpenCode} />
 
       <ChangeImpactRankingChart classes={classes} onOpenCode={onOpenCode} />
+
+      <CyclomaticComplexityRankingChart classes={classes} onOpenCode={onOpenCode} />
 
       <ClusterRelationNetwork classes={classes} clusters={analysis.clusters} onOpenCode={onOpenCode} />
 

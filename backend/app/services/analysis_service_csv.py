@@ -30,6 +30,20 @@ JAVA_TYPE_DECLARATIONS = (
     javalang.tree.EnumDeclaration,
     javalang.tree.AnnotationDeclaration,
 )
+JAVA_CONDITION_NODES = (
+    javalang.tree.IfStatement,
+    javalang.tree.SwitchStatement,
+    javalang.tree.TernaryExpression,
+)
+JAVA_LOOP_NODES = (
+    javalang.tree.ForStatement,
+    javalang.tree.WhileStatement,
+    javalang.tree.DoStatement,
+)
+JAVA_EXCEPTION_NODES = (
+    javalang.tree.CatchClause,
+    javalang.tree.ThrowStatement,
+)
 IGNORED_REPOSITORY_PARTS = {".git", "target", "build", "bin", "out"}
 
 def normalize_class_columns(df: pd.DataFrame) -> pd.DataFrame:
@@ -311,6 +325,82 @@ def extract_used_project_classes(tree, type_decl, package_name: str | None, clas
     return sorted(used_classes)
 
 
+def belongs_to_type_declaration(path, type_decl) -> bool:
+    """
+    walk only inside the same class and skip inner classes to not merge metrics
+    """
+    return not any(
+        isinstance(parent, JAVA_TYPE_DECLARATIONS) and parent is not type_decl
+        for parent in path
+    )
+
+
+def count_nodes(type_decl, node_types: tuple) -> int:
+    return sum(
+        1
+        for path, node in type_decl
+        if isinstance(node, node_types) and belongs_to_type_declaration(path, type_decl)
+    )
+
+
+def count_boolean_decisions(type_decl) -> int:
+    """
+    Count boolean operators in the parsed tree
+    """
+    boolean_operators = {"&&", "||"}
+
+    return sum(
+        1
+        for path, operation in type_decl
+        if (
+            isinstance(operation, javalang.tree.BinaryOperation)
+            and belongs_to_type_declaration(path, type_decl)
+            and operation.operator in boolean_operators
+        )
+    )
+
+
+def type_declaration_metrics(type_decl) -> dict[str, int]:
+    """
+    Compute metrics for each class from the parsed AST
+    """
+
+    methods = count_nodes(type_decl, (javalang.tree.MethodDeclaration, javalang.tree.ConstructorDeclaration))
+    attributes = count_nodes(type_decl, (javalang.tree.FieldDeclaration,))
+    conditions = count_nodes(type_decl, JAVA_CONDITION_NODES)
+    loops = count_nodes(type_decl, JAVA_LOOP_NODES)
+    exceptions = count_nodes(type_decl, JAVA_EXCEPTION_NODES)
+    boolean_decisions = count_boolean_decisions(type_decl)
+    cyclomatic_complexity = max(
+        1,
+        1 + conditions + loops + exceptions + boolean_decisions,
+    )
+
+    return {
+        "methods": methods,
+        "attributes": attributes,
+        "conditions": conditions,
+        "loops": loops,
+        "exceptions": exceptions,
+        "cyclomatic_complexity": cyclomatic_complexity,
+    }
+
+
+def default_class_metrics() -> dict[str, int]:
+    return {
+        "methods": 0,
+        "attributes": 0,
+        "conditions": 0,
+        "loops": 0,
+        "exceptions": 0,
+        "cyclomatic_complexity": 1,
+    }
+
+
+def metrics_for_class(class_name: str, metrics_by_name: dict[str, dict[str, int]]) -> dict[str, int]:
+    return metrics_by_name.get(class_name, default_class_metrics())
+
+
 def java_source_metrics(java_file: Path, repository_path: Path, class_index: dict | None = None) -> list[ClassMetric]:
     try:
         source = java_file.read_text(encoding="utf-8", errors="ignore")
@@ -332,13 +422,10 @@ def java_source_metrics(java_file: Path, repository_path: Path, class_index: dic
 
     class_names = [type_decl.name for type_decl in type_declarations] or TYPE_RE.findall(clean_source) or [java_file.stem]
     loc = sum(1 for line in clean_source.splitlines() if line.strip())
-    methods = len(METHOD_RE.findall(clean_source))
-    attributes = len(FIELD_RE.findall(clean_source))
-    conditions = len(re.findall(r"\bif\s*\(|\bswitch\s*\(|\?", clean_source))
-    loops = len(re.findall(r"\bfor\s*\(|\bwhile\s*\(|\bdo\s*\{", clean_source))
-    exceptions = len(re.findall(r"\bcatch\s*\(|\bthrow\s+", clean_source))
-    cyclomatic_complexity = max(1, 1 + conditions + loops + exceptions)
-    coupling = len({import_name.rsplit(".", 1)[0] for import_name in imports if not import_name.endswith(".*")})
+    metrics_by_name = {
+        type_decl.name: type_declaration_metrics(type_decl)
+        for type_decl in type_declarations
+    }
     used_classes_by_name = {
         type_decl.name: extract_used_project_classes(tree, type_decl, package_name, class_index)
         for type_decl in type_declarations
@@ -349,15 +436,14 @@ def java_source_metrics(java_file: Path, repository_path: Path, class_index: dic
             name=class_name,
             package=package_name,
             loc=loc,
-            methods=methods,
-            attributes=attributes,
-            conditions=conditions,
-            loops=loops,
-            exceptions=exceptions,
+            methods=metrics_for_class(class_name, metrics_by_name)["methods"],
+            attributes=metrics_for_class(class_name, metrics_by_name)["attributes"],
+            conditions=metrics_for_class(class_name, metrics_by_name)["conditions"],
+            loops=metrics_for_class(class_name, metrics_by_name)["loops"],
+            exceptions=metrics_for_class(class_name, metrics_by_name)["exceptions"],
             imports=len(imports),
             used_classes=used_classes_by_name.get(class_name, []),
-            cyclomatic_complexity=cyclomatic_complexity,
-            coupling=float(coupling),
+            cyclomatic_complexity=metrics_for_class(class_name, metrics_by_name)["cyclomatic_complexity"],
         )
         for class_name in class_names
     ]
