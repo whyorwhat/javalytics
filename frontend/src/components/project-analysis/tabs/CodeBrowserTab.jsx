@@ -33,6 +33,19 @@ function directoryForPackage(path, packageName) {
     return index >= 0 ? path.slice(0, index + packagePath.length) : parent(path);
 }
 
+function targetMatch(results, target) {
+    if (target.type === "package") {
+        return results.find((result) =>
+            result.path.includes(`${target.name.replaceAll(".", "/")}/`),
+        ) || results[0];
+    }
+
+    const className = target.name.split(".").pop();
+    return results.find((result) =>
+        result.path.endsWith(`/${className}.java`) || result.path === `${className}.java`,
+    ) || results[0];
+}
+
 function CodeBrowserTab({projectId, target}){
     const [currentPath, setCurrentPath] = useState("");
     const [items, setItems] = useState([]);
@@ -73,11 +86,15 @@ function CodeBrowserTab({projectId, target}){
                 await openFile(data.results[0].path);
             }
         } catch (err) {
-          console.log(err.message);
+            console.log(err.message);
         }
     }
 
     useEffect(() => {
+        if (target?.name) {
+            return;
+        }
+
         let ignore = false;
 
         async function loadRoot(){
@@ -101,7 +118,7 @@ function CodeBrowserTab({projectId, target}){
         return () => {
             ignore = true;
         };
-    }, [projectId]);
+    }, [projectId, target?.name]);
 
     useEffect(() => {
         if (!target?.name) {
@@ -115,31 +132,26 @@ function CodeBrowserTab({projectId, target}){
                 const searchText = target.type === "class"
                     ? `${target.name.split(".").pop()}.java`
                     : target.name;
+                setQuery(searchText);
                 const data = await searchRepository(projectId, searchText, 50);
                 if (ignore) {
+                    return;
+                }
+
+                const match = targetMatch(data.results, target);
+                setResults(data.results);
+
+                if (!match) {
                     return;
                 }
 
                 if (target.type === "package") {
                     // For package clicks, landing in the folder is less jarring
                     // than opening a random class inside it.
-                    const match = data.results.find((result) =>
-                        result.path.includes(`${target.name.replaceAll(".", "/")}/`),
-                    ) || data.results[0];
-
-                    if (match) {
-                        await openDirectory(directoryForPackage(match.path, target.name));
-                    }
+                    await openDirectory(directoryForPackage(match.path, target.name));
                 } else {
-                    const className = target.name.split(".").pop();
-                    const match = data.results.find((result) =>
-                        result.path.endsWith(`/${className}.java`) || result.path === `${className}.java`,
-                    ) || data.results[0];
-
-                    if (match) {
-                        await openDirectory(parent(match.path));
-                        await openFile(match.path);
-                    }
+                    await openDirectory(parent(match.path));
+                    await openFile(match.path);
                 }
             } catch (err) {
                 if (!ignore) {

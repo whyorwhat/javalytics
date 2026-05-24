@@ -1,4 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
+import { useState } from "react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import plotComponentFactory from "react-plotly.js/factory";
 import Plotly from "plotly.js/dist/plotly.min.js";
 
@@ -499,18 +501,34 @@ export function StatCard({ icon: Icon, label, value, detail, tone = "cyan", valu
 }
 
 export function ChartPanel({ title, description, children, className = "" }) {
+  const [open, setOpen] = useState(true);
+
   return (
-    <section className={`rounded-lg border border-slate-200 bg-white p-5 shadow-sm shadow-slate-900/5 ${className}`}>
-      <div className="flex items-center gap-2">
-        <span className="h-2.5 w-2.5 rounded-full bg-[#34768f]" />
+    <section className={`overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm shadow-slate-900/5 ${className}`}>
+      <button
+        className="flex w-full items-center gap-3 px-5 py-4 text-left transition hover:bg-slate-50"
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((currentOpen) => !currentOpen)}
+      >
+        {open ? (
+          <ChevronDown className="h-5 w-5 shrink-0 text-[#34768f]" />
+        ) : (
+          <ChevronRight className="h-5 w-5 shrink-0 text-[#34768f]" />
+        )}
         <h2 className="text-lg font-semibold text-slate-950">{title}</h2>
-      </div>
-      {description && (
-        <p className="mt-2 text-sm font-medium text-slate-700">
-          {description}
-        </p>
+      </button>
+
+      {open && (
+        <div className="px-5 pb-5">
+          {description && (
+            <p className="text-sm font-medium text-slate-700">
+              {description}
+            </p>
+          )}
+          <div className={description ? "mt-4" : ""}>{children}</div>
+        </div>
       )}
-      <div className="mt-4">{children}</div>
     </section>
   );
 }
