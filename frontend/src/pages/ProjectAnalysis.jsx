@@ -317,10 +317,10 @@ function ProjectAnalysis() {
               <section className="mt-6 flex flex-col gap-4 rounded-2xl border border-cyan-100 bg-white px-5 py-4 shadow-sm shadow-cyan-900/5 lg:flex-row lg:items-center lg:justify-between">
                 <div>
                   <p className="text-sm font-semibold uppercase text-slate-500">
-                    Reference tools
+                    Support tools
                   </p>
                   <p className="mt-1 text-sm text-slate-600">
-                    Open supporting views without mixing them into the analysis workflow.
+                    Support tools can help you understand and navigate the analysis results.
                   </p>
                 </div>
 
