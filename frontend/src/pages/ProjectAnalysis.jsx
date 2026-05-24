@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { BookOpen, ChevronDown, ChevronRight, Code2 } from "lucide-react";
 import { useParams } from "react-router-dom";
 import BackBtn from "../components/buttons/BackBtn.jsx";
 import {
@@ -22,12 +22,15 @@ import {
 import ProjectGitHubMetadata from "../components/project/ProjectGitHubMetadata.jsx";
 import ProjectInfo from "../components/project/ProjectInfo.jsx";
 
-const tabs = [
+const analysisTabs = [
   { id: "base", label: "Base metrics" },
   { id: "design", label: "Design smells analysis" },
   { id: "bugs", label: "Bug smells analysis" },
-  { id: "guide", label: "Metrics guide" },
-  { id: "code", label: "Code browser" },
+];
+
+const referenceTools = [
+  { id: "guide", label: "Metrics guide", icon: BookOpen },
+  { id: "code", label: "Code browser", icon: Code2 },
 ];
 
 const tabAnalysis = {
@@ -311,9 +314,45 @@ function ProjectAnalysis() {
                 )}
               </section>
 
+              <section className="mt-6 flex flex-col gap-4 rounded-2xl border border-cyan-100 bg-white px-5 py-4 shadow-sm shadow-cyan-900/5 lg:flex-row lg:items-center lg:justify-between">
+                <div>
+                  <p className="text-sm font-semibold uppercase text-slate-500">
+                    Reference tools
+                  </p>
+                  <p className="mt-1 text-sm text-slate-600">
+                    Open supporting views without mixing them into the analysis workflow.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-3">
+                  {referenceTools.map((tool) => {
+                    const Icon = tool.icon;
+
+                    return (
+                      <button
+                        className={`inline-flex items-center gap-2 rounded-md border px-4 py-2.5 text-sm font-semibold transition ${
+                          activeTab === tool.id
+                            ? "border-[#34768f] bg-[#34768f] text-white shadow-sm shadow-cyan-900/20"
+                            : "border-cyan-100 bg-cyan-50/60 text-[#34768f] hover:border-[#34768f] hover:bg-white"
+                        }`}
+                        key={tool.id}
+                        type="button"
+                        onClick={() => {
+                          setActiveTab(tool.id);
+                          setAnalysisError(null);
+                        }}
+                      >
+                        <Icon className="h-4 w-4" />
+                        {tool.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
               <div className="mt-6 overflow-x-auto border-b border-cyan-100">
                 <div className="flex min-w-max gap-2">
-                  {tabs.map((tab) => (
+                  {analysisTabs.map((tab) => (
                       <button
                           className={`rounded-t-md px-4 py-3 text-sm font-semibold transition ${
                               activeTab === tab.id
