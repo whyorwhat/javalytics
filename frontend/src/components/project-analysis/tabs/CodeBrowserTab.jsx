@@ -157,9 +157,9 @@ function CodeBrowserTab({projectId, target}){
     }, [projectId, target]);
 
     return (
-        <div className="grid gap-4 grid-cols-[280px_1fr]">
+        <div className="grid h-[calc(92vh-105px)] min-h-140 gap-4 grid-cols-[280px_1fr]">
             {/* Side bar */}
-            <div className="rounded-lg border border-cyan-100 bg-white shadow-sm shadow-cyan-900/5">
+            <div className="flex min-h-0 flex-col rounded-lg border border-cyan-100 bg-white shadow-sm shadow-cyan-900/5">
                 {/* Top Side bar */}
                 <div className="flex items-center justify-between gap-2 border-b border-cyan-100 bg-cyan-50/50 px-4 py-3">
                     <p className="overflow-y-auto text-sm font-semibold text-slate-950">{currentPath || "/"}</p>
@@ -176,7 +176,7 @@ function CodeBrowserTab({projectId, target}){
                 </div>
 
                 {/* File/Directory list */}
-                <div className="max-h-180 overflow-auto p-2">
+                <div className="min-h-0 flex-1 overflow-auto p-2">
                     {items.map((item) => (
                         <button
                             className={`flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-sm hover:bg-slate-100 ${
@@ -200,27 +200,20 @@ function CodeBrowserTab({projectId, target}){
             </div>
 
             {/* Search */}
-            <div className="space-y-4">
-                <section className="rounded-lg border border-cyan-100 bg-white p-4 shadow-sm shadow-cyan-900/5">
-                    <div className="mb-4">
-                        <h2 className="text-base font-semibold text-slate-950">Code browser</h2>
-                        <p className="mt-1 max-w-3xl text-sm text-slate-600">
-                            Browse and search the repository source code to inspect the packages and classes highlighted in the metric tabs.
-                        </p>
-                    </div>
-
+            <div className="flex min-h-0 flex-col gap-3">
+                <section className="shrink-0 rounded-lg border border-cyan-100 bg-white p-3 shadow-sm shadow-cyan-900/5">
                     <form className="flex gap-3" onSubmit={runSearch}>
                         <label className="relative flex-1">
                             <input
-                                className="h-11 w-full rounded-md border border-slate-300 px-3 text-sm focus:border-[#34768f] focus:outline-none focus:ring-2 focus:ring-cyan-100"
-                                placeholder="Search code..."
+                                className="h-10 w-full rounded-md border border-slate-300 px-3 text-sm focus:border-[#34768f] focus:outline-none focus:ring-2 focus:ring-cyan-100"
+                                placeholder="Search in the codebase..."
                                 type="search"
                                 value={query}
                                 onChange={(event) => setQuery(event.target.value)}
                             />
                         </label>
                         <button
-                            className="inline-flex h-11 items-center gap-2 rounded-md bg-[#34768f] px-4 text-sm font-semibold text-white shadow-sm shadow-cyan-900/20 hover:bg-[#285d70]"
+                            className="inline-flex h-10 items-center gap-2 rounded-md bg-[#34768f] px-4 text-sm font-semibold text-white shadow-sm shadow-cyan-900/20 hover:bg-[#285d70]"
                             type="submit">
                             <Search className="h-4 w-4"/>
                             Search
@@ -228,10 +221,10 @@ function CodeBrowserTab({projectId, target}){
                     </form>
 
                     {results.length > 0 && (
-                        <div className="mt-4 grid max-h-60 gap-2 overflow-y-auto">
+                        <div className="mt-3 grid max-h-32 gap-2 overflow-y-auto">
                             {results.map((result) => (
                                 <button
-                                    className="rounded-md border border-slate-200 p-3 text-left hover:border-[#34768f] hover:bg-cyan-50/40"
+                                    className="rounded-md border border-slate-200 px-3 py-2 text-left hover:border-[#34768f] hover:bg-cyan-50/40"
                                     key={result.path}
                                     type="button"
                                     onClick={() => openFile(result.path)}
@@ -247,21 +240,23 @@ function CodeBrowserTab({projectId, target}){
                 </section>
 
                 {/* File viewer */}
-                <section className="overflow-hidden rounded-lg border border-cyan-100 bg-white shadow-sm shadow-cyan-900/5">
-                    <div className="flex min-h-12 items-center justify-between border-b border-cyan-100 bg-slate-50 px-4 py-3">
+                <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-cyan-100 bg-white shadow-sm shadow-cyan-900/5">
+                    <div className="flex min-h-12 shrink-0 items-center justify-between border-b border-cyan-100 bg-slate-50 px-4 py-3">
                         <p className="truncate text-sm font-semibold text-slate-950">{file?.path || "Select a file"}</p>
                     </div>
 
                     {file ? (
-                        <Editor
-                            height="620px"
-                            language={file.language}
-                            options={{automaticLayout: true, fontSize: 13, readOnly: true, minimap: {enabled: true}}}
-                            theme="vs-light"
-                            value={file.content}
-                        />
+                        <div className="min-h-0 flex-1">
+                            <Editor
+                                height="100%"
+                                language={file.language}
+                                options={{automaticLayout: true, fontSize: 13, readOnly: true, minimap: {enabled: true}}}
+                                theme="vs-light"
+                                value={file.content}
+                            />
+                        </div>
                     ) : (
-                        <div className="flex h-160 items-center justify-center text-sm text-slate-500">
+                        <div className="flex min-h-0 flex-1 items-center justify-center text-sm text-slate-500">
                             Open a file or search for code
                         </div>
                     )}
