@@ -10,40 +10,27 @@ function parent(path){
 }
 
 function renderMarks(value = "") {
-  // Elasticsearch sends highlight snippets with <em> tags. Render only those
-  // tiny marks as HTML-ish UI instead of trusting the whole string as markup.
-  return value.split(/(<em>|<\/em>)/).map((part, index, arr) => {
-    if (part === "<em>" || part === "</em>") return null;
+    // ex replies with <em> tags that highlight the snippets we asked for.
+    // add the highlight with tailwind to properly display it
+    return value.split(/(<em>|<\/em>)/).map((part, index, arr) => {
+        if (part === "<em>" || part === "</em>") return null;
 
-    const isHighlighted = arr[index - 1] === "<em>";
+        const isHighlighted = arr[index - 1] === "<em>";
 
-    return isHighlighted ? (
-        <mark key={index} className="rounded bg-yellow-200 px-0.5">
-          {part}
-        </mark>
-    ) : (
-        part
-    );
-  });
+        return isHighlighted ? (
+            <mark key={index} className="rounded bg-yellow-200 px-0.5">
+                {part}
+            </mark>
+        ) : (
+            part
+        );
+    });
 }
 
 function directoryForPackage(path, packageName) {
     const packagePath = packageName.replaceAll(".", "/");
     const index = path.indexOf(`${packagePath}/`);
     return index >= 0 ? path.slice(0, index + packagePath.length) : parent(path);
-}
-
-function targetMatch(results, target) {
-    if (target.type === "package") {
-        return results.find((result) =>
-            result.path.includes(`${target.name.replaceAll(".", "/")}/`),
-        ) || results[0];
-    }
-
-    const className = target.name.split(".").pop();
-    return results.find((result) =>
-        result.path.endsWith(`/${className}.java`) || result.path === `${className}.java`,
-    ) || results[0];
 }
 
 function CodeBrowserTab({projectId, target}){
@@ -67,7 +54,7 @@ function CodeBrowserTab({projectId, target}){
         try {
             setFile(await getRepositoryFile(projectId, path));
         } catch (err) {
-          console.log(err.message);
+            console.log(err.message);
         }
     }
 
@@ -91,10 +78,6 @@ function CodeBrowserTab({projectId, target}){
     }
 
     useEffect(() => {
-        if (target?.name) {
-            return;
-        }
-
         let ignore = false;
 
         async function loadRoot(){
@@ -108,7 +91,7 @@ function CodeBrowserTab({projectId, target}){
                 }
             } catch (err) {
                 if ( !ignore ) {
-                  console.log(err.message);
+                    console.log(err.message);
                 }
             }
         }
@@ -118,7 +101,7 @@ function CodeBrowserTab({projectId, target}){
         return () => {
             ignore = true;
         };
-    }, [projectId, target?.name]);
+    }, [projectId]);
 
     useEffect(() => {
         if (!target?.name) {
@@ -132,26 +115,31 @@ function CodeBrowserTab({projectId, target}){
                 const searchText = target.type === "class"
                     ? `${target.name.split(".").pop()}.java`
                     : target.name;
-                setQuery(searchText);
                 const data = await searchRepository(projectId, searchText, 50);
                 if (ignore) {
-                    return;
-                }
-
-                const match = targetMatch(data.results, target);
-                setResults(data.results);
-
-                if (!match) {
                     return;
                 }
 
                 if (target.type === "package") {
                     // For package clicks, landing in the folder is less jarring
                     // than opening a random class inside it.
-                    await openDirectory(directoryForPackage(match.path, target.name));
+                    const match = data.results.find((result) =>
+                        result.path.includes(`${target.name.replaceAll(".", "/")}/`),
+                    ) || data.results[0];
+
+                    if (match) {
+                        await openDirectory(directoryForPackage(match.path, target.name));
+                    }
                 } else {
-                    await openDirectory(parent(match.path));
-                    await openFile(match.path);
+                    const className = target.name.split(".").pop();
+                    const match = data.results.find((result) =>
+                        result.path.endsWith(`/${className}.java`) || result.path === `${className}.java`,
+                    ) || data.results[0];
+
+                    if (match) {
+                        await openDirectory(parent(match.path));
+                        await openFile(match.path);
+                    }
                 }
             } catch (err) {
                 if (!ignore) {
@@ -165,7 +153,7 @@ function CodeBrowserTab({projectId, target}){
         return () => {
             ignore = true;
         };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [projectId, target]);
 
     return (
