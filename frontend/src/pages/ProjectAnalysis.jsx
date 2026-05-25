@@ -11,9 +11,9 @@ import {
 } from "../services/apis.js";
 import BaseMetricsTab from "../components/project-analysis/tabs/BaseMetricsTab.jsx";
 import BugAnalysisTab from "../components/project-analysis/tabs/BugAnalysisTab.jsx";
-import CodeBrowserTab from "../components/project-analysis/tabs/CodeBrowserTab.jsx";
+import CodeBrowserModal from "../components/project-analysis/modals/CodeBrowserModal.jsx";
 import DesignSmellsTab from "../components/project-analysis/tabs/DesignSmellsTab.jsx";
-import MetricsGuideTab from "../components/project-analysis/tabs/MetricsGuideTab.jsx";
+import MetricsGuideModal from "../components/project-analysis/modals/MetricsGuideModal.jsx";
 import {
   derivePackages,
   fillMissingPackages,
@@ -412,8 +412,8 @@ function ProjectAnalysis() {
                   </div>
 
                   <div className="max-h-[calc(92vh-65px)] overflow-auto p-5">
-                    {referenceModal === "guide" && <MetricsGuideTab />}
-                    {referenceModal === "code" && <CodeBrowserTab projectId={projectId} target={codeTarget} />}
+                    {referenceModal === "guide" && <MetricsGuideModal />}
+                    {referenceModal === "code" && <CodeBrowserModal projectId={projectId} target={codeTarget} />}
                   </div>
                 </Box>
               </Modal>

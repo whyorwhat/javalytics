@@ -106,7 +106,7 @@ function MetricSection({ section }) {
   );
 }
 
-export default function MetricsGuideTab() {
+export default function MetricsGuideModal() {
   return (
     <div className="space-y-5">
       <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">

@@ -33,7 +33,7 @@ function directoryForPackage(path, packageName) {
     return index >= 0 ? path.slice(0, index + packagePath.length) : parent(path);
 }
 
-function CodeBrowserTab({projectId, target}){
+function CodeBrowserModal({projectId, target}){
     const [currentPath, setCurrentPath] = useState("");
     const [items, setItems] = useState([]);
     const [file, setFile] = useState(null);
@@ -266,4 +266,4 @@ function CodeBrowserTab({projectId, target}){
     );
 }
 
-export default CodeBrowserTab;
+export default CodeBrowserModal;
