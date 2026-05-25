@@ -1,8 +1,3 @@
-"""
-Temporary metrics extraction.
-This will be replaced by the actual extraction process using javalang.
-"""
-
 from pathlib import Path
 from itertools import combinations
 import math
@@ -14,19 +9,14 @@ from app.config import REPOSITORY_ROOT
 from app.services.bug_prediction.service import predict_bug_predictions
 from clustering.service import generate_kmeans_class_clusters
 from database.mongodb import projects_collection
-from models.analysis_model import AnalysisCreate, AnalysisSummary, ClassCouplingMetric, ClassMetric, ClusterMetric, PackageMetric
+from models.analysis_model import AnalysisCreate, AnalysisSummary, ClassCouplingMetric, ClassMetric, PackageMetric
 from app.services.analysis_service import save_analysis
 from utils.utils import full_class_name
 
-CSV_ROOT = Path("data/csv")
 PACKAGE_RE = re.compile(r"^\s*package\s+([\w.]+)\s*;", re.MULTILINE)
 IMPORT_RE = re.compile(r"^\s*import\s+(?:static\s+)?([\w.*]+)\s*;", re.MULTILINE)
 TYPE_RE = re.compile(r"\b(?:class|interface|enum|record)\s+([A-Za-z_]\w*)")
-METHOD_RE = re.compile(
-    r"(?:public|protected|private|static|final|synchronized|abstract|native|\s)+"
-    r"[\w<>\[\], ?]+\s+([A-Za-z_]\w*)\s*\([^;{}]*\)\s*(?:throws\s+[\w.,\s]+)?\{"
-)
-FIELD_RE = re.compile(r"^\s*(?:public|protected|private|static|final|transient|volatile|\s)+[\w<>\[\], ?]+\s+[A-Za-z_]\w*\s*(?:=.*)?;", re.MULTILINE)
+
 JAVA_TYPE_DECLARATIONS = (
     javalang.tree.ClassDeclaration,
     javalang.tree.InterfaceDeclaration,
@@ -49,19 +39,7 @@ JAVA_EXCEPTION_NODES = (
 )
 IGNORED_REPOSITORY_PARTS = {".git", "target", "build", "bin", "out"}
 
-def normalize_class_columns(df: pd.DataFrame) -> pd.DataFrame:
-    return df.rename(columns={
-        "class_name": "name",
-        "package_name": "package",
-        "num_methods": "methods",
-        "num_attributes": "attributes",
-        "num_conditions": "conditions",
-        "num_loops": "loops",
-        "num_catches": "exceptions",
-        "imported_dependencies": "imports",
-    })
-
-async def run_analysis_from_csv(data) -> str:
+async def run_analysis(data) -> str:
     if data.analysis_type == "design_smells":
         analysis = await build_design_smell_analysis(data.project_id, data.commit_hash)
     elif data.analysis_type == "bug_prediction":
@@ -691,19 +669,7 @@ def generated_method_names(class_metric: ClassMetric) -> list[str]:
     ]
 
 async def build_design_smell_analysis(project_id: str, commit_hash: str) -> AnalysisCreate:
-    classes_df = pd.read_csv(CSV_ROOT / "design_smells_classes.csv").fillna("")
-
-    classes_df = normalize_class_columns(classes_df)
-    repository_classes = extract_repository_classes(project_id)
-
-    classes = [
-        ClassMetric(**row)
-        for row in classes_df.to_dict(orient="records")
-    ]
-    classes = enrich_classes_with_repository_packages(classes, repository_classes)
-    using_repository_classes = should_use_repository_classes(classes, repository_classes)
-    if using_repository_classes:
-        classes = repository_classes
+    classes = extract_repository_classes(project_id)
 
     classes = apply_design_smell_flags(classes)
 
