@@ -137,7 +137,7 @@ function ProjectAnalysis() {
   const [analysisError, setAnalysisError] = useState(null);
   const [codeTarget, setCodeTarget] = useState(null);
   const [referenceModal, setReferenceModal] = useState(null);
-  const [githubInfoOpen, setGithubInfoOpen] = useState(true);
+  const [githubInfoOpen, setGithubInfoOpen] = useState(false);
 
   useEffect(() => {
     let ignore = false;
