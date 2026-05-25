@@ -21,6 +21,7 @@ class ClassMetric(BaseModel):
     coupling: float = 0.0
 
     bug_probability: float | None = None
+    is_buggy_prediction: bool = False
     cluster_id: int | None = None
     is_god_class: bool = False
 
