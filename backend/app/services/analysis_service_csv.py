@@ -12,9 +12,11 @@ import pandas as pd
 import javalang
 from bson import ObjectId
 from app.config import REPOSITORY_ROOT
+from clustering.service import generate_kmeans_class_clusters
 from database.mongodb import projects_collection
 from models.analysis_model import AnalysisCreate, AnalysisSummary, ClassCouplingMetric, ClassMetric, ClusterMetric, PackageMetric
 from app.services.analysis_service import save_analysis
+from utils.utils import full_class_name
 
 CSV_ROOT = Path("data/csv")
 PACKAGE_RE = re.compile(r"^\s*package\s+([\w.]+)\s*;", re.MULTILINE)
@@ -245,10 +247,6 @@ def parse_java_source(source: str):
         return javalang.parse.parse(source)
     except (javalang.parser.JavaSyntaxError, javalang.tokenizer.LexerError, TypeError):
         return None
-
-
-def full_class_name(package_name: str | None, class_name: str) -> str:
-    return f"{package_name}.{class_name}" if package_name else class_name
 
 
 def is_ignored_java_file(java_file: Path) -> bool:
@@ -727,7 +725,7 @@ async def build_design_smell_analysis(project_id: str, commit_hash: str) -> Anal
     classes = apply_change_frequency(classes, change_frequency_lookup)
 
     packages = build_packages(classes)
-    clusters = generate_random_class_clusters(classes, project_id, commit_hash)
+    clusters = generate_kmeans_class_clusters(classes, project_id)
 
     return AnalysisCreate(
         project_id=project_id,
