@@ -501,7 +501,7 @@ export function StatCard({ icon: Icon, label, value, detail, tone = "cyan", valu
 }
 
 export function ChartPanel({ title, description, children, className = "" }) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
 
   return (
     <section className={`overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm shadow-slate-900/5 ${className}`}>
