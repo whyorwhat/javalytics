@@ -7,11 +7,11 @@ import javalang
 from bson import ObjectId
 from app.config import REPOSITORY_ROOT
 from app.services.bug_prediction.service import predict_bug_predictions
-from clustering.service import generate_kmeans_class_clusters
+from app.clustering.service import generate_kmeans_class_clusters
 from database.mongodb import projects_collection
 from models.analysis_model import AnalysisCreate, AnalysisSummary, ClassCouplingMetric, ClassMetric, PackageMetric
 from app.services.analysis_service import save_analysis
-from utils.utils import full_class_name
+from app.utils.utils import full_class_name
 
 PACKAGE_RE = re.compile(r"^\s*package\s+([\w.]+)\s*;", re.MULTILINE)
 IMPORT_RE = re.compile(r"^\s*import\s+(?:static\s+)?([\w.*]+)\s*;", re.MULTILINE)

@@ -1,6 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import Box from "@mui/material/Box";
-import Modal from "@mui/material/Modal";
 import { BookOpen, ChevronDown, ChevronRight, Code2, X } from "lucide-react";
 import { useParams } from "react-router-dom";
 import BackBtn from "../components/buttons/BackBtn.jsx";
@@ -59,20 +57,6 @@ const tabAnalysis = {
 const modalTitles = {
   guide: "Metrics guide",
   code: "Code browser",
-};
-
-const referenceModalStyle = {
-  position: "absolute",
-  top: "50%",
-  left: "50%",
-  transform: "translate(-50%, -50%)",
-  width: "min(96vw, 1280px)",
-  maxHeight: "92vh",
-  overflow: "hidden",
-  borderRadius: "16px",
-  bgcolor: "#f8fafc",
-  boxShadow: "0 24px 80px rgba(15, 23, 42, 0.28)",
-  outline: "none",
 };
 
 async function getExistingAnalysis(projectId, analysisType) {
@@ -391,12 +375,19 @@ function ProjectAnalysis() {
                 {activeAnalysisReady && activeTab === "bugs" && <BugAnalysisTab analysis={dashboardData.bugs} commitHistory={project.commit_history} onOpenCode={openCodeTarget} />}
               </section>
 
-              <Modal
-                open={Boolean(referenceModal)}
-                onClose={() => setReferenceModal(null)}
-                aria-labelledby="reference-modal-title"
-              >
-                <Box sx={referenceModalStyle}>
+              {referenceModal && (
+                <div
+                  className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 px-4 py-6"
+                  role="presentation"
+                  onClick={() => setReferenceModal(null)}
+                >
+                  <div
+                    className="max-h-[92vh] w-[min(96vw,1280px)] overflow-hidden rounded-2xl bg-slate-50 shadow-[0_24px_80px_rgba(15,23,42,0.28)] outline-none"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="reference-modal-title"
+                    onClick={(event) => event.stopPropagation()}
+                  >
                   <div className="flex items-center justify-between border-b border-cyan-100 bg-white px-5 py-4">
                     <h2 id="reference-modal-title" className="text-lg font-semibold text-slate-950">
                       {modalTitles[referenceModal]}
@@ -415,8 +406,9 @@ function ProjectAnalysis() {
                     {referenceModal === "guide" && <MetricsGuideModal />}
                     {referenceModal === "code" && <CodeBrowserModal projectId={projectId} target={codeTarget} />}
                   </div>
-                </Box>
-              </Modal>
+                  </div>
+                </div>
+              )}
             </>
         )}
       </div>
