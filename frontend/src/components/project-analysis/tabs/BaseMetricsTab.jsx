@@ -49,7 +49,7 @@ export default function BaseMetricsTab({ analysis, onOpenCode }) {
 
         <PackageCouplingChart classes={classes} packages={packages} onOpenCode={onOpenCode} />
 
-        <PackageMaintainabilityChart packages={packages} onOpenCode={onOpenCode} />
+        <PackageMaintainabilityChart classes={classes} packages={packages} onOpenCode={onOpenCode} />
     </div>
   );
 }

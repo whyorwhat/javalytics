@@ -8,12 +8,12 @@ import {
   packageMaintainability,
 } from "../analysisShared.jsx";
 
-export default function PackageMaintainabilityChart({ packages, onOpenCode }) {
-  const maintainability = packageMaintainability(packages);
+export default function PackageMaintainabilityChart({ classes, packages, onOpenCode }) {
+  const maintainability = packageMaintainability(packages, classes);
   const sortedMaintainability = [...maintainability].sort((a, b) => a.maintainability - b.maintainability);
 
   return (
-    <ChartPanel title="Estimated maintainability by package">
+    <ChartPanel title="Package health score">
       <div className="h-72">
         <Plot
           data={[
@@ -30,9 +30,17 @@ export default function PackageMaintainabilityChart({ packages, onOpenCode }) {
                   [1, "#059669"],
                 ],
                 cmin: 40,
-                cmax: 90,
+                cmax: 100,
               },
-              hovertemplate: "%{y}<br>Maintainability index: %{x}<extra></extra>",
+              customdata: sortedMaintainability.map((item) => [
+                item.complexity_penalty,
+                item.size_penalty,
+                item.coupling_penalty,
+                item.churn_penalty,
+                item.bug_risk_penalty,
+              ]),
+              hovertemplate:
+                "%{y}<br>Health score: %{x}<br>Complexity penalty: %{customdata[0]}<br>Size penalty: %{customdata[1]}<br>Coupling penalty: %{customdata[2]}<br>Churn penalty: %{customdata[3]}<br>Bug risk penalty: %{customdata[4]}<extra></extra>",
             },
           ]}
           layout={{
@@ -41,8 +49,8 @@ export default function PackageMaintainabilityChart({ packages, onOpenCode }) {
               {
                 type: "line",
                 yref: "paper",
-                x0: 65,
-                x1: 65,
+                x0: 70,
+                x1: 70,
                 y0: 0,
                 y1: 1,
                 line: { color: "#94a3b8", width: 1, dash: "dash" },
@@ -51,18 +59,22 @@ export default function PackageMaintainabilityChart({ packages, onOpenCode }) {
             annotations: [
               {
                 yref: "paper",
-                x: 65,
+                x: 70,
                 y: 1,
                 xanchor: "left",
                 yanchor: "top",
-                text: "Target threshold",
+                text: "Healthy threshold",
                 showarrow: false,
                 font: { size: 11, color: "#64748b" },
               },
             ],
-            xaxis: { title: "Maintainability index", range: [35, 95], gridcolor: "#e2e8f0" },
+            xaxis: {
+              range: [0, 100],
+              automargin: true,
+              gridcolor: "#e2e8f0",
+            },
             yaxis: { automargin: true },
-            margin: { t: 8, r: 20, b: 58, l: 180 },
+            margin: { t: 8, r: 20, b: 88, l: 180 },
           }}
           config={chartConfig}
           className="h-full w-full"
@@ -71,7 +83,7 @@ export default function PackageMaintainabilityChart({ packages, onOpenCode }) {
         />
       </div>
       <ChartNote>
-        Derived from complexity and risk signals. Packages below the dashed line are good refactor candidates.
+        Score combines normalized complexity, average class size, real package coupling, churn, and predicted bug risk. Lower scores indicate stronger refactoring candidates.
       </ChartNote>
     </ChartPanel>
   );

@@ -66,17 +66,19 @@ export default function CyclomaticComplexityRankingChart({ classes, onOpenCode }
             layout={{
               ...compactLayout,
               xaxis: {
-                title: "Lines of code",
+                title: { text: "Lines of code (class size)", standoff: 18 },
+                automargin: true,
                 gridcolor: "#e2e8f0",
                 zeroline: false,
               },
               yaxis: {
-                title: "Cyclomatic complexity",
+                title: { text: "Cyclomatic complexity (decision paths)", standoff: 18 },
+                automargin: true,
                 gridcolor: "#e2e8f0",
                 zeroline: false,
               },
               showlegend: false,
-              margin: { t: 8, r: 24, b: 56, l: 64 },
+              margin: { t: 8, r: 24, b: 88, l: 104 },
             }}
             config={chartConfig}
             className="h-full w-full"

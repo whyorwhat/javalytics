@@ -39,7 +39,7 @@ export default function PackageCouplingChart({ classes, packages, onOpenCode }) 
           ]}
           layout={{
             ...compactLayout,
-            xaxis: { title: "Total dependency count", gridcolor: "#e2e8f0" },
+            xaxis: { title: "Cross-package references (incoming + outgoing)", gridcolor: "#e2e8f0" },
             yaxis: { automargin: true },
             margin: { t: 8, r: 20, b: 58, l: 180 },
           }}
@@ -51,7 +51,7 @@ export default function PackageCouplingChart({ classes, packages, onOpenCode }) 
       </div>
       )}
       <ChartNote>
-        Coupling is calculated from real class references in the repository. Incoming means classes in other packages use this package; outgoing means classes in this package use other packages.
+        Coupling is calculated from class references in the repository. Incoming means classes in other packages use this package; outgoing means classes in this package use other packages.
       </ChartNote>
     </ChartPanel>
   );

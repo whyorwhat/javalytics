@@ -42,7 +42,7 @@ export default function PackageSmellHeatmap({ classes, packages }) {
         />
       </div>
       <ChartNote>
-        Each cell shows how many times a smell type was detected in a package. Darker color means more detections.
+        Each cell is a raw class count. Large, many-method, high-complexity, and high-coupling classes use the project-wide 75th percentile as the threshold.
       </ChartNote>
     </ChartPanel>
   );

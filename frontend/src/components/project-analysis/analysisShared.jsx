@@ -34,7 +34,7 @@ const COMPLEXITY_SCORE_MAX = 10;
 const COMPLEXITY_RAW_CAP = 12;
 export const GOD_CLASS_THRESHOLD = 0.65;
 const MISSING_PACKAGE_LABEL = "Project total";
-export const smellTypes = ["God Class", "Large Class", "Low Cohesion", "Many Methods", "High Coupling"];
+export const smellTypes = ["God Class", "Large Class", "Many Methods", "High Complexity", "High Coupling"];
 
 export function toComplexityScore(rawComplexity) {
   const scaled = (rawComplexity / COMPLEXITY_RAW_CAP) * COMPLEXITY_SCORE_MAX;
@@ -463,14 +463,49 @@ export function packageCoupling(packages, classes = []) {
   });
 }
 
-export function packageMaintainability(packages) {
-  return packages.map((item) => {
-    const riskPenalty = number(item.avg_bug_probability) * 18;
-    const couplingPenalty = Math.min(18, number(item.total_coupling) / Math.max(1, number(item.class_count) * 8));
-    const maintainability = Math.round(100 - number(item.avg_complexity) * 4.2 - riskPenalty - couplingPenalty);
+function normalizedPenalty(value, maxValue, weight) {
+  if (!maxValue) {
+    return 0;
+  }
+
+  return (number(value) / maxValue) * weight;
+}
+
+export function packageMaintainability(packages, classes = []) {
+  const couplingByPackage = new Map(
+    packageCoupling(packages, classes).map((item) => [
+      item.name,
+      item.afferent + item.efferent,
+    ]),
+  );
+  const enrichedPackages = packages.map((item) => ({
+    ...item,
+    avg_loc_per_class: number(item.class_count) ? number(item.total_loc) / number(item.class_count) : 0,
+    coupling: couplingByPackage.get(item.name) ?? 0,
+  }));
+  const maxComplexity = Math.max(...enrichedPackages.map((item) => number(item.avg_complexity)), 0);
+  const maxSize = Math.max(...enrichedPackages.map((item) => number(item.avg_loc_per_class)), 0);
+  const maxCoupling = Math.max(...enrichedPackages.map((item) => number(item.coupling)), 0);
+  const maxChurn = Math.max(...enrichedPackages.map((item) => number(item.total_churn)), 0);
+
+  return enrichedPackages.map((item) => {
+    const complexityPenalty = normalizedPenalty(item.avg_complexity, maxComplexity, 25);
+    const sizePenalty = normalizedPenalty(item.avg_loc_per_class, maxSize, 15);
+    const couplingPenalty = normalizedPenalty(item.coupling, maxCoupling, 20);
+    const churnPenalty = normalizedPenalty(item.total_churn, maxChurn, 15);
+    const bugRiskPenalty = number(item.avg_bug_probability) * 25;
+    const health = Math.round(
+      100 - complexityPenalty - sizePenalty - couplingPenalty - churnPenalty - bugRiskPenalty,
+    );
+
     return {
       name: item.name,
-      maintainability: Math.max(35, Math.min(95, maintainability)),
+      maintainability: Math.max(0, Math.min(100, health)),
+      complexity_penalty: Math.round(complexityPenalty),
+      size_penalty: Math.round(sizePenalty),
+      coupling_penalty: Math.round(couplingPenalty),
+      churn_penalty: Math.round(churnPenalty),
+      bug_risk_penalty: Math.round(bugRiskPenalty),
     };
   });
 }
@@ -479,6 +514,7 @@ export function smellMatrix(packages, classMap) {
   const allClasses = [...classMap.values()].flat();
   const locLimit = percentile(allClasses.map((item) => number(item.loc)), 0.75);
   const methodLimit = percentile(allClasses.map((item) => number(item.methods)), 0.75);
+  const complexityLimit = percentile(allClasses.map((item) => classComplexity(item)), 0.75);
   const couplingLimit = percentile(allClasses.map((item) => number(item.coupling)), 0.75);
 
   return packages.map((item) => {
@@ -486,8 +522,8 @@ export function smellMatrix(packages, classMap) {
     return [
       classes.filter((classItem) => classItem.is_god_class).length,
       classes.filter((classItem) => number(classItem.loc) >= locLimit && number(classItem.loc) > 0).length,
-      classes.filter((classItem) => number(classItem.coupling) >= couplingLimit && number(classItem.coupling) > 0).length,
       classes.filter((classItem) => number(classItem.methods) >= methodLimit && number(classItem.methods) > 0).length,
+      classes.filter((classItem) => classComplexity(classItem) >= complexityLimit && classComplexity(classItem) > 0).length,
       classes.filter((classItem) => number(classItem.coupling) >= couplingLimit && number(classItem.coupling) > 0).length,
     ];
   });

@@ -48,7 +48,7 @@ export default function CommitCouplingChart({ classCouplings }) {
           layout={{
             ...compactLayout,
             margin: { ...compactLayout.margin, l: 220 },
-            xaxis: { title: "Commits changed together", gridcolor: "#e2e8f0" },
+            xaxis: { title: "Shared commits (times both classes changed)", gridcolor: "#e2e8f0" },
             yaxis: { automargin: true, autorange: "reversed" },
           }}
           config={chartConfig}

@@ -44,8 +44,17 @@ export default function ChurnComplexityRiskMap({ classes, onOpenCode }) {
           ]}
           layout={{
             ...compactLayout,
-            xaxis: { title: "Code churn", gridcolor: "#e2e8f0" },
-            yaxis: { title: "Complexity", gridcolor: "#e2e8f0" },
+            xaxis: {
+              title: { text: "Code churn (commits touching class)", standoff: 18 },
+              automargin: true,
+              gridcolor: "#e2e8f0",
+            },
+            yaxis: {
+              title: { text: "Cyclomatic complexity (decision paths)", standoff: 18 },
+              automargin: true,
+              gridcolor: "#e2e8f0",
+            },
+            margin: { t: 28, r: 20, b: 88, l: 104 },
           }}
           config={chartConfig}
           className="h-full w-full"
