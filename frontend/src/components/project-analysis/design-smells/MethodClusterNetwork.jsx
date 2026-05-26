@@ -91,17 +91,23 @@ export default function MethodClusterNetwork({ classes, clusters, onOpenCode }) 
             Select a god class to inspect method groups detected from shared field access and method calls.
             This can support god class refactoring by highlighting cohesive groups of methods that may be candidates for extraction into separate classes."
       >
-        <select
-            className="mb-4 rounded-md border border-slate-300 px-3 py-2 text-sm"
-            value={selectedClass?.name ?? ""}
-            onChange={(event) => setSelectedClassName(event.target.value)}
-        >
-          {options.map((item) => (
-              <option key={classKey(item)} value={item.name}>
-                {item.name}
-              </option>
-          ))}
-        </select>
+        {options.length ? (
+            <select
+                className="mb-4 w-full max-w-sm rounded-md border border-slate-300 px-3 py-2 text-sm"
+                value={selectedClass?.name ?? ""}
+                onChange={(event) => setSelectedClassName(event.target.value)}
+            >
+              {options.map((item) => (
+                  <option key={classKey(item)} value={item.name}>
+                    {item.name}
+                  </option>
+              ))}
+            </select>
+        ) : (
+            <p className="mb-4 rounded-md border border-dashed border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-500">
+              No extract-class candidates were returned for this analysis.
+            </p>
+        )}
 
         <div className="h-96">
           {nodes.length ? (

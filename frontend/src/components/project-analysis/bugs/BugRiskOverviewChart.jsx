@@ -19,13 +19,35 @@ function riskBuckets(classes) {
 
 export default function BugRiskOverviewChart({ classes, onOpenCode }) {
   const buckets = riskBuckets(classes);
+  const total = buckets.reduce((sum, item) => sum + item.count, 0);
+  const bucketPercent = (count) => {
+    if (!total) {
+      return "0%";
+    }
+
+    const value = (count / total) * 100;
+    return `${value < 1 && value > 0 ? value.toFixed(1) : Math.round(value)}%`;
+  };
 
   return (
     <ChartPanel
       title="Project bug risk overview"
       description="Distribution of bug risks across the project. High bug probability means the class should be tested and reviewed."
     >
-      <div className="h-[28rem]">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {buckets.map((item) => (
+          <div className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2" key={item.label}>
+            <div className="flex items-center gap-2">
+              <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: item.color }} />
+              <span className="text-sm font-semibold text-slate-700">{item.label}</span>
+            </div>
+            <p className="mt-1 text-lg font-semibold text-slate-950">{bucketPercent(item.count)}</p>
+            <p className="text-xs text-slate-500">{item.count.toLocaleString()} classes</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-4 h-[26rem]">
         <Plot
           data={[
             {
@@ -35,8 +57,7 @@ export default function BugRiskOverviewChart({ classes, onOpenCode }) {
               labels: buckets.map((item) => `${item.label} risk`),
               values: buckets.map((item) => item.count),
               marker: { colors: buckets.map((item) => item.color), line: { color: "#ffffff", width: 3 } },
-              textinfo: "label+percent",
-              textposition: "outside",
+              textinfo: "none",
               customdata: buckets.map((item) => item.range),
               hovertemplate: "%{label}<br>Classes: %{value}<br>Probability range: %{customdata}<extra></extra>",
               sort: false,
@@ -46,7 +67,7 @@ export default function BugRiskOverviewChart({ classes, onOpenCode }) {
             ...compactLayout,
             showlegend: true,
             legend: { orientation: "h", x: 0, y: -0.08 },
-            margin: { t: 104, r: 32, b: 64, l: 32 },
+            margin: { t: 18, r: 32, b: 64, l: 32 },
             annotations: [{ text: "Risk<br>mix", showarrow: false, font: { size: 18, color: "#0f172a" } }],
           }}
           config={chartConfig}

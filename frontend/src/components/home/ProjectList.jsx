@@ -50,8 +50,8 @@ function ProjectList({ error, loading, projects }) {
                             className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-gradient-to-r from-white to-cyan-50/40 p-5 sm:flex-row sm:items-center sm:justify-between"
                         >
                             <div className="min-w-0">
-                                <div className="mb-2 flex items-center gap-3">
-                                    <h3 className="truncate text-lg font-semibold text-slate-950">
+                                <div className="mb-2 flex min-w-0 flex-wrap items-center gap-3">
+                                    <h3 className="min-w-0 truncate text-lg font-semibold text-slate-950">
                                         {project.repository_name || project.project_id}
                                     </h3>
 

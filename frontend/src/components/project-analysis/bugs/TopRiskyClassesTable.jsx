@@ -41,6 +41,12 @@ function limitLowRiskClasses(classes) {
   });
 }
 
+function formatMetric(value, fractionDigits = 1) {
+  return number(value).toLocaleString(undefined, {
+    maximumFractionDigits: fractionDigits,
+  });
+}
+
 export default function TopRiskyClassesTable({ classes, onOpenCode }) {
   const sortedClasses = limitLowRiskClasses([...(classes ?? [])].sort(compareByRisk));
 
@@ -49,8 +55,8 @@ export default function TopRiskyClassesTable({ classes, onOpenCode }) {
       title="Top risky classes"
       description="Start here when deciding what to inspect first. Classes are ordered by risk level, then risk score, then bug probability."
     >
-      <div className="max-h-[32rem] overflow-y-auto overflow-x-hidden rounded-md border border-slate-200">
-        <table className="w-full table-fixed text-left text-sm">
+      <div className="max-h-[32rem] overflow-auto rounded-md border border-slate-200">
+        <table className="min-w-[48rem] w-full table-fixed text-left text-sm">
           <colgroup>
             <col className="w-[34%]" />
             <col className="w-[14%]" />
@@ -87,11 +93,11 @@ export default function TopRiskyClassesTable({ classes, onOpenCode }) {
                   </p>
                 </td>
                 <td className="truncate px-3 py-2"><RiskLevelBadge level={item.risk_level} /></td>
-                <td className="truncate px-3 py-2 text-slate-600">{number(item.risk_score)}</td>
+                <td className="truncate px-3 py-2 text-slate-600">{formatMetric(item.risk_score)}</td>
                 <td className="truncate px-3 py-2 text-slate-600">{percent(item.bug_probability)}</td>
-                <td className="truncate px-3 py-2 text-slate-600">{classComplexity(item)}</td>
-                <td className="truncate px-3 py-2 text-slate-600">{number(item.loc)}</td>
-                <td className="truncate px-3 py-2 text-slate-600">{number(item.churn)}</td>
+                <td className="truncate px-3 py-2 text-slate-600">{formatMetric(classComplexity(item))}</td>
+                <td className="truncate px-3 py-2 text-slate-600">{formatMetric(item.loc, 0)}</td>
+                <td className="truncate px-3 py-2 text-slate-600">{formatMetric(item.churn, 0)}</td>
               </tr>
             ))}
           </tbody>
