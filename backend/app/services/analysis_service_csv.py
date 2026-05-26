@@ -1,30 +1,22 @@
-"""
-Temporary metrics extraction.
-This will be replaced by the actual extraction process using javalang.
-"""
-
 from pathlib import Path
 from itertools import combinations
 import math
-import random
 import re
 import pandas as pd
 import javalang
 from bson import ObjectId
 from app.config import REPOSITORY_ROOT
+from app.services.bug_prediction.service import predict_bug_predictions
+from clustering.service import generate_kmeans_class_clusters
 from database.mongodb import projects_collection
-from models.analysis_model import AnalysisCreate, AnalysisSummary, ClassCouplingMetric, ClassMetric, ClusterMetric, PackageMetric
+from models.analysis_model import AnalysisCreate, AnalysisSummary, ClassCouplingMetric, ClassMetric, PackageMetric
 from app.services.analysis_service import save_analysis
+from utils.utils import full_class_name
 
-CSV_ROOT = Path("data/csv")
 PACKAGE_RE = re.compile(r"^\s*package\s+([\w.]+)\s*;", re.MULTILINE)
 IMPORT_RE = re.compile(r"^\s*import\s+(?:static\s+)?([\w.*]+)\s*;", re.MULTILINE)
 TYPE_RE = re.compile(r"\b(?:class|interface|enum|record)\s+([A-Za-z_]\w*)")
-METHOD_RE = re.compile(
-    r"(?:public|protected|private|static|final|synchronized|abstract|native|\s)+"
-    r"[\w<>\[\], ?]+\s+([A-Za-z_]\w*)\s*\([^;{}]*\)\s*(?:throws\s+[\w.,\s]+)?\{"
-)
-FIELD_RE = re.compile(r"^\s*(?:public|protected|private|static|final|transient|volatile|\s)+[\w<>\[\], ?]+\s+[A-Za-z_]\w*\s*(?:=.*)?;", re.MULTILINE)
+
 JAVA_TYPE_DECLARATIONS = (
     javalang.tree.ClassDeclaration,
     javalang.tree.InterfaceDeclaration,
@@ -47,19 +39,7 @@ JAVA_EXCEPTION_NODES = (
 )
 IGNORED_REPOSITORY_PARTS = {".git", "target", "build", "bin", "out"}
 
-def normalize_class_columns(df: pd.DataFrame) -> pd.DataFrame:
-    return df.rename(columns={
-        "class_name": "name",
-        "package_name": "package",
-        "num_methods": "methods",
-        "num_attributes": "attributes",
-        "num_conditions": "conditions",
-        "num_loops": "loops",
-        "num_catches": "exceptions",
-        "imported_dependencies": "imports",
-    })
-
-async def run_analysis_from_csv(data) -> str:
+async def run_analysis(data) -> str:
     if data.analysis_type == "design_smells":
         analysis = await build_design_smell_analysis(data.project_id, data.commit_hash)
     elif data.analysis_type == "bug_prediction":
@@ -245,10 +225,6 @@ def parse_java_source(source: str):
         return javalang.parse.parse(source)
     except (javalang.parser.JavaSyntaxError, javalang.tokenizer.LexerError, TypeError):
         return None
-
-
-def full_class_name(package_name: str | None, class_name: str) -> str:
-    return f"{package_name}.{class_name}" if package_name else class_name
 
 
 def is_ignored_java_file(java_file: Path) -> bool:
@@ -603,16 +579,42 @@ def should_use_repository_classes(classes: list[ClassMetric], repository_classes
     blank_package_ratio = blank_package_count / len(classes)
     return match_ratio < 0.2 and (blank_package_ratio > 0.8 or total_loc == 0)
 
+def repository_java_files(project_id: str) -> list[Path]:
+    repository_path = REPOSITORY_ROOT / project_id
 
-def apply_bug_prediction_scores(classes: list[ClassMetric]) -> list[ClassMetric]:
-    # TODO: currently random bug probabilities. they will be replaced by the actual bug prediction implementation
+    if not repository_path.exists():
+        return []
+
+    return [
+        java_file
+        for java_file in repository_path.rglob("*.java")
+        if not is_ignored_java_file(java_file)
+    ]
+
+def apply_bug_prediction_scores(
+    classes: list[ClassMetric],
+    project_id: str,
+) -> list[ClassMetric]:
     if not classes:
         return classes
 
-    rng = random.Random()
+    java_files = repository_java_files(project_id)
+    predictions = predict_bug_predictions(java_files)
 
     for class_metric in classes:
-        class_metric.bug_probability = round(rng.random(), 2)
+        full_name = full_class_name(class_metric.package, class_metric.name)
+
+        prediction = predictions.get(
+            full_name,
+            predictions.get(class_metric.name),
+        )
+
+        if prediction:
+            class_metric.bug_probability = prediction["bug_probability"]
+            class_metric.is_buggy_prediction = prediction["is_buggy_prediction"]
+        else:
+            class_metric.bug_probability = 0.0
+            class_metric.is_buggy_prediction = False
 
     return classes
 
@@ -666,59 +668,8 @@ def generated_method_names(class_metric: ClassMetric) -> list[str]:
         for index in range(1, min(method_count, 8) + 1)
     ]
 
-
-def generate_random_class_clusters(
-    classes: list[ClassMetric],
-    project_id: str,
-    commit_hash: str,
-) -> list[ClusterMetric]:
-    # TODO: cluster generation is currently randomized. This will be replaced by the actual ML project clustering process
-    if not classes:
-        return []
-
-    rng = random.Random(f"{project_id}:{commit_hash}:class-clusters")
-    sorted_classes = sorted(
-        classes,
-        key=lambda class_metric: (
-            class_metric.package or "",
-            class_metric.name,
-        ),
-    )
-    cluster_count = min(
-        7,
-        max(1, math.ceil(math.sqrt(len(sorted_classes)))),
-    )
-    cluster_ids = list(range(cluster_count))
-    rng.shuffle(cluster_ids)
-
-    return [
-        ClusterMetric(
-            class_name=full_class_name(class_metric.package, class_metric.name),
-            cluster_id=(
-                cluster_ids[index]
-                if index < cluster_count
-                else rng.randrange(cluster_count)
-            ),
-            method_names=generated_method_names(class_metric),
-        )
-        for index, class_metric in enumerate(sorted_classes)
-    ]
-
-
 async def build_design_smell_analysis(project_id: str, commit_hash: str) -> AnalysisCreate:
-    classes_df = pd.read_csv(CSV_ROOT / "design_smells_classes.csv").fillna("")
-
-    classes_df = normalize_class_columns(classes_df)
-    repository_classes = extract_repository_classes(project_id)
-
-    classes = [
-        ClassMetric(**row)
-        for row in classes_df.to_dict(orient="records")
-    ]
-    classes = enrich_classes_with_repository_packages(classes, repository_classes)
-    using_repository_classes = should_use_repository_classes(classes, repository_classes)
-    if using_repository_classes:
-        classes = repository_classes
+    classes = extract_repository_classes(project_id)
 
     classes = apply_design_smell_flags(classes)
 
@@ -727,7 +678,7 @@ async def build_design_smell_analysis(project_id: str, commit_hash: str) -> Anal
     classes = apply_change_frequency(classes, change_frequency_lookup)
 
     packages = build_packages(classes)
-    clusters = generate_random_class_clusters(classes, project_id, commit_hash)
+    clusters = generate_kmeans_class_clusters(classes, project_id)
 
     return AnalysisCreate(
         project_id=project_id,
@@ -746,20 +697,9 @@ async def build_design_smell_analysis(project_id: str, commit_hash: str) -> Anal
 
 
 async def build_bug_prediction_analysis(project_id: str, commit_hash: str) -> AnalysisCreate:
-    classes_df = pd.read_csv(CSV_ROOT / "bug_prediction_classes.csv").fillna("")
-    classes_df = normalize_class_columns(classes_df)
-    repository_classes = extract_repository_classes(project_id)
+    classes = extract_repository_classes(project_id)
 
-    # convert every CSV row into a ClassMetric object
-    classes = [
-        ClassMetric(**row)
-        for row in classes_df.to_dict(orient="records")
-    ]
-    classes = enrich_classes_with_repository_packages(classes, repository_classes)
-    if should_use_repository_classes(classes, repository_classes):
-        classes = repository_classes
-
-    classes = apply_bug_prediction_scores(classes)
+    classes = apply_bug_prediction_scores(classes, project_id)
     classes = apply_design_smell_flags(classes)
 
     commit_history = await get_project_commit_history(project_id)

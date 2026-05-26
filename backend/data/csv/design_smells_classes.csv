@@ -1,3 +1,0 @@
-class_name,package,loc,methods,attributes,coupling,cluster_count,is_god_class,best_precision,best_recall
-CoreDocumentImpl,org.apache.xerces.dom,0,117,0,119,38,True,0.8390804597701149,0.4899328859060403
-DTDGrammar,org.apache.xerces.impl.dtd,0,91,0,363,56,True,0.7142857142857143,0.0326797385620915

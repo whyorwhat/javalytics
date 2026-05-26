@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { BookOpen, ChevronDown, ChevronRight, Code2 } from "lucide-react";
+import Box from "@mui/material/Box";
+import Modal from "@mui/material/Modal";
+import { BookOpen, ChevronDown, ChevronRight, Code2, X } from "lucide-react";
 import { useParams } from "react-router-dom";
 import BackBtn from "../components/buttons/BackBtn.jsx";
 import {
@@ -9,9 +11,9 @@ import {
 } from "../services/apis.js";
 import BaseMetricsTab from "../components/project-analysis/tabs/BaseMetricsTab.jsx";
 import BugAnalysisTab from "../components/project-analysis/tabs/BugAnalysisTab.jsx";
-import CodeBrowserTab from "../components/project-analysis/tabs/CodeBrowserTab.jsx";
+import CodeBrowserModal from "../components/project-analysis/modals/CodeBrowserModal.jsx";
 import DesignSmellsTab from "../components/project-analysis/tabs/DesignSmellsTab.jsx";
-import MetricsGuideTab from "../components/project-analysis/tabs/MetricsGuideTab.jsx";
+import MetricsGuideModal from "../components/project-analysis/modals/MetricsGuideModal.jsx";
 import {
   derivePackages,
   fillMissingPackages,
@@ -52,18 +54,25 @@ const tabAnalysis = {
     action: "Run buggy smell analysis",
     message: "Run the buggy smell analysis to inspect predicted bug risk across classes and packages.",
   },
-  code: {
-    type: null,
-    title: "Code browser",
-    action: "",
-    message: "",
-  },
-  guide: {
-    type: null,
-    title: "Metrics guide",
-    action: "",
-    message: "",
-  },
+};
+
+const modalTitles = {
+  guide: "Metrics guide",
+  code: "Code browser",
+};
+
+const referenceModalStyle = {
+  position: "absolute",
+  top: "50%",
+  left: "50%",
+  transform: "translate(-50%, -50%)",
+  width: "min(96vw, 1280px)",
+  maxHeight: "92vh",
+  overflow: "hidden",
+  borderRadius: "16px",
+  bgcolor: "#f8fafc",
+  boxShadow: "0 24px 80px rgba(15, 23, 42, 0.28)",
+  outline: "none",
 };
 
 async function getExistingAnalysis(projectId, analysisType) {
@@ -127,7 +136,8 @@ function ProjectAnalysis() {
   const [runningTab, setRunningTab] = useState(null);
   const [analysisError, setAnalysisError] = useState(null);
   const [codeTarget, setCodeTarget] = useState(null);
-  const [githubInfoOpen, setGithubInfoOpen] = useState(true);
+  const [referenceModal, setReferenceModal] = useState(null);
+  const [githubInfoOpen, setGithubInfoOpen] = useState(false);
 
   useEffect(() => {
     let ignore = false;
@@ -193,7 +203,7 @@ function ProjectAnalysis() {
     // The timestamp is intentional. It lets users click the same chart item twice
     // and still nudges the code browser to reopen/scroll to that target.
     setCodeTarget({ type, name, key: `${type}:${name}:${Date.now()}` });
-    setActiveTab("code");
+    setReferenceModal("code");
     setAnalysisError(null);
   }
 
@@ -245,9 +255,7 @@ function ProjectAnalysis() {
   }, [bugAnalysis, designAnalysis]);
 
   const activeAnalysisReady =
-    activeTab === "code" || activeTab === "guide"
-      ? true
-      : activeTab === "design"
+    activeTab === "design"
       ? Boolean(designAnalysis)
       : activeTab === "bugs"
         ? Boolean(bugAnalysis)
@@ -330,15 +338,11 @@ function ProjectAnalysis() {
 
                     return (
                       <button
-                        className={`inline-flex items-center gap-2 rounded-md border px-4 py-2.5 text-sm font-semibold transition ${
-                          activeTab === tool.id
-                            ? "border-[#34768f] bg-[#34768f] text-white shadow-sm shadow-cyan-900/20"
-                            : "border-cyan-100 bg-cyan-50/60 text-[#34768f] hover:border-[#34768f] hover:bg-white"
-                        }`}
+                        className="inline-flex items-center gap-2 rounded-md border border-cyan-100 bg-cyan-50/60 px-4 py-2.5 text-sm font-semibold text-[#34768f] transition hover:border-[#34768f] hover:bg-white"
                         key={tool.id}
                         type="button"
                         onClick={() => {
-                          setActiveTab(tool.id);
+                          setReferenceModal(tool.id);
                           setAnalysisError(null);
                         }}
                       >
@@ -385,9 +389,34 @@ function ProjectAnalysis() {
                 {activeAnalysisReady && activeTab === "base" && <BaseMetricsTab analysis={dashboardData.base} onOpenCode={openCodeTarget} />}
                 {activeAnalysisReady && activeTab === "design" && <DesignSmellsTab analysis={dashboardData.design} onOpenCode={openCodeTarget} />}
                 {activeAnalysisReady && activeTab === "bugs" && <BugAnalysisTab analysis={dashboardData.bugs} commitHistory={project.commit_history} onOpenCode={openCodeTarget} />}
-                {activeAnalysisReady && activeTab === "guide" && <MetricsGuideTab />}
-                {activeAnalysisReady && activeTab === "code" && <CodeBrowserTab projectId={projectId} target={codeTarget} />}
               </section>
+
+              <Modal
+                open={Boolean(referenceModal)}
+                onClose={() => setReferenceModal(null)}
+                aria-labelledby="reference-modal-title"
+              >
+                <Box sx={referenceModalStyle}>
+                  <div className="flex items-center justify-between border-b border-cyan-100 bg-white px-5 py-4">
+                    <h2 id="reference-modal-title" className="text-lg font-semibold text-slate-950">
+                      {modalTitles[referenceModal]}
+                    </h2>
+                    <button
+                      className="rounded-md p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+                      type="button"
+                      aria-label="Close modal"
+                      onClick={() => setReferenceModal(null)}
+                    >
+                      <X className="h-5 w-5" />
+                    </button>
+                  </div>
+
+                  <div className="max-h-[calc(92vh-65px)] overflow-auto p-5">
+                    {referenceModal === "guide" && <MetricsGuideModal />}
+                    {referenceModal === "code" && <CodeBrowserModal projectId={projectId} target={codeTarget} />}
+                  </div>
+                </Box>
+              </Modal>
             </>
         )}
       </div>
