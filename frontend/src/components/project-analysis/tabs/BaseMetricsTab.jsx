@@ -45,7 +45,7 @@ export default function BaseMetricsTab({ analysis, onOpenCode }) {
 
         <ProductionTestCodeChart classes={classes} packages={packages} onOpenCode={onOpenCode} />
 
-        <AverageClassSizeChart packages={packages} onOpenCode={onOpenCode} />
+        <AverageClassSizeChart classes={classes} packages={packages} onOpenCode={onOpenCode} />
 
         <PackageCouplingChart packages={packages} onOpenCode={onOpenCode} />
 

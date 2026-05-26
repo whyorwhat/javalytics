@@ -9,46 +9,43 @@ import {
 } from "../analysisShared.jsx";
 
 export default function PackageCouplingChart({ packages, onOpenCode }) {
-  const coupling = packageCoupling(packages);
+  const coupling = packageCoupling(packages)
+    .map((item) => ({
+      ...item,
+      total: item.afferent + item.efferent,
+    }))
+    .sort((a, b) => a.total - b.total);
 
   return (
-    <ChartPanel title="Package coupling (afferent vs efferent)">
+    <ChartPanel title="Package coupling">
       <div className="h-80">
         <Plot
           data={[
             {
               type: "bar",
-              name: "Afferent (used by others)",
-              x: coupling.map((item) => item.name),
-              y: coupling.map((item) => item.afferent),
-              marker: { color: "#0e7490" },
-              hovertemplate: "%{x}<br>Incoming dependencies: %{y}<extra></extra>",
-            },
-            {
-              type: "bar",
-              name: "Efferent (depends on others)",
-              x: coupling.map((item) => item.name),
-              y: coupling.map((item) => item.efferent),
-              marker: { color: "#ea580c" },
-              hovertemplate: "%{x}<br>Outgoing dependencies: %{y}<extra></extra>",
+              orientation: "h",
+              x: coupling.map((item) => item.total),
+              y: coupling.map((item) => item.name),
+              marker: { color: "#34768f" },
+              customdata: coupling.map((item) => [item.afferent, item.efferent]),
+              hovertemplate:
+                "%{y}<br>Total coupling: %{x}<br>Incoming: %{customdata[0]}<br>Outgoing: %{customdata[1]}<extra></extra>",
             },
           ]}
           layout={{
             ...compactLayout,
-            barmode: "group",
-            legend: { orientation: "h", x: 0, y: 1.14 },
-            xaxis: { tickangle: -28, automargin: true },
-            yaxis: { title: "Dependency count", gridcolor: "#e2e8f0" },
-            margin: { t: 8, r: 20, b: 88, l: 58 },
+            xaxis: { title: "Total dependency count", gridcolor: "#e2e8f0" },
+            yaxis: { automargin: true },
+            margin: { t: 8, r: 20, b: 58, l: 180 },
           }}
           config={chartConfig}
           className="h-full w-full"
-          onClick={openCodeFromPlot(onOpenCode, "package", (point) => point?.x)}
+          onClick={openCodeFromPlot(onOpenCode, "package", (point) => point?.y)}
           useResizeHandler
         />
       </div>
       <ChartNote>
-        Packages with high efferent coupling are fragile change points; high afferent packages are shared foundations.
+        Higher values indicate packages with more incoming and outgoing dependency pressure.
       </ChartNote>
     </ChartPanel>
   );
