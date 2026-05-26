@@ -25,12 +25,13 @@ export default function BugRiskOverviewChart({ classes, onOpenCode }) {
       title="Project bug risk overview"
       description="Distribution of bug risks across the project. High bug probability means the class should be tested and reviewed."
     >
-      <div className="h-96">
+      <div className="h-[28rem]">
         <Plot
           data={[
             {
               type: "pie",
               hole: 0.58,
+              automargin: true,
               labels: buckets.map((item) => `${item.label} risk`),
               values: buckets.map((item) => item.count),
               marker: { colors: buckets.map((item) => item.color), line: { color: "#ffffff", width: 3 } },
@@ -45,7 +46,7 @@ export default function BugRiskOverviewChart({ classes, onOpenCode }) {
             ...compactLayout,
             showlegend: true,
             legend: { orientation: "h", x: 0, y: -0.08 },
-            margin: { t: 18, r: 24, b: 64, l: 24 },
+            margin: { t: 104, r: 32, b: 64, l: 32 },
             annotations: [{ text: "Risk<br>mix", showarrow: false, font: { size: 18, color: "#0f172a" } }],
           }}
           config={chartConfig}
