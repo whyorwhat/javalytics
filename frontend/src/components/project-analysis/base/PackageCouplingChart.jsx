@@ -1,6 +1,7 @@
 import {
   ChartNote,
   ChartPanel,
+  EmptyPanel,
   Plot,
   chartConfig,
   compactLayout,
@@ -8,16 +9,20 @@ import {
   packageCoupling,
 } from "../analysisShared.jsx";
 
-export default function PackageCouplingChart({ packages, onOpenCode }) {
-  const coupling = packageCoupling(packages)
+export default function PackageCouplingChart({ classes, packages, onOpenCode }) {
+  const coupling = packageCoupling(packages, classes)
     .map((item) => ({
       ...item,
       total: item.afferent + item.efferent,
     }))
     .sort((a, b) => a.total - b.total);
+  const hasCoupling = coupling.some((item) => item.total > 0);
 
   return (
     <ChartPanel title="Package coupling">
+      {!hasCoupling ? (
+        <EmptyPanel>No cross-package class dependencies were detected.</EmptyPanel>
+      ) : (
       <div className="h-80">
         <Plot
           data={[
@@ -27,9 +32,9 @@ export default function PackageCouplingChart({ packages, onOpenCode }) {
               x: coupling.map((item) => item.total),
               y: coupling.map((item) => item.name),
               marker: { color: "#34768f" },
-              customdata: coupling.map((item) => [item.afferent, item.efferent]),
+              customdata: coupling.map((item) => [item.name, item.afferent, item.efferent]),
               hovertemplate:
-                "%{y}<br>Total coupling: %{x}<br>Incoming: %{customdata[0]}<br>Outgoing: %{customdata[1]}<extra></extra>",
+                "%{customdata[0]}<br>Total coupling: %{x}<br>Incoming: %{customdata[1]}<br>Outgoing: %{customdata[2]}<extra></extra>",
             },
           ]}
           layout={{
@@ -40,12 +45,13 @@ export default function PackageCouplingChart({ packages, onOpenCode }) {
           }}
           config={chartConfig}
           className="h-full w-full"
-          onClick={openCodeFromPlot(onOpenCode, "package", (point) => point?.y)}
+          onClick={openCodeFromPlot(onOpenCode, "package", (point) => point?.customdata?.[0] ?? point?.y)}
           useResizeHandler
         />
       </div>
+      )}
       <ChartNote>
-        Higher values indicate packages with more incoming and outgoing dependency pressure.
+        Coupling is calculated from real class references in the repository. Incoming means classes in other packages use this package; outgoing means classes in this package use other packages.
       </ChartNote>
     </ChartPanel>
   );

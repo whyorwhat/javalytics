@@ -1,4 +1,4 @@
-import {ChartNote, ChartPanel, Plot, chartConfig, churnTrend, compactLayout } from "../analysisShared.jsx";
+import {ChartPanel, Plot, chartConfig, churnTrend, compactLayout } from "../analysisShared.jsx";
 
 const TREND_COLORS = ["#0891b2", "#7c3aed", "#ea580c"];
 

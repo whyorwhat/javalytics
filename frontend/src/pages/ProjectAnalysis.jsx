@@ -23,7 +23,7 @@ import ProjectGitHubMetadata from "../components/project/ProjectGitHubMetadata.j
 import ProjectInfo from "../components/project/ProjectInfo.jsx";
 
 const analysisTabs = [
-  { id: "base", label: "Base metrics" },
+  { id: "base", label: "Package inspection" },
   { id: "design", label: "Design smells analysis" },
   { id: "bugs", label: "Bug smells analysis" },
 ];
@@ -36,9 +36,9 @@ const referenceTools = [
 const tabAnalysis = {
   base: {
     type: "bug_prediction",
-    title: "Base metrics",
-    action: "Run base metrics",
-    message: "Run the base metrics analysis to inspect project size, structure, complexity, and package health.",
+    title: "Package inspection",
+    action: "Run package inspection",
+    message: "Run the package inspection analysis to inspect project size, structure, complexity, and package health.",
   },
   design: {
     type: "design_smells",

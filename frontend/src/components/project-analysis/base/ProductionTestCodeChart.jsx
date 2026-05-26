@@ -10,7 +10,8 @@ import {
 } from "../analysisShared.jsx";
 
 export default function ProductionTestCodeChart({ classes, packages, onOpenCode }) {
-  const testSplit = packageTestSplit(packages, packageClassMap(classes));
+  const testSplit = packageTestSplit(packages, packageClassMap(classes))
+    .sort((a, b) => (b.production + b.test) - (a.production + a.test));
 
   return (
     <ChartPanel title="Production vs test code by package">

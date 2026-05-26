@@ -417,16 +417,48 @@ export function packageTestSplit(packages, classMap) {
   });
 }
 
-export function packageCoupling(packages) {
+export function packageCoupling(packages, classes = []) {
+  const classToPackage = new Map();
+
+  classes.forEach((item) => {
+    const packageName = classPackage(item);
+    classToPackage.set(item.name, packageName);
+    classToPackage.set(classKey(item), packageName);
+  });
+
+  const counts = new Map(packages.map((item) => [
+    item.name,
+    { name: item.name, afferent: 0, efferent: 0 },
+  ]));
+
+  classes.forEach((sourceClass) => {
+    const sourcePackage = classPackage(sourceClass);
+    const sourceCounts = counts.get(sourcePackage);
+
+    if (!sourceCounts) {
+      return;
+    }
+
+    const usedClasses = Array.isArray(sourceClass.used_classes) ? sourceClass.used_classes : [];
+    usedClasses.forEach((usedClass) => {
+      const targetPackage = classToPackage.get(usedClass) ?? classToPackage.get(usedClass.split(".").pop());
+      const targetCounts = counts.get(targetPackage);
+
+      if (!targetCounts || targetPackage === sourcePackage) {
+        return;
+      }
+
+      sourceCounts.efferent += 1;
+      targetCounts.afferent += 1;
+    });
+  });
+
   return packages.map((item) => {
-    // We only have outgoing coupling in some datasets. The incoming side is a
-    // small visual estimate so the chart can still compare package shape.
-    const outgoing = Math.round((number(item.total_coupling) || number(item.total_methods)) / Math.max(1, number(item.class_count)));
-    const incoming = Math.round(Math.sqrt(Math.max(0, number(item.class_count) * Math.max(1, outgoing))));
+    const current = counts.get(item.name) ?? { afferent: 0, efferent: 0 };
     return {
       name: item.name,
-      afferent: incoming,
-      efferent: outgoing,
+      afferent: current.afferent,
+      efferent: current.efferent,
     };
   });
 }

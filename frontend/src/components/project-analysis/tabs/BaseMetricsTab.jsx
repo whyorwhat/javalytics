@@ -47,7 +47,7 @@ export default function BaseMetricsTab({ analysis, onOpenCode }) {
 
         <AverageClassSizeChart classes={classes} packages={packages} onOpenCode={onOpenCode} />
 
-        <PackageCouplingChart packages={packages} onOpenCode={onOpenCode} />
+        <PackageCouplingChart classes={classes} packages={packages} onOpenCode={onOpenCode} />
 
         <PackageMaintainabilityChart packages={packages} onOpenCode={onOpenCode} />
     </div>
