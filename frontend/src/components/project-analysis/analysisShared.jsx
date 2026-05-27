@@ -569,7 +569,7 @@ export function smellMatrix(packages, classMap) {
 export function churnTrend(packages) {
   const topPackages = [...packages]
     .sort((a, b) => number(b.total_churn) - number(a.total_churn))
-    .slice(0, 3);
+    .slice(0, 10);
 
   return topPackages.map((item) => ({
     name: item.name,
