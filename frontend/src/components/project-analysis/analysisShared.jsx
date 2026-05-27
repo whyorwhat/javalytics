@@ -605,8 +605,9 @@ export function StatCard({ icon: Icon, label, value, detail, tone = "cyan", valu
   );
 }
 
-export function ChartPanel({ title, description, children, className = "", collapseKey = title }) {
+export function ChartPanel({ title, description, children, className = "", collapseKey = title, collapsible = true }) {
   const [open, setOpen] = useState(() => chartPanelOpenState.get(collapseKey) ?? true);
+  const contentOpen = collapsible ? open : true;
 
   const toggleOpen = () => {
     setOpen((currentOpen) => {
