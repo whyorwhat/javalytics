@@ -9,8 +9,17 @@ import {
   smellTypes,
 } from "../analysisShared.jsx";
 
+const MAX_VISIBLE_PACKAGES = 12;
+
 export default function PackageSmellHeatmap({ classes, packages }) {
-  const matrix = smellMatrix(packages, packageClassMap(classes));
+  const matrixRows = smellMatrix(packages, packageClassMap(classes))
+    .map((row, index) => ({
+      name: packages[index]?.name ?? "n/a",
+      values: row,
+      total: row.reduce((sum, value) => sum + value, 0),
+    }))
+    .sort((a, b) => b.total - a.total)
+    .slice(0, MAX_VISIBLE_PACKAGES);
 
   return (
     <ChartPanel title="Package × smell heatmap">
@@ -20,8 +29,8 @@ export default function PackageSmellHeatmap({ classes, packages }) {
             {
               type: "heatmap",
               x: smellTypes,
-              y: packages.map((item) => item.name),
-              z: matrix,
+              y: matrixRows.map((item) => item.name),
+              z: matrixRows.map((item) => item.values),
               colorscale: [
                 [0, "#ede9fe"],
                 [0.45, "#8b5cf6"],
@@ -42,7 +51,9 @@ export default function PackageSmellHeatmap({ classes, packages }) {
         />
       </div>
       <ChartNote>
-        Each cell is a raw class count. Large, many-method, high-complexity, and high-coupling classes use the project-wide 75th percentile as the threshold.
+        Top {MAX_VISIBLE_PACKAGES} packages by total smell detections are shown. Each cell is a raw class
+        count. Large, many-method, and high-complexity classes use the project-wide 75th percentile as the
+        threshold.
       </ChartNote>
     </ChartPanel>
   );

@@ -20,6 +20,8 @@ export const compactLayout = {
   margin: { t: 28, r: 20, b: 56, l: 58 },
 };
 
+const chartPanelOpenState = new Map();
+
 export function openCodeFromPlot(onOpenCode, type, getName, ignoredNames = []) {
   return (event) => {
     const name = getName(event.points?.[0]);
@@ -34,7 +36,7 @@ const COMPLEXITY_SCORE_MAX = 10;
 const COMPLEXITY_RAW_CAP = 12;
 export const GOD_CLASS_THRESHOLD = 0.65;
 const MISSING_PACKAGE_LABEL = "Project total";
-export const smellTypes = ["God Class", "Large Class", "Many Methods", "High Complexity", "High Coupling"];
+export const smellTypes = ["God Class", "Large Class", "Many Methods", "High Complexity"];
 
 export function toComplexityScore(rawComplexity) {
   const scaled = (rawComplexity / COMPLEXITY_RAW_CAP) * COMPLEXITY_SCORE_MAX;
@@ -552,7 +554,6 @@ export function smellMatrix(packages, classMap) {
   const locLimit = percentile(allClasses.map((item) => number(item.loc)), 0.75);
   const methodLimit = percentile(allClasses.map((item) => number(item.methods)), 0.75);
   const complexityLimit = percentile(allClasses.map((item) => classComplexity(item)), 0.75);
-  const couplingLimit = percentile(allClasses.map((item) => number(item.coupling)), 0.75);
 
   return packages.map((item) => {
     const classes = classMap.get(item.name) ?? [];
@@ -561,7 +562,6 @@ export function smellMatrix(packages, classMap) {
       classes.filter((classItem) => number(classItem.loc) >= locLimit && number(classItem.loc) > 0).length,
       classes.filter((classItem) => number(classItem.methods) >= methodLimit && number(classItem.methods) > 0).length,
       classes.filter((classItem) => classComplexity(classItem) >= complexityLimit && classComplexity(classItem) > 0).length,
-      classes.filter((classItem) => number(classItem.coupling) >= couplingLimit && number(classItem.coupling) > 0).length,
     ];
   });
 }
@@ -605,8 +605,16 @@ export function StatCard({ icon: Icon, label, value, detail, tone = "cyan", valu
   );
 }
 
-export function ChartPanel({ title, description, children, className = "" }) {
-  const [open, setOpen] = useState(true);
+export function ChartPanel({ title, description, children, className = "", collapseKey = title }) {
+  const [open, setOpen] = useState(() => chartPanelOpenState.get(collapseKey) ?? true);
+
+  const toggleOpen = () => {
+    setOpen((currentOpen) => {
+      const nextOpen = !currentOpen;
+      chartPanelOpenState.set(collapseKey, nextOpen);
+      return nextOpen;
+    });
+  };
 
   return (
     <section className={`overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm shadow-slate-900/5 ${className}`}>
@@ -614,7 +622,7 @@ export function ChartPanel({ title, description, children, className = "" }) {
         className="flex w-full items-center gap-3 px-5 py-4 text-left transition hover:bg-slate-50"
         type="button"
         aria-expanded={open}
-        onClick={() => setOpen((currentOpen) => !currentOpen)}
+        onClick={toggleOpen}
       >
         {open ? (
           <ChevronDown className="h-5 w-5 shrink-0 text-[#34768f]" />

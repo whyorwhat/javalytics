@@ -1,7 +1,6 @@
 import plotComponentFactory from "react-plotly.js/factory";
 import Plotly from "plotly.js/dist/plotly.min.js";
 import {
-  Activity,
   AlertTriangle,
   Boxes,
   Bug,
@@ -157,15 +156,15 @@ const classes = [
   },
 ];
 
-const smellTypes = ["God Class", "Large Class", "Low Cohesion", "Many Methods", "High Coupling"];
+const smellTypes = ["God Class", "Large Class", "Low Cohesion", "Many Methods"];
 const smellMatrix = [
-  [4, 8, 6, 7, 5],
-  [2, 5, 4, 4, 3],
-  [0, 2, 1, 1, 2],
-  [3, 4, 5, 3, 4],
-  [2, 6, 3, 5, 3],
-  [0, 1, 1, 2, 1],
-  [0, 1, 0, 1, 0],
+  [4, 8, 6, 7],
+  [2, 5, 4, 4],
+  [0, 2, 1, 1],
+  [3, 4, 5, 3],
+  [2, 6, 3, 5],
+  [0, 1, 1, 2],
+  [0, 1, 0, 1],
 ];
 
 const GOD_CLASS_THRESHOLD = 0.65;
@@ -515,15 +514,58 @@ function BaseMetricsSection() {
 function GodClassesSection() {
   const ranked = [...classes].sort((a, b) => b.godScore - a.godScore);
   const godClassCount = packages.reduce((sum, item) => sum + item.godClasses, 0);
-  const packageNames = packages.map((item) => item.name);
+  const heatmapRows = smellMatrix
+    .map((row, index) => ({
+      name: packages[index]?.name ?? "n/a",
+      values: row,
+      total: row.reduce((sum, value) => sum + value, 0),
+    }))
+    .sort((a, b) => b.total - a.total)
+    .slice(0, 12);
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+      <div className="grid gap-4 md:grid-cols-2">
         <StatCard icon={ShieldAlert} label="God classes detected" value={godClassCount} detail="Classes above the ML risk threshold" tone="rose" />
-        <StatCard icon={Activity} label="Worst cohesion" value="0.22" detail="Low value: responsibilities are too scattered" tone="amber" />
         <StatCard icon={Boxes} label="Worst package" value="core.parser" detail="Highest god-class concentration" tone="indigo" />
       </div>
+
+      <ChartPanel title="Package × smell heatmap">
+          <div className="h-80">
+            <Plot
+              data={[
+                {
+                  type: "heatmap",
+                  x: smellTypes,
+                  y: heatmapRows.map((item) => item.name),
+                  z: heatmapRows.map((item) => item.values),
+                  colorscale: [
+                    [0, "#ede9fe"],
+                    [0.45, "#8b5cf6"],
+                    [1, "#312e81"],
+                  ],
+                  colorbar: {
+                    title: {
+                      text: "Detected<br>smells",
+                    },
+                  },
+                  hovertemplate: "%{y}<br>%{x}: %{z}<extra></extra>",
+                },
+              ]}
+              layout={{
+                ...compactLayout,
+                xaxis: { automargin: true },
+                yaxis: { automargin: true },
+              }}
+              config={chartConfig}
+              className="h-full w-full"
+              useResizeHandler
+            />
+          </div>
+          <ChartNote>
+            Each cell shows how many times a smell type was detected in a package. Darker color means more detections.
+          </ChartNote>
+        </ChartPanel>
 
       <div className="grid gap-5">
         <ChartPanel title="God class score ranking">
@@ -645,42 +687,6 @@ function GodClassesSection() {
         <ChartNote>Peak silhouette suggests the best k for clustering method groups before god-class labelling.</ChartNote>
       </ChartPanel>
 
-      <ChartPanel title="Package × smell heatmap">
-          <div className="h-80">
-            <Plot
-              data={[
-                {
-                  type: "heatmap",
-                  x: smellTypes,
-                  y: packageNames,
-                  z: smellMatrix,
-                  colorscale: [
-                    [0, "#ede9fe"],
-                    [0.45, "#8b5cf6"],
-                    [1, "#312e81"],
-                  ],
-                  colorbar: {
-                    title: {
-                      text: "Detected<br>smells",
-                    },
-                  },
-                  hovertemplate: "%{y}<br>%{x}: %{z}<extra></extra>",
-                },
-              ]}
-              layout={{
-                ...compactLayout,
-                xaxis: { automargin: true },
-                yaxis: { automargin: true },
-              }}
-              config={chartConfig}
-              className="h-full w-full"
-              useResizeHandler
-            />
-          </div>
-          <ChartNote>
-            Each cell shows how many times a smell type was detected in a package. Darker color means more detections.
-          </ChartNote>
-        </ChartPanel>
     </div>
   );
 }
