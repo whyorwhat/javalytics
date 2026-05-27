@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { BookOpen, Code2, ExternalLink, GitCommitHorizontal, X } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, Code2, ExternalLink, GitCommitHorizontal, X } from "lucide-react";
 import { useParams } from "react-router-dom";
 import BackBtn from "../components/buttons/BackBtn.jsx";
 import {getLatestAnalysis, getProject, startAnalysis} from "../services/apis.js";
@@ -103,14 +103,40 @@ function ProjectSidebar({
   bugAnalysis,
   referenceTools,
   onOpenReference,
+  collapsed,
+  onToggleCollapsed,
 }) {
   const languages = normalizeLanguages(project?.languages, project?.language);
   const hasAnalysis = Boolean(designAnalysis || bugAnalysis);
   const status = hasAnalysis ? "analyzed" : project?.metrics_status;
 
+  if (collapsed) {
+    return (
+      <aside className="flex h-full min-h-0 flex-col items-center border-r border-cyan-100 bg-white px-2 py-4 shadow-sm shadow-cyan-900/5">
+        <button
+          aria-label="Expand sidebar"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-cyan-100 bg-cyan-50/60 text-[#34768f] transition hover:border-[#34768f] hover:bg-white"
+          type="button"
+          onClick={onToggleCollapsed}
+        >
+          <ChevronRight className="h-5 w-5" />
+        </button>
+      </aside>
+    );
+  }
+
   return (
     <aside className="flex h-full min-h-0 flex-col border-r border-cyan-100 bg-white px-4 py-4 shadow-sm shadow-cyan-900/5">
-      <BackBtn text="Back to dashboard" to="/" />
+      <div className="flex justify-end">
+        <button
+          aria-label="Collapse sidebar"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-cyan-100 bg-cyan-50/60 text-[#34768f] transition hover:border-[#34768f] hover:bg-white"
+          type="button"
+          onClick={onToggleCollapsed}
+        >
+          <ChevronLeft className="h-5 w-5" />
+        </button>
+      </div>
 
       <div className="mt-4 min-w-0">
         <p className="text-xs font-semibold uppercase text-[#34768f]">Repository</p>
@@ -258,6 +284,7 @@ function ProjectAnalysis() {
   const [analysisError, setAnalysisError] = useState(null);
   const [codeTarget, setCodeTarget] = useState(null);
   const [referenceModal, setReferenceModal] = useState(null);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   useEffect(() => {
     let ignore = false;
@@ -392,8 +419,17 @@ function ProjectAnalysis() {
   }
 
   return (
-    <main className="h-[calc(100vh-5rem)] overflow-hidden bg-slate-50 text-slate-900">
-      <div className="grid h-full min-h-0 grid-cols-[17rem_minmax(0,1fr)] lg:grid-cols-[18rem_minmax(0,1fr)]">
+    <main className="flex h-[calc(100vh-5rem)] flex-col overflow-hidden bg-slate-50 text-slate-900">
+      <div className="shrink-0 border-b border-cyan-100 bg-white px-4 py-3 shadow-sm shadow-cyan-900/5 sm:px-6 lg:px-8">
+        <BackBtn text="Back to dashboard" to="/" />
+      </div>
+      <div
+        className={`grid min-h-0 flex-1 ${
+          sidebarCollapsed
+            ? "grid-cols-[3.5rem_minmax(0,1fr)]"
+            : "grid-cols-[17rem_minmax(0,1fr)] lg:grid-cols-[18rem_minmax(0,1fr)]"
+        }`}
+      >
         {status === "success" && project ? (
           <ProjectSidebar
             project={project}
@@ -402,11 +438,11 @@ function ProjectAnalysis() {
             bugAnalysis={bugAnalysis}
             referenceTools={referenceTools}
             onOpenReference={openReferenceTool}
+            collapsed={sidebarCollapsed}
+            onToggleCollapsed={() => setSidebarCollapsed((current) => !current)}
           />
         ) : (
-          <aside className="h-full border-r border-cyan-100 bg-white px-4 py-4 shadow-sm shadow-cyan-900/5">
-            <BackBtn text="Back to dashboard" to="/" />
-          </aside>
+          <aside className="h-full border-r border-cyan-100 bg-white px-4 py-4 shadow-sm shadow-cyan-900/5" />
         )}
 
         <div className="min-h-0 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8">
