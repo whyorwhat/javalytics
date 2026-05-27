@@ -1,93 +1,87 @@
 # Javalytics
 
+## About the Project
+Javalytics is a tool which provides the users with the functionality to better understand the structure and health of their Java systems. The tool utilizes various machine learning techniques to compute a number of metrics which provide an insight into the health of the system being analyzed. Such metrics range from ones connected to method analysis to ones calculating bug probabilities and detecting design smells. They are then visualised in different ways through the intuitive UI across a number of panels and are used to provide the users with personalized messages on how to improve the architecture of their systems in terms of maintainability, coupling, overall structure, and other aspects of developing a future-proof system.  
 
+Built using Python, FastAPI, React, ElasticSearch, Docker, and MongoDB.  
 
-## Getting started
+Developed as a course project for the Visual Analytics course at Università della Svizzera italiana in Lugano, CH in the spring semester of 2026, by Simone Cotardo, Luca Beltrami, Dimitar Slavov, and Eduard Bilous.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Motivation
+Today, when more and more systems are being deployed, ensuring they are future-proof is key for the longevity of the system. This includes having a sufficiently architecture of the system which could take the form of good separation of concerns between classes, optimal organization and length of methods in them across packages, optimal length of classes across the different parts of the system, and others. From a software engineering perspective, having a tool which can advise us how to improve the quality of our system is key for the success of the software we deliver to the end users. This is the problem Javalytics solves - providing a reliable analysis of any Java project with a custom approach which helps you get the most out of your system, with a focus on its long-term stability.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+## Compatibility
+Javalytics can be run on any platform. The only thing you need to do is download/clone the project from [here](https://gitlab.com/usi-si-teaching/msde/2025-2026/visual-analytics/group-projects/group-6/javalytics.git).
 
-## Add your files
+## Database Structure
+Javalytics uses MongoDB to store the results and retrieve information. It has the following structure of the collections in the database:
+- collection `projects` stores repository metadata of the (new) project currently being analyzed
+- collection `analyses` stores data from the analysis itself of the project
+- collection `benchmarks` stores data from the so-called target or known projects/classes, aka the projects and their metrics the analysis is compared against
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## Starting the System
+### Starting the Backend
+*Note: You must add a .env file containing your MONGO_URI, DATABASE_NAME, and GITHUB_TOKEN to the backend folder of the project.*  
 
+To run the project, run the following commands in your terminal:
+```bash
+cd pathTo/javalytics/backend
+
+python -m venv .venv
+
+source .venv/bin/activate
+
+pip install -r requirements.txt
+
+uvicorn app.main:app --reload --reload-exclude "repositories/*"
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/usi-si-teaching/msde/2025-2026/visual-analytics/group-projects/group-6/javalytics.git
-git branch -M main
-git push -uf origin main
+
+### Starting ElasticSearch
+To connect to ElasticSearch, follow the steps below:
+#### Endpoints
+- Kibana: http://localhost:5601/  
+- ES: https://localhost:9200
+
+#### Steps
+- Start ES cluster:
+```bash
+cd elastic_search
+
+docker-compose up -d
 ```
 
-## Integrate with your tools
+- Check ES is working:
+```bash
+curl -k -u elastic:{ES_PSW} https://localhost:9200
+```
 
-* [Set up project integrations](https://gitlab.com/usi-si-teaching/msde/2025-2026/visual-analytics/group-projects/group-6/javalytics/-/settings/integrations)
+- Stop ES cluster:
+```bash
+docker-compose down
+```
 
-## Collaborate with your team
+- To delete the network, containers, and volumes when you stop the cluster, specify the -v option:
+```bash
+docker-compose down -v
+```
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+### Starting the Frontend
+```bash
+cd pathTo/javalytics/frontend
 
-## Test and Deploy
+npm install
 
-Use the built-in continuous integration in GitLab.
+npm run dev
+```
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+## Using the Tool
+### Loading a Project
+Once the system is running, simply copy and paste the GitHub URL of the project you wish to analyze into the search bar to load it into the tool. On this page, you will also be able to see the history of projects you've analyzed in the past.  
 
-***
+### Exploring the Results
+Once the project is loaded and its analysis is completed, you will be able to see and inspect the different visualisations of the metrics that have been computed on it, together with messages guiding you how to interpret the different scores, plots, maps, and charts. Divided into three panels, you'll see metrics separated into three categories: base metrics, ones for bug analysis, and ones analyzing design smells.  
 
-# Editing this README
+Switch between tabs to see the metrics from each category, their visualizations, and personalized messages which apply to your project's health, such as what the reason behind the score may be and how to improve your code and so, the quality of your system.
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+### Exiting the Tool
+To exit (stop) the tool, stop it from the terminal. 
