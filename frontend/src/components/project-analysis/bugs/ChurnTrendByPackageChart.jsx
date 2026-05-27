@@ -26,11 +26,13 @@ export default function ChurnTrendByPackageChart({ packages }) {
             ...compactLayout,
             xaxis: {
               title: { text: "Package", standoff: 18 },
+              showticklabels: false,
+              ticks: "",
               automargin: true,
               gridcolor: "#e2e8f0",
             },
             yaxis: {
-              title: { text: "Total class changes", standoff: 18 },
+              title: { text: "Total class changes (count)", standoff: 18 },
               automargin: true,
               gridcolor: "#e2e8f0",
             },

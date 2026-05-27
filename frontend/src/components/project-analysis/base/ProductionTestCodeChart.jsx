@@ -42,9 +42,18 @@ export default function ProductionTestCodeChart({ classes, packages, onOpenCode 
             ...compactLayout,
             barmode: "group",
             legend: { orientation: "h", x: 0, y: 1.14 },
-            xaxis: { showticklabels: false, ticks: "", automargin: true },
-            yaxis: { title: "Lines of code", gridcolor: "#e2e8f0" },
-            margin: { t: 8, r: 20, b: 38, l: 58 },
+            xaxis: {
+              title: { text: "Package", standoff: 18 },
+              showticklabels: false,
+              ticks: "",
+              automargin: true,
+            },
+            yaxis: {
+              title: { text: "Lines of code (LOC)", standoff: 18 },
+              automargin: true,
+              gridcolor: "#e2e8f0",
+            },
+            margin: { t: 8, r: 20, b: 70, l: 82 },
           }}
           config={chartConfig}
           className="h-full w-full"

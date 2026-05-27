@@ -98,13 +98,18 @@ export default function GodClassSeverityChart({ classes, onOpenCode }) {
             layout={{
               ...compactLayout,
               xaxis: {
-                title: "God rank: methods / threshold",
+                title: { text: "God rank (methods / threshold)", standoff: 18 },
+                automargin: true,
                 gridcolor: "#e2e8f0",
                 zeroline: false,
               },
-              yaxis: { automargin: true, autorange: "reversed" },
+              yaxis: {
+                title: { text: "Class", standoff: 18 },
+                automargin: true,
+                autorange: "reversed",
+              },
               showlegend: false,
-              margin: { t: 8, r: 24, b: 56, l: 180 },
+              margin: { t: 8, r: 24, b: 88, l: 180 },
             }}
             config={chartConfig}
             className="h-full w-full"

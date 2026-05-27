@@ -56,6 +56,7 @@ function buildClassImpactRanking(classes) {
 
 export default function ChangeImpactRankingChart({ classes, onOpenCode }) {
   const impactRanking = buildClassImpactRanking(classes);
+  const yValues = impactRanking.map((_, index) => index);
 
   return (
     <ChartPanel
@@ -71,7 +72,7 @@ export default function ChangeImpactRankingChart({ classes, onOpenCode }) {
                 name: "",
                 orientation: "h",
                 x: impactRanking.map((item) => item.impact_count),
-                y: impactRanking.map((item) => item.name),
+                y: yValues,
                 marker: {
                   color: impactRanking.map((item) => item.impact_count),
                   colorscale: IMPACT_PALETTE,
@@ -80,26 +81,29 @@ export default function ChangeImpactRankingChart({ classes, onOpenCode }) {
                   line: { color: "#ffffff", width: 1 },
                 },
                 customdata: impactRanking.map((item) => [
+                  item.name,
                   classPackage(item),
                   item.impact_count,
+                  classKey(item),
                 ]),
                 hovertemplate:
-                  "%{y}<br>Package: %{customdata[0]}<br>Used by: %{customdata[1]} classes<extra></extra>",
+                  "%{customdata[0]}<br>Package: %{customdata[1]}<br>Used by: %{customdata[2]} classes<extra></extra>",
               },
             ]}
             layout={{
               ...compactLayout,
               xaxis: {
-                title: "Classes affected if this class changes",
-                showticklabels: false,
+                title: { text: "Affected classes (count)", standoff: 18 },
+                automargin: true,
                 gridcolor: "#e2e8f0",
                 zeroline: false,
               },
               yaxis: {
+                title: { text: "Class", standoff: 18 },
                 automargin: true,
                 autorange: "reversed",
                 tickmode: "array",
-                tickvals: impactRanking.map((item) => item.name),
+                tickvals: yValues,
                 ticktext: impactRanking.map((item) => (
                   item.is_god_class ? `<span style="color:#be123c">${item.name}</span>` : item.name
                 )),
@@ -109,7 +113,7 @@ export default function ChangeImpactRankingChart({ classes, onOpenCode }) {
             }}
             config={chartConfig}
             className="h-full w-full"
-            onClick={openCodeFromPlot(onOpenCode, "class", (point) => point?.y)}
+            onClick={openCodeFromPlot(onOpenCode, "class", (point) => point?.customdata?.[3])}
             useResizeHandler
           />
         ) : (

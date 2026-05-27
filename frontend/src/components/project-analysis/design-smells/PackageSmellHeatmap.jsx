@@ -42,8 +42,14 @@ export default function PackageSmellHeatmap({ classes, packages }) {
           ]}
           layout={{
             ...compactLayout,
-            xaxis: { automargin: true },
-            yaxis: { automargin: true },
+            xaxis: {
+              title: { text: "Smell type", standoff: 18 },
+              automargin: true,
+            },
+            yaxis: {
+              title: { text: "Package", standoff: 18 },
+              automargin: true,
+            },
           }}
           config={chartConfig}
           className="h-full w-full"

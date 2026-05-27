@@ -64,7 +64,10 @@ export default function AverageClassSizeChart({ classes, packages, onOpenCode })
               automargin: true,
               gridcolor: "#e2e8f0",
             },
-            yaxis: { automargin: true },
+            yaxis: {
+              title: { text: "Package", standoff: 18 },
+              automargin: true,
+            },
             margin: { t: 8, r: 20, b: 88, l: 180 },
             showlegend: false,
           }}

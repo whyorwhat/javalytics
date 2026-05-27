@@ -79,7 +79,10 @@ export default function PackageMaintainabilityChart({ classes, packages, onOpenC
               automargin: true,
               gridcolor: "#e2e8f0",
             },
-            yaxis: { automargin: true },
+            yaxis: {
+              title: { text: "Package", standoff: 18 },
+              automargin: true,
+            },
             margin: { t: 8, r: 20, b: 88, l: 180 },
           }}
           config={chartConfig}
