@@ -1,30 +1,40 @@
 import {ChartPanel, Plot, chartConfig, churnTrend, compactLayout } from "../analysisShared.jsx";
 
-const TREND_COLORS = ["#0891b2", "#7c3aed", "#ea580c"];
+const BAR_COLOR = "#0891b2";
 
 export default function ChurnTrendByPackageChart({ packages }) {
   const packageChurn = churnTrend(packages);
 
   return (
-    <ChartPanel
-      title="Class changes by package"
-      description="Use this to spot packages that receive the most repeated class-level edits. More changes mean more opportunities to introduce errors."
-    >
+      <ChartPanel
+          title="Most frequently changed packages"
+          description="Use this to spot packages with the most repeated class-level edits. More changes mean more opportunities to introduce errors."
+      >
       <div className="h-80">
         <Plot
           data={[
             {
               type: "bar",
-              x: packageChurn.map((item) => item.name),
+              x: packageChurn.map((_, index) => index + 1),
               y: packageChurn.map((item) => item.churn),
-              marker: { color: packageChurn.map((_, index) => TREND_COLORS[index % TREND_COLORS.length]) },
-              hovertemplate: "%{x}<br>Class changes: %{y}<extra></extra>",
+              customdata: packageChurn.map((item) => item.name),
+              marker: { color: BAR_COLOR },
+              hovertemplate: "%{customdata}<br>Class changes: %{y}<extra></extra>",
             },
           ]}
           layout={{
             ...compactLayout,
-            xaxis: { title: "Package", gridcolor: "#e2e8f0" },
-            yaxis: { title: "Class changes", gridcolor: "#e2e8f0" },
+            xaxis: {
+              title: { text: "Package", standoff: 18 },
+              automargin: true,
+              gridcolor: "#e2e8f0",
+            },
+            yaxis: {
+              title: { text: "Total class changes", standoff: 18 },
+              automargin: true,
+              gridcolor: "#e2e8f0",
+            },
+            margin: { t: 28, r: 20, b: 96, l: 88 },
           }}
           config={chartConfig}
           className="h-full w-full"
