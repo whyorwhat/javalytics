@@ -200,6 +200,9 @@ const packageTestSplit = [
   { name: "utils", production: 3720, test: 360 },
   { name: "test.support", production: 1240, test: 3890 },
 ];
+const topPackageTestSplit = [...packageTestSplit]
+  .sort((a, b) => (b.production + b.test) - (a.production + a.test))
+  .slice(0, 10);
 
 const packageCoupling = [
   { name: "core.parser", afferent: 14, efferent: 22 },
@@ -338,34 +341,37 @@ function BaseMetricsSection() {
                 {
                   type: "bar",
                   name: "Production",
-                  x: packageTestSplit.map((item) => item.name),
-                  y: packageTestSplit.map((item) => item.production),
+                  x: topPackageTestSplit.map((item) => item.name),
+                  y: topPackageTestSplit.map((item) => item.production),
                   marker: { color: "#0891b2" },
                   hovertemplate: "%{x}<br>Production: %{y:,} LOC<extra></extra>",
                 },
                 {
                   type: "bar",
                   name: "Test",
-                  x: packageTestSplit.map((item) => item.name),
-                  y: packageTestSplit.map((item) => item.test),
+                  x: topPackageTestSplit.map((item) => item.name),
+                  y: topPackageTestSplit.map((item) => item.test),
                   marker: { color: "#7c3aed" },
                   hovertemplate: "%{x}<br>Test: %{y:,} LOC<extra></extra>",
                 },
               ]}
               layout={{
                 ...compactLayout,
-                barmode: "stack",
+                barmode: "group",
                 legend: { orientation: "h", x: 0, y: 1.14 },
-                xaxis: { tickangle: -28, automargin: true },
+                xaxis: { showticklabels: false, ticks: "", automargin: true },
                 yaxis: { title: "Lines of code", gridcolor: "#e2e8f0" },
-                margin: { t: 8, r: 20, b: 88, l: 58 },
+                margin: { t: 8, r: 20, b: 38, l: 58 },
               }}
               config={chartConfig}
               className="h-full w-full"
               useResizeHandler
             />
           </div>
-          <ChartNote>Thin test layers in core packages often correlate with regression risk during refactors.</ChartNote>
+          <ChartNote>
+            Top 10 packages by combined production and test LOC are shown. Thin test layers in core packages
+            often correlate with regression risk during refactors.
+          </ChartNote>
         </ChartPanel>
       </div>
 

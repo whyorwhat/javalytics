@@ -9,9 +9,12 @@ import {
   packageTestSplit,
 } from "../analysisShared.jsx";
 
+const MAX_VISIBLE_PACKAGES = 10;
+
 export default function ProductionTestCodeChart({ classes, packages, onOpenCode }) {
   const testSplit = packageTestSplit(packages, packageClassMap(classes))
-    .sort((a, b) => (b.production + b.test) - (a.production + a.test));
+    .sort((a, b) => (b.production + b.test) - (a.production + a.test))
+    .slice(0, MAX_VISIBLE_PACKAGES);
 
   return (
     <ChartPanel title="Production vs test code by package">
@@ -37,11 +40,11 @@ export default function ProductionTestCodeChart({ classes, packages, onOpenCode 
           ]}
           layout={{
             ...compactLayout,
-            barmode: "stack",
+            barmode: "group",
             legend: { orientation: "h", x: 0, y: 1.14 },
-            xaxis: { tickangle: -28, automargin: true },
+            xaxis: { showticklabels: false, ticks: "", automargin: true },
             yaxis: { title: "Lines of code", gridcolor: "#e2e8f0" },
-            margin: { t: 8, r: 20, b: 88, l: 58 },
+            margin: { t: 8, r: 20, b: 38, l: 58 },
           }}
           config={chartConfig}
           className="h-full w-full"
@@ -49,7 +52,10 @@ export default function ProductionTestCodeChart({ classes, packages, onOpenCode 
           useResizeHandler
         />
       </div>
-      <ChartNote>Test LOC is derived from classes/packages whose name contains test.</ChartNote>
+      <ChartNote>
+        Top {MAX_VISIBLE_PACKAGES} packages by combined production and test LOC are shown. Test LOC is
+        derived from classes/packages whose name contains test.
+      </ChartNote>
     </ChartPanel>
   );
 }
