@@ -9,7 +9,7 @@ import {
   packageTestSplit,
 } from "../analysisShared.jsx";
 
-const MAX_VISIBLE_PACKAGES = 10;
+const MAX_VISIBLE_PACKAGES = 12;
 
 export default function ProductionTestCodeChart({ classes, packages, onOpenCode }) {
   const testSplit = packageTestSplit(packages, packageClassMap(classes))

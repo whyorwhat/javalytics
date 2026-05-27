@@ -9,6 +9,8 @@ import {
   openCodeFromPlot,
 } from "../analysisShared.jsx";
 
+const MAX_VISIBLE_PACKAGES = 12;
+
 export default function AverageClassSizeChart({ classes, packages, onOpenCode }) {
   const packageSize = packages
     .map((item) => {
@@ -24,6 +26,8 @@ export default function AverageClassSizeChart({ classes, packages, onOpenCode })
         largestLoc: number(largestClass?.loc),
       };
     })
+    .sort((a, b) => b.avgLoc - a.avgLoc)
+    .slice(0, MAX_VISIBLE_PACKAGES)
     .sort((a, b) => a.avgLoc - b.avgLoc);
 
   return (
@@ -70,7 +74,10 @@ export default function AverageClassSizeChart({ classes, packages, onOpenCode })
           useResizeHandler
         />
       </div>
-      <ChartNote>Higher values indicate packages whose classes are larger on average.</ChartNote>
+      <ChartNote>
+        Top {MAX_VISIBLE_PACKAGES} packages by average LOC/class are shown. Higher values indicate packages
+        whose classes are larger on average.
+      </ChartNote>
     </ChartPanel>
   );
 }

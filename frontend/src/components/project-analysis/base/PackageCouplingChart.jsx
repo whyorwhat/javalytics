@@ -6,17 +6,17 @@ import {
   chartConfig,
   compactLayout,
   openCodeFromPlot,
-  packageCoupling,
+  packageIncomingUsage,
 } from "../analysisShared.jsx";
 
+const MAX_VISIBLE_PACKAGES = 12;
+
 export default function PackageCouplingChart({ classes, packages, onOpenCode }) {
-  const coupling = packageCoupling(packages, classes)
-    .map((item) => ({
-      ...item,
-      total: item.afferent + item.efferent,
-    }))
-    .sort((a, b) => a.total - b.total);
-  const hasCoupling = coupling.some((item) => item.total > 0);
+  const coupling = packageIncomingUsage(packages, classes)
+    .sort((a, b) => b.usedByPackageCount - a.usedByPackageCount)
+    .slice(0, MAX_VISIBLE_PACKAGES)
+    .sort((a, b) => a.usedByPackageCount - b.usedByPackageCount);
+  const hasCoupling = coupling.some((item) => item.usedByPackageCount > 0);
 
   return (
     <ChartPanel title="Package coupling">
@@ -29,19 +29,23 @@ export default function PackageCouplingChart({ classes, packages, onOpenCode }) 
             {
               type: "bar",
               orientation: "h",
-              x: coupling.map((item) => item.total),
+              x: coupling.map((item) => item.usedByPackageCount),
               y: coupling.map((item) => item.name),
               marker: { color: "#34768f" },
-              customdata: coupling.map((item) => [item.name, item.afferent, item.efferent]),
+              customdata: coupling.map((item) => [item.name, item.usedByPackageCount]),
               hovertemplate:
-                "%{customdata[0]}<br>Total coupling: %{x}<br>Incoming: %{customdata[1]}<br>Outgoing: %{customdata[2]}<extra></extra>",
+                "%{customdata[0]}<br>Used by packages: %{customdata[1]}<extra></extra>",
             },
           ]}
           layout={{
             ...compactLayout,
-            xaxis: { title: "Cross-package references (incoming + outgoing)", gridcolor: "#e2e8f0" },
+            xaxis: {
+              title: { text: "Packages using classes from this package", standoff: 18 },
+              automargin: true,
+              gridcolor: "#e2e8f0",
+            },
             yaxis: { automargin: true },
-            margin: { t: 8, r: 20, b: 58, l: 180 },
+            margin: { t: 8, r: 20, b: 88, l: 180 },
           }}
           config={chartConfig}
           className="h-full w-full"
@@ -51,7 +55,8 @@ export default function PackageCouplingChart({ classes, packages, onOpenCode }) 
       </div>
       )}
       <ChartNote>
-        Coupling is calculated from class references in the repository. Incoming means classes in other packages use this package; outgoing means classes in this package use other packages.
+        Top {MAX_VISIBLE_PACKAGES} packages are ranked by how many other packages use classes from them.
+        Multiple class references from the same package count once.
       </ChartNote>
     </ChartPanel>
   );

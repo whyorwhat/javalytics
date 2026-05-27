@@ -8,9 +8,14 @@ import {
   packageMaintainability,
 } from "../analysisShared.jsx";
 
+const MAX_VISIBLE_PACKAGES = 12;
+
 export default function PackageMaintainabilityChart({ classes, packages, onOpenCode }) {
   const maintainability = packageMaintainability(packages, classes);
-  const sortedMaintainability = [...maintainability].sort((a, b) => a.maintainability - b.maintainability);
+  const sortedMaintainability = [...maintainability]
+    .sort((a, b) => a.maintainability - b.maintainability)
+    .slice(0, MAX_VISIBLE_PACKAGES)
+    .sort((a, b) => b.maintainability - a.maintainability);
 
   return (
     <ChartPanel title="Package health score">
@@ -53,7 +58,7 @@ export default function PackageMaintainabilityChart({ classes, packages, onOpenC
                 x1: 70,
                 y0: 0,
                 y1: 1,
-                line: { color: "#94a3b8", width: 1, dash: "dash" },
+                line: { color: "#111827", width: 1 },
               },
             ],
             annotations: [
@@ -69,6 +74,7 @@ export default function PackageMaintainabilityChart({ classes, packages, onOpenC
               },
             ],
             xaxis: {
+              title: { text: "Health score (0-100)", standoff: 18 },
               range: [0, 100],
               automargin: true,
               gridcolor: "#e2e8f0",
@@ -83,7 +89,9 @@ export default function PackageMaintainabilityChart({ classes, packages, onOpenC
         />
       </div>
       <ChartNote>
-        Score combines normalized complexity, average class size, real package coupling, churn, and predicted bug risk. Lower scores indicate stronger refactoring candidates.
+        Bottom {MAX_VISIBLE_PACKAGES} packages by health score are shown. Score combines normalized
+        complexity, average class size, real package coupling, churn, and predicted bug risk. Lower scores
+        indicate stronger refactoring candidates.
       </ChartNote>
     </ChartPanel>
   );

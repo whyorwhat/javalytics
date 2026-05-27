@@ -202,7 +202,7 @@ const packageTestSplit = [
 ];
 const topPackageTestSplit = [...packageTestSplit]
   .sort((a, b) => (b.production + b.test) - (a.production + a.test))
-  .slice(0, 10);
+  .slice(0, 12);
 
 const packageCoupling = [
   { name: "core.parser", afferent: 14, efferent: 22 },
@@ -369,7 +369,7 @@ function BaseMetricsSection() {
             />
           </div>
           <ChartNote>
-            Top 10 packages by combined production and test LOC are shown. Thin test layers in core packages
+            Top 12 packages by combined production and test LOC are shown. Thin test layers in core packages
             often correlate with regression risk during refactors.
           </ChartNote>
         </ChartPanel>

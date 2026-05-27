@@ -463,6 +463,43 @@ export function packageCoupling(packages, classes = []) {
   });
 }
 
+export function packageIncomingUsage(packages, classes = []) {
+  const classToPackage = new Map();
+
+  classes.forEach((item) => {
+    const packageName = classPackage(item);
+    classToPackage.set(item.name, packageName);
+    classToPackage.set(classKey(item), packageName);
+  });
+
+  const sourcePackagesByTarget = new Map(packages.map((item) => [item.name, new Set()]));
+
+  classes.forEach((sourceClass) => {
+    const sourcePackage = classPackage(sourceClass);
+    const usedClasses = Array.isArray(sourceClass.used_classes) ? sourceClass.used_classes : [];
+
+    usedClasses.forEach((usedClass) => {
+      const targetPackage = classToPackage.get(usedClass) ?? classToPackage.get(usedClass.split(".").pop());
+      const sourcePackages = sourcePackagesByTarget.get(targetPackage);
+
+      if (!sourcePackages || targetPackage === sourcePackage) {
+        return;
+      }
+
+      sourcePackages.add(sourcePackage);
+    });
+  });
+
+  return packages.map((item) => {
+    const sourcePackages = sourcePackagesByTarget.get(item.name) ?? new Set();
+    return {
+      name: item.name,
+      usedByPackageCount: sourcePackages.size,
+      usedByPackages: [...sourcePackages].sort(),
+    };
+  });
+}
+
 function normalizedPenalty(value, maxValue, weight) {
   if (!maxValue) {
     return 0;
