@@ -18,7 +18,10 @@ export default function PackageMaintainabilityChart({ classes, packages, onOpenC
     .sort((a, b) => b.maintainability - a.maintainability);
 
   return (
-    <ChartPanel title="Package health score">
+    <ChartPanel
+      title="Package health score"
+      description="Use this to prioritize the weakest packages for refactoring, testing, or closer inspection."
+    >
       <div className="h-72">
         <Plot
           data={[

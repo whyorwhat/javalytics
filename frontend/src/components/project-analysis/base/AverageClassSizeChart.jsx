@@ -31,7 +31,10 @@ export default function AverageClassSizeChart({ classes, packages, onOpenCode })
     .sort((a, b) => a.avgLoc - b.avgLoc);
 
   return (
-    <ChartPanel title="Average class size by package">
+    <ChartPanel
+      title="Average class size by package"
+      description="Use this to find packages where classes may be too large and worth splitting or reviewing."
+    >
       <div className="h-80">
         <Plot
           data={[

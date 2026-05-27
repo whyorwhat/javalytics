@@ -15,7 +15,10 @@ export default function ProjectStructureTreemap({ classes, packages, summary, on
   const totalLoc = summary.total_loc || classes.reduce((sum, item) => sum + number(item.loc), 0);
 
   return (
-    <ChartPanel title="Project structure treemap">
+    <ChartPanel
+      title="Project structure treemap"
+      description="Check the overall structure scale of your project."
+    >
       <div className="h-96">
         <Plot
           data={[

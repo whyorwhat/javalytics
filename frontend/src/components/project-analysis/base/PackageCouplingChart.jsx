@@ -19,7 +19,10 @@ export default function PackageCouplingChart({ classes, packages, onOpenCode }) 
   const hasCoupling = coupling.some((item) => item.usedByPackageCount > 0);
 
   return (
-    <ChartPanel title="Package coupling">
+    <ChartPanel
+      title="Package coupling"
+      description="Find the most change-risky packages, where refactor may cause more damage to other parts of the codebase."
+    >
       {!hasCoupling ? (
         <EmptyPanel>No cross-package class dependencies were detected.</EmptyPanel>
       ) : (

@@ -198,20 +198,20 @@ function ProjectSidebar({
         </section>
       </div>
 
-      <section className="mt-auto border-t border-cyan-100 pt-4">
-        <h2 className="text-xs font-bold uppercase text-slate-500">Support tools</h2>
-        <div className="mt-2 grid gap-2">
+      <section className="mt-auto rounded-lg border border-[#285d70] bg-[#285d70] p-3 shadow-sm shadow-cyan-950/10">
+        <h2 className="text-[13px] font-bold uppercase text-cyan-50">Support tools</h2>
+        <div className="mt-3 grid gap-2.5">
           {referenceTools.map((tool) => {
             const Icon = tool.icon;
 
             return (
               <button
-                className="inline-flex items-center justify-center gap-2 rounded-md border border-cyan-100 bg-cyan-50/60 px-3 py-2 text-xs font-semibold text-[#34768f] transition hover:border-[#34768f] hover:bg-white"
+                className="inline-flex items-center justify-center gap-2.5 rounded-md border border-cyan-100/70 bg-white px-3.5 py-2.5 text-sm font-semibold text-[#285d70] shadow-sm shadow-cyan-950/10 transition hover:border-white hover:bg-cyan-50"
                 key={tool.id}
                 type="button"
                 onClick={() => onOpenReference(tool.id)}
               >
-                <Icon className="h-4 w-4" />
+                <Icon className="h-4.5 w-4.5" />
                 {tool.label}
               </button>
             );

@@ -17,7 +17,10 @@ export default function ProductionTestCodeChart({ classes, packages, onOpenCode 
     .slice(0, MAX_VISIBLE_PACKAGES);
 
   return (
-    <ChartPanel title="Production vs test code by package">
+    <ChartPanel
+      title="Production vs test code by package"
+      description="Check which packages are better covered and which may need more testing implemented."
+    >
       <div className="h-80">
         <Plot
           data={[
