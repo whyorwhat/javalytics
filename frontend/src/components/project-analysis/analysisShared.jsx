@@ -605,26 +605,33 @@ export function StatCard({ icon: Icon, label, value, detail, tone = "cyan", valu
   );
 }
 
-export function ChartPanel({ title, description, children, className = "" }) {
+export function ChartPanel({ title, description, children, className = "", collapsible = true }) {
   const [open, setOpen] = useState(true);
+  const contentOpen = collapsible ? open : true;
 
   return (
     <section className={`overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm shadow-slate-900/5 ${className}`}>
-      <button
-        className="flex w-full items-center gap-3 px-5 py-4 text-left transition hover:bg-slate-50"
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen((currentOpen) => !currentOpen)}
-      >
-        {open ? (
-          <ChevronDown className="h-5 w-5 shrink-0 text-[#34768f]" />
-        ) : (
-          <ChevronRight className="h-5 w-5 shrink-0 text-[#34768f]" />
-        )}
+      {collapsible ? (
+        <button
+          className="flex w-full items-center gap-3 px-5 py-4 text-left transition hover:bg-slate-50"
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpen((currentOpen) => !currentOpen)}
+        >
+          {open ? (
+            <ChevronDown className="h-5 w-5 shrink-0 text-[#34768f]" />
+          ) : (
+            <ChevronRight className="h-5 w-5 shrink-0 text-[#34768f]" />
+          )}
+          <h2 className="text-lg font-semibold text-slate-950">{title}</h2>
+        </button>
+      ) : (
+        <div className="px-5 py-4">
         <h2 className="text-lg font-semibold text-slate-950">{title}</h2>
-      </button>
+        </div>
+      )}
 
-      {open && (
+      {contentOpen && (
         <div className="px-5 pb-5">
           {description && (
             <p className="text-sm font-medium text-slate-700">

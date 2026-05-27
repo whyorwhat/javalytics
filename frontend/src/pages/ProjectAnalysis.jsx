@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { BookOpen, ChevronDown, ChevronRight, Code2, X } from "lucide-react";
+import { BookOpen, ChevronDown, ChevronRight, Code2, GitCommitHorizontal, X } from "lucide-react";
 import { useParams } from "react-router-dom";
 import BackBtn from "../components/buttons/BackBtn.jsx";
 import {
@@ -9,6 +9,7 @@ import {
 } from "../services/apis.js";
 import BaseMetricsTab from "../components/project-analysis/tabs/BaseMetricsTab.jsx";
 import BugAnalysisTab from "../components/project-analysis/tabs/BugAnalysisTab.jsx";
+import ClassCommitHistoryChart from "../components/project-analysis/bugs/ClassCommitHistoryChart.jsx";
 import CodeBrowserModal from "../components/project-analysis/modals/CodeBrowserModal.jsx";
 import DesignSmellsTab from "../components/project-analysis/tabs/DesignSmellsTab.jsx";
 import MetricsGuideModal from "../components/project-analysis/modals/MetricsGuideModal.jsx";
@@ -31,6 +32,7 @@ const analysisTabs = [
 const referenceTools = [
   { id: "guide", label: "Metrics guide", icon: BookOpen },
   { id: "code", label: "Code browser", icon: Code2 },
+  { id: "commits", label: "Class commits", icon: GitCommitHorizontal },
 ];
 
 const tabAnalysis = {
@@ -57,6 +59,7 @@ const tabAnalysis = {
 const modalTitles = {
   guide: "Metrics guide",
   code: "Code browser",
+  commits: "Class commit history",
 };
 
 async function getExistingAnalysis(projectId, analysisType) {
@@ -245,6 +248,10 @@ function ProjectAnalysis() {
         ? Boolean(bugAnalysis)
         : Boolean(bugAnalysis || designAnalysis);
   const selectedTab = tabAnalysis[activeTab];
+  const bugClassesWithChurn = dashboardData.bugs.classes.map((item) => ({
+    ...item,
+    churn: number(item.churn ?? item.change_frequency),
+  }));
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900">
@@ -372,7 +379,7 @@ function ProjectAnalysis() {
 
                 {activeAnalysisReady && activeTab === "base" && <BaseMetricsTab analysis={dashboardData.base} onOpenCode={openCodeTarget} />}
                 {activeAnalysisReady && activeTab === "design" && <DesignSmellsTab analysis={dashboardData.design} onOpenCode={openCodeTarget} />}
-                {activeAnalysisReady && activeTab === "bugs" && <BugAnalysisTab analysis={dashboardData.bugs} commitHistory={project.commit_history} onOpenCode={openCodeTarget} />}
+                {activeAnalysisReady && activeTab === "bugs" && <BugAnalysisTab analysis={dashboardData.bugs} onOpenCode={openCodeTarget} />}
               </section>
 
               {referenceModal && (
@@ -405,6 +412,9 @@ function ProjectAnalysis() {
                   <div className="max-h-[calc(92vh-65px)] overflow-auto p-5">
                     {referenceModal === "guide" && <MetricsGuideModal />}
                     {referenceModal === "code" && <CodeBrowserModal projectId={projectId} target={codeTarget} />}
+                    {referenceModal === "commits" && (
+                      <ClassCommitHistoryChart classes={bugClassesWithChurn} commitHistory={project.commit_history} />
+                    )}
                   </div>
                   </div>
                 </div>

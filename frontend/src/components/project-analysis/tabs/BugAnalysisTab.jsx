@@ -1,13 +1,12 @@
 import {AlertTriangle, Bug, GitCommitHorizontal} from "lucide-react";
 import {EmptyPanel, StatCard, formatNumber, number, percent} from "../analysisShared.jsx";
 import BugRiskOverviewChart from "../bugs/BugRiskOverviewChart.jsx";
-import ClassCommitHistoryChart from "../bugs/ClassCommitHistoryChart.jsx";
 import CommitCouplingChart from "../bugs/CommitCouplingChart.jsx";
 import ChurnComplexityRiskMap from "../bugs/ChurnComplexityRiskMap.jsx";
 import ChurnTrendByPackageChart from "../bugs/ChurnTrendByPackageChart.jsx";
 import TopRiskyClassesTable from "../bugs/TopRiskyClassesTable.jsx";
 
-export default function BugAnalysisTab({ analysis, commitHistory, onOpenCode }) {
+export default function BugAnalysisTab({ analysis, onOpenCode }) {
   // Keep rows without bug probability out of the ML-specific charts.
   const classes = analysis.classes.filter((item) => item.bug_probability != null);
   const packages = analysis.packages;
@@ -45,8 +44,6 @@ export default function BugAnalysisTab({ analysis, commitHistory, onOpenCode }) 
             <ChurnTrendByPackageChart packages={packages}/>
 
             <ChurnComplexityRiskMap classes={withChurn} packages={packages} onOpenCode={onOpenCode}/>
-
-            <ClassCommitHistoryChart classes={withChurn} commitHistory={commitHistory}/>
 
             <CommitCouplingChart classCouplings={analysis.class_couplings}/>
         </div>
