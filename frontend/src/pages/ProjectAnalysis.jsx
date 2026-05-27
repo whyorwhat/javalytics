@@ -1,27 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
-import { BookOpen, ChevronDown, ChevronRight, Code2, GitCommitHorizontal, X } from "lucide-react";
+import { BookOpen, Code2, ExternalLink, GitCommitHorizontal, X } from "lucide-react";
 import { useParams } from "react-router-dom";
 import BackBtn from "../components/buttons/BackBtn.jsx";
-import {
-  getLatestAnalysis,
-  getProject,
-  startAnalysis,
-} from "../services/apis.js";
+import {getLatestAnalysis, getProject, startAnalysis} from "../services/apis.js";
 import BaseMetricsTab from "../components/project-analysis/tabs/BaseMetricsTab.jsx";
 import BugAnalysisTab from "../components/project-analysis/tabs/BugAnalysisTab.jsx";
 import ClassCommitHistoryChart from "../components/project-analysis/bugs/ClassCommitHistoryChart.jsx";
 import CodeBrowserModal from "../components/project-analysis/modals/CodeBrowserModal.jsx";
 import DesignSmellsTab from "../components/project-analysis/tabs/DesignSmellsTab.jsx";
 import MetricsGuideModal from "../components/project-analysis/modals/MetricsGuideModal.jsx";
-import {
-  derivePackages,
-  fillMissingPackages,
-  normalizeAnalysisDocument,
-  number,
-  packageLookup,
-} from "../components/project-analysis/analysisShared.jsx";
-import ProjectGitHubMetadata from "../components/project/ProjectGitHubMetadata.jsx";
-import ProjectInfo from "../components/project/ProjectInfo.jsx";
+import {derivePackages, fillMissingPackages, normalizeAnalysisDocument, number, packageLookup} from "../components/project-analysis/analysisShared.jsx";
 
 const analysisTabs = [
   { id: "base", label: "Package inspection" },
@@ -61,6 +49,152 @@ const modalTitles = {
   code: "Code browser",
   commits: "Class commit history",
 };
+
+function formatDate(date) {
+  if (!date) return "Unknown";
+  return new Date(date).toLocaleString();
+}
+
+function formatStatus(status) {
+  return String(status || "unknown").replaceAll("_", " ");
+}
+
+function formatNumber(value) {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed.toLocaleString() : "0";
+}
+
+function normalizeLanguages(languages, primaryLanguage) {
+  if (Array.isArray(languages)) return languages;
+
+  if (languages && typeof languages === "object") {
+    return Object.keys(languages);
+  }
+
+  return primaryLanguage ? [primaryLanguage] : [];
+}
+
+function latestAnalysisDate(designAnalysis, bugAnalysis) {
+  return (
+    designAnalysis?.analysis_timestamp ||
+    bugAnalysis?.analysis_timestamp ||
+    designAnalysis?.updated_at ||
+    bugAnalysis?.updated_at ||
+    designAnalysis?.created_at ||
+    bugAnalysis?.created_at
+  );
+}
+
+function SidebarRow({ label, value }) {
+  return (
+    <div className="flex items-start justify-between gap-3 border-b border-slate-200/70 py-1.5 text-xs last:border-0">
+      <dt className="shrink-0 font-semibold uppercase text-slate-500">{label}</dt>
+      <dd className="min-w-0 truncate text-right font-semibold text-slate-900" title={String(value)}>
+        {value}
+      </dd>
+    </div>
+  );
+}
+
+function ProjectSidebar({
+  project,
+  projectId,
+  designAnalysis,
+  bugAnalysis,
+  referenceTools,
+  onOpenReference,
+}) {
+  const languages = normalizeLanguages(project?.languages, project?.language);
+  const hasAnalysis = Boolean(designAnalysis || bugAnalysis);
+  const status = hasAnalysis ? "analyzed" : project?.metrics_status;
+
+  return (
+    <aside className="flex h-full min-h-0 flex-col border-r border-cyan-100 bg-white px-4 py-4 shadow-sm shadow-cyan-900/5">
+      <BackBtn text="Back to dashboard" to="/" />
+
+      <div className="mt-4 min-w-0">
+        <p className="text-xs font-semibold uppercase text-[#34768f]">Repository</p>
+        <h1 className="mt-1 truncate text-2xl font-bold tracking-tight text-slate-950" title={project?.repository_name || projectId}>
+          {project?.repository_name || projectId}
+        </h1>
+        {project?.description ? (
+          <p className="mt-2 line-clamp-3 text-xs leading-5 text-slate-600">{project.description}</p>
+        ) : (
+          <p className="mt-2 text-xs text-slate-500">No repository description available.</p>
+        )}
+      </div>
+
+      <div className="mt-4 min-h-0 flex-1 overflow-hidden">
+        <section>
+          <h2 className="text-xs font-bold uppercase text-slate-500">Project info</h2>
+          <dl className="mt-2">
+            <SidebarRow label="Imported" value={formatDate(project?.created_at)} />
+            <SidebarRow label="Analysis" value={formatDate(latestAnalysisDate(designAnalysis, bugAnalysis))} />
+            <SidebarRow label="Project ID" value={project?.project_id || "Unknown"} />
+            <SidebarRow label="Status" value={formatStatus(status)} />
+          </dl>
+        </section>
+
+        <section className="mt-4">
+          <h2 className="text-xs font-bold uppercase text-slate-500">GitHub</h2>
+          <dl className="mt-2">
+            <SidebarRow label="Branch" value={project?.default_branch || "Unknown"} />
+            <SidebarRow label="Stars" value={formatNumber(project?.stars)} />
+            <SidebarRow label="Forks" value={formatNumber(project?.forks)} />
+            <SidebarRow label="Commits" value={formatNumber(project?.commits)} />
+            <SidebarRow label="Issues" value={formatNumber(project?.issues)} />
+          </dl>
+
+          {languages.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {languages.map((language) => (
+                <span
+                  className="rounded border border-cyan-100 bg-cyan-50 px-2 py-0.5 text-[11px] font-bold text-slate-700"
+                  key={language}
+                >
+                  {language}
+                </span>
+              ))}
+            </div>
+          )}
+
+          {project?.github_url && (
+            <a
+              className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-[#34768f] hover:text-[#34768f]"
+              href={project.github_url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              GitHub
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          )}
+        </section>
+      </div>
+
+      <section className="mt-auto border-t border-cyan-100 pt-4">
+        <h2 className="text-xs font-bold uppercase text-slate-500">Support tools</h2>
+        <div className="mt-2 grid gap-2">
+          {referenceTools.map((tool) => {
+            const Icon = tool.icon;
+
+            return (
+              <button
+                className="inline-flex items-center justify-center gap-2 rounded-md border border-cyan-100 bg-cyan-50/60 px-3 py-2 text-xs font-semibold text-[#34768f] transition hover:border-[#34768f] hover:bg-white"
+                key={tool.id}
+                type="button"
+                onClick={() => onOpenReference(tool.id)}
+              >
+                <Icon className="h-4 w-4" />
+                {tool.label}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+    </aside>
+  );
+}
 
 async function getExistingAnalysis(projectId, analysisType) {
   try {
@@ -124,7 +258,6 @@ function ProjectAnalysis() {
   const [analysisError, setAnalysisError] = useState(null);
   const [codeTarget, setCodeTarget] = useState(null);
   const [referenceModal, setReferenceModal] = useState(null);
-  const [githubInfoOpen, setGithubInfoOpen] = useState(false);
 
   useEffect(() => {
     let ignore = false;
@@ -253,22 +386,31 @@ function ProjectAnalysis() {
     churn: number(item.churn ?? item.change_frequency),
   }));
 
-  return (
-    <main className="min-h-screen bg-slate-50 text-slate-900">
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <BackBtn text="Back to dashboard" to="/" />
+  function openReferenceTool(toolId) {
+    setReferenceModal(toolId);
+    setAnalysisError(null);
+  }
 
-        <header className="mt-6 rounded-2xl border border-cyan-100 bg-white/70 px-6 py-5 shadow-sm shadow-cyan-900/5">
-          <p className="text-sm font-semibold uppercase text-[#34768f]">
-            Project dashboard
-          </p>
-          <h1 className="mt-2 text-4xl tracking-tight text-slate-950">
-            Analyzing{" "}
-            <span className="font-semibold text-slate-900">
-              {project?.repository_name || projectId}
-            </span>
-          </h1>
-        </header>
+  return (
+    <main className="h-[calc(100vh-5rem)] overflow-hidden bg-slate-50 text-slate-900">
+      <div className="grid h-full min-h-0 grid-cols-[17rem_minmax(0,1fr)] lg:grid-cols-[18rem_minmax(0,1fr)]">
+        {status === "success" && project ? (
+          <ProjectSidebar
+            project={project}
+            projectId={projectId}
+            designAnalysis={designAnalysis}
+            bugAnalysis={bugAnalysis}
+            referenceTools={referenceTools}
+            onOpenReference={openReferenceTool}
+          />
+        ) : (
+          <aside className="h-full border-r border-cyan-100 bg-white px-4 py-4 shadow-sm shadow-cyan-900/5">
+            <BackBtn text="Back to dashboard" to="/" />
+          </aside>
+        )}
+
+        <div className="min-h-0 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl">
 
         {status === "loading" && (
           <div className="mt-8 rounded-lg border border-slate-200 bg-white p-6 text-slate-600 shadow-sm">
@@ -284,68 +426,7 @@ function ProjectAnalysis() {
 
         {status === "success" && project && (
             <>
-              <ProjectInfo
-                  project={project}
-                  designAnalysis={designAnalysis}
-                  bugAnalysis={bugAnalysis}
-              />
-              <section className="mt-6 overflow-hidden rounded-2xl border border-cyan-100 bg-white shadow-sm shadow-cyan-900/5">
-                <button
-                  className="flex w-full items-center gap-3 bg-cyan-50/60 px-6 py-4 text-left transition hover:bg-cyan-50"
-                  type="button"
-                  aria-expanded={githubInfoOpen}
-                  onClick={() => setGithubInfoOpen((open) => !open)}
-                >
-                  {githubInfoOpen ? (
-                    <ChevronDown className="h-5 w-5 shrink-0 text-[#34768f]" />
-                  ) : (
-                    <ChevronRight className="h-5 w-5 shrink-0 text-[#34768f]" />
-                  )}
-                  <span className="text-sm font-semibold uppercase text-slate-600">
-                    Repository information from GitHub
-                  </span>
-                </button>
-
-                {githubInfoOpen && (
-                  <div className="px-6 pb-6">
-                    <ProjectGitHubMetadata project={project} />
-                  </div>
-                )}
-              </section>
-
-              <section className="mt-6 flex flex-col gap-4 rounded-2xl border border-cyan-100 bg-white px-5 py-4 shadow-sm shadow-cyan-900/5 lg:flex-row lg:items-center lg:justify-between">
-                <div>
-                  <p className="text-sm font-semibold uppercase text-slate-500">
-                    Support tools
-                  </p>
-                  <p className="mt-1 text-sm text-slate-600">
-                    Support tools can help you understand and navigate the analysis results.
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap gap-3">
-                  {referenceTools.map((tool) => {
-                    const Icon = tool.icon;
-
-                    return (
-                      <button
-                        className="inline-flex items-center gap-2 rounded-md border border-cyan-100 bg-cyan-50/60 px-4 py-2.5 text-sm font-semibold text-[#34768f] transition hover:border-[#34768f] hover:bg-white"
-                        key={tool.id}
-                        type="button"
-                        onClick={() => {
-                          setReferenceModal(tool.id);
-                          setAnalysisError(null);
-                        }}
-                      >
-                        <Icon className="h-4 w-4" />
-                        {tool.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </section>
-
-              <div className="mt-6 overflow-x-auto border-b border-cyan-100">
+              <div className="overflow-x-auto border-b border-cyan-100">
                 <div className="flex min-w-max gap-2">
                   {analysisTabs.map((tab) => (
                       <button
@@ -421,6 +502,8 @@ function ProjectAnalysis() {
               )}
             </>
         )}
+          </div>
+        </div>
       </div>
     </main>
   );
