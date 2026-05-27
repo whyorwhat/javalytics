@@ -65,9 +65,8 @@ export default function BugRiskOverviewChart({ classes, onOpenCode }) {
           ]}
           layout={{
             ...compactLayout,
-            showlegend: true,
-            legend: { orientation: "h", x: 0, y: -0.08 },
-            margin: { t: 18, r: 32, b: 64, l: 32 },
+            showlegend: false,
+            margin: { t: 18, r: 32, b: 32, l: 32 },
             annotations: [{ text: "Risk<br>mix", showarrow: false, font: { size: 18, color: "#0f172a" } }],
           }}
           config={chartConfig}
