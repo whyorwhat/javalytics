@@ -156,7 +156,7 @@ const classes = [
   },
 ];
 
-const smellTypes = ["God Class", "Large Class", "Low Cohesion", "Many Methods"];
+const smellTypes = ["God Class", "Large Class", "Many Methods", "High Complexity"];
 const smellMatrix = [
   [4, 8, 6, 7],
   [2, 5, 4, 4],
@@ -555,7 +555,7 @@ function GodClassesSection() {
               layout={{
                 ...compactLayout,
                 xaxis: { automargin: true },
-                yaxis: { automargin: true },
+                yaxis: { autorange: "reversed", automargin: true },
               }}
               config={chartConfig}
               className="h-full w-full"

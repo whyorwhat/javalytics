@@ -112,7 +112,7 @@ function ProjectSidebar({
 
   if (collapsed) {
     return (
-      <aside className="flex h-full min-h-0 flex-col items-center border-r border-cyan-100 bg-white px-2 py-4 shadow-sm shadow-cyan-900/5">
+      <aside className="flex h-full min-h-0 flex-col items-center border-r border-cyan-200 bg-cyan-50/70 px-2 py-4 shadow-sm shadow-cyan-900/5">
         <button
           aria-label="Expand sidebar"
           className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-cyan-100 bg-cyan-50/60 text-[#34768f] transition hover:border-[#34768f] hover:bg-white"
@@ -126,7 +126,7 @@ function ProjectSidebar({
   }
 
   return (
-    <aside className="flex h-full min-h-0 flex-col border-r border-cyan-100 bg-white px-4 py-4 shadow-sm shadow-cyan-900/5">
+    <aside className="flex h-full min-h-0 flex-col border-r border-cyan-200 bg-cyan-50/70 px-4 py-4 shadow-sm shadow-cyan-900/5">
       <div className="flex justify-end">
         <button
           aria-label="Collapse sidebar"
@@ -442,7 +442,7 @@ function ProjectAnalysis() {
             onToggleCollapsed={() => setSidebarCollapsed((current) => !current)}
           />
         ) : (
-          <aside className="h-full border-r border-cyan-100 bg-white px-4 py-4 shadow-sm shadow-cyan-900/5" />
+          <aside className="h-full border-r border-cyan-200 bg-cyan-50/70 px-4 py-4 shadow-sm shadow-cyan-900/5" />
         )}
 
         <div className="min-h-0 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8">

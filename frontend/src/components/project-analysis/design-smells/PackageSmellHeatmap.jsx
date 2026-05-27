@@ -48,6 +48,7 @@ export default function PackageSmellHeatmap({ classes, packages }) {
             },
             yaxis: {
               title: { text: "Package", standoff: 18 },
+              autorange: "reversed",
               automargin: true,
             },
           }}
@@ -57,9 +58,8 @@ export default function PackageSmellHeatmap({ classes, packages }) {
         />
       </div>
       <ChartNote>
-        Top {MAX_VISIBLE_PACKAGES} packages by total smell detections are shown. Each cell is a raw class
-        count. Large, many-method, and high-complexity classes use the project-wide 75th percentile as the
-        threshold.
+        Top {MAX_VISIBLE_PACKAGES} packages by summed god class, large class, many methods, and high
+        complexity counts are shown. Highest totals appear first.
       </ChartNote>
     </ChartPanel>
   );
