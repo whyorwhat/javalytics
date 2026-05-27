@@ -1,6 +1,6 @@
 # Javalytics
 
-## About the Project
+## About the Tool
 Javalytics is a tool which provides the users with the functionality to better understand the structure and health of their Java systems. The tool utilizes various machine learning techniques to compute a number of metrics which provide an insight into the health of the system being analyzed. Such metrics range from ones connected to method analysis to ones calculating bug probabilities and detecting design smells. They are then visualised in different ways through the intuitive UI across a number of panels and are used to provide the users with personalized messages on how to improve the architecture of their systems in terms of maintainability, coupling, overall structure, and other aspects of developing a future-proof system.  
 
 Built using Python, FastAPI, React, ElasticSearch, Docker, and MongoDB.  
