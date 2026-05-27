@@ -27,7 +27,8 @@ function clustersForClass(selectedClass, clusters) {
 }
 
 function methodNetworkData(classClusters) {
-  const nodes = [];
+  const methodNodes = [];
+  const centerNodes = [];
   const edgeX = [];
   const edgeY = [];
 
@@ -39,13 +40,23 @@ function methodNetworkData(classClusters) {
     const centerX = Math.cos(clusterAngle) * 2.2;
     const centerY = Math.sin(clusterAngle) * 2.2;
     const radius = 0.35 + Math.min(0.45, methods.length * 0.04);
+    const clusterId = String(cluster.cluster_id);
+    const colorValue = clusterIndex;
+
+    centerNodes.push({
+      clusterId,
+      colorValue,
+      x: centerX,
+      y: centerY,
+    });
 
     methods.forEach((methodName, methodIndex) => {
       const angle = (methodIndex / methods.length) * Math.PI * 2;
 
-      nodes.push({
+      methodNodes.push({
         methodName,
-        clusterId: String(cluster.cluster_id),
+        clusterId,
+        colorValue,
         x: centerX + Math.cos(angle) * radius,
         y: centerY + Math.sin(angle) * radius,
       });
@@ -53,24 +64,23 @@ function methodNetworkData(classClusters) {
   });
 
   classClusters.forEach((cluster) => {
-    const clusterNodes = nodes.filter(
+    const clusterId = String(cluster.cluster_id);
+    const centerNode = centerNodes.find(
+        (node) => node.clusterId === clusterId,
+    );
+    const clusterMethodNodes = methodNodes.filter(
         (node) => node.clusterId === String(cluster.cluster_id),
     );
 
-    clusterNodes.forEach((node, index) => {
-      const nextNode = clusterNodes[(index + 1) % clusterNodes.length];
-
-      edgeX.push(node.x, nextNode.x, null);
-      edgeY.push(node.y, nextNode.y, null);
-
-      if (index > 0) {
-        edgeX.push(clusterNodes[0].x, node.x, null);
-        edgeY.push(clusterNodes[0].y, node.y, null);
+    clusterMethodNodes.forEach((node) => {
+      if (centerNode) {
+        edgeX.push(centerNode.x, node.x, null);
+        edgeY.push(centerNode.y, node.y, null);
       }
     });
   });
 
-  return { nodes, edgeX, edgeY };
+  return { methodNodes, centerNodes, edgeX, edgeY };
 }
 
 
@@ -82,7 +92,8 @@ export default function MethodClusterNetwork({ classes, clusters, onOpenCode }) 
       options.find((item) => item.name === selectedClassName) ?? options[0];
 
   const selectedClusters = clustersForClass(selectedClass, clusters);
-  const { nodes, edgeX, edgeY } = methodNetworkData(selectedClusters);
+  const { methodNodes, centerNodes, edgeX, edgeY } = methodNetworkData(selectedClusters);
+  const hasNetworkNodes = methodNodes.length || centerNodes.length;
 
   return (
       <ChartPanel
@@ -110,7 +121,7 @@ export default function MethodClusterNetwork({ classes, clusters, onOpenCode }) 
         )}
 
         <div className="h-96">
-          {nodes.length ? (
+          {hasNetworkNodes ? (
               <Plot
                   data={[
                     {
@@ -123,12 +134,12 @@ export default function MethodClusterNetwork({ classes, clusters, onOpenCode }) 
                     },
                     {
                       type: "scatter",
-                      mode: nodes.length <= 45 ? "markers+text" : "markers",
-                      x: nodes.map((node) => node.x),
-                      y: nodes.map((node) => node.y),
+                      mode: methodNodes.length <= 45 ? "markers+text" : "markers",
+                      x: methodNodes.map((node) => node.x),
+                      y: methodNodes.map((node) => node.y),
                       marker: {
                         size: 14,
-                        color: nodes.map((node) => Number(node.clusterId)),
+                        color: methodNodes.map((node) => node.colorValue),
                         colorscale: [
                           [0, "#2563eb"],
                           [0.25, "#0891b2"],
@@ -139,12 +150,34 @@ export default function MethodClusterNetwork({ classes, clusters, onOpenCode }) 
                         line: { color: "#ffffff", width: 1 },
                         showscale: false,
                       },
-                      customdata: nodes.map((node) => [
+                      customdata: methodNodes.map((node) => [
                         selectedClass?.name,
                         node.methodName,
                       ]),
                       hovertemplate:
                           "Method: %{customdata[1]}<extra></extra>",
+                    },
+                    {
+                      type: "scatter",
+                      mode: "markers",
+                      x: centerNodes.map((node) => node.x),
+                      y: centerNodes.map((node) => node.y),
+                      marker: {
+                        size: 16,
+                        color: centerNodes.map((node) => node.colorValue),
+                        colorscale: [
+                          [0, "#2563eb"],
+                          [0.25, "#0891b2"],
+                          [0.5, "#16a34a"],
+                          [0.75, "#f59e0b"],
+                          [1, "#db2777"],
+                        ],
+                        symbol: "diamond",
+                        showscale: false,
+                      },
+                      customdata: centerNodes.map((node) => [null, node.clusterId]),
+                      hovertemplate:
+                          "Cluster %{customdata[1]}<extra></extra>",
                     },
                   ]}
                   layout={{

@@ -1,29 +1,83 @@
-import {ChartNote, ChartPanel, Plot, chartConfig, classComplexity, compactLayout, number, openCodeFromPlot } from "../analysisShared.jsx";
+import {useMemo, useState} from "react";
+import {ChartNote, ChartPanel, Plot, chartConfig, classComplexity, classPackage, compactLayout, formatNumber, number, openCodeFromPlot } from "../analysisShared.jsx";
 
 const COMPLEXITY_THRESHOLD = 10;
 const HIGH_COMPLEXITY_THRESHOLD = 20;
 const VERY_HIGH_COMPLEXITY_THRESHOLD = 40;
+const ALL_PACKAGES = "__all_packages__";
 
-export default function ChurnComplexityRiskMap({ classes, onOpenCode }) {
-  // This chart is mainly for spotting classes that are both hard to change and
-  // changed often.
+function packageOptions(classes, packages) {
+  const classesByPackage = classes.reduce((lookup, item) => {
+    const packageName = classPackage(item);
+    const current = lookup.get(packageName) ?? [];
+    current.push(item);
+    lookup.set(packageName, current);
+    return lookup;
+  }, new Map());
+
+  return packages
+    .map((item) => {
+      const packageClasses = classesByPackage.get(item.name) ?? [];
+      const totalComplexity = packageClasses.reduce(
+        (sum, classItem) => sum + classComplexity(classItem),
+        0,
+      );
+      const avgComplexity = packageClasses.length
+        ? totalComplexity / packageClasses.length
+        : number(item.avg_complexity);
+
+      return {
+        name: item.name,
+        avgComplexity,
+        loc: number(item.total_loc),
+      };
+    })
+    .filter((item) => item.name)
+    .sort((a, b) => b.avgComplexity - a.avgComplexity);
+}
+
+export default function ChurnComplexityRiskMap({ classes, packages = [], onOpenCode }) {
+  const rankedPackages = useMemo(
+    () => packageOptions(classes, packages),
+    [classes, packages],
+  );
+  const [selectedPackage, setSelectedPackage] = useState(ALL_PACKAGES);
+  const filteredClasses = selectedPackage === ALL_PACKAGES
+    ? classes
+    : classes.filter((item) => classPackage(item) === selectedPackage);
+
   return (
     <ChartPanel
       title="Churn vs complexity risk map"
       description="Look for classes toward the upper-right: high complexity is dangerous, and frequent changes make that danger more urgent. High churn with low complexity is usually less concerning."
     >
+      {rankedPackages.length ? (
+        <select
+          className="mb-4 w-full max-w-xl rounded-md border border-slate-300 px-3 py-2 text-sm"
+          value={selectedPackage}
+          onChange={(event) => setSelectedPackage(event.target.value)}
+        >
+          <option value={ALL_PACKAGES}>All packages</option>
+          {rankedPackages.map((item) => (
+            <option key={item.name} value={item.name}>
+              {item.name} - complexity {item.avgComplexity.toFixed(1)} - LOC {formatNumber(item.loc)}
+            </option>
+          ))}
+        </select>
+      ) : null}
+
       <div className="h-96">
         <Plot
           data={[
             {
               type: "scatter",
               mode: "markers",
-              x: classes.map((item) => number(item.churn)),
-              y: classes.map((item) => classComplexity(item)),
-              text: classes.map((item) => item.name),
+              x: filteredClasses.map((item) => number(item.churn)),
+              y: filteredClasses.map((item) => classComplexity(item)),
+              text: filteredClasses.map((item) => item.name),
               marker: {
                 size: 14,
-                color: classes.map((item) => classComplexity(item)),
+                color: filteredClasses.map((item) => classComplexity(item)),
                 colorscale: [
                   [0, "#16a34a"],
                   [COMPLEXITY_THRESHOLD / VERY_HIGH_COMPLEXITY_THRESHOLD, "#16a34a"],
@@ -37,9 +91,8 @@ export default function ChurnComplexityRiskMap({ classes, onOpenCode }) {
                 opacity: 0.82,
                 line: { color: "#ffffff", width: 1 },
               },
-              customdata: classes.map((item) => number(item.bug_probability)),
               hovertemplate:
-                "%{text}<br>Churn: %{x}<br>Complexity: %{y}<br>Bug probability: %{customdata:.0%}<extra></extra>",
+                "%{text}<br>Churn: %{x}<br>Complexity: %{y}<extra></extra>",
             },
           ]}
           layout={{
