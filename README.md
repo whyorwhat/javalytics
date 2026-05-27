@@ -1,7 +1,7 @@
 # Javalytics
 
 ## About the Tool
-Javalytics is a tool which provides the users with the functionality to better understand the structure and health of their Java systems. The tool utilizes various machine learning techniques to compute a number of metrics which provide an insight into the health of the system being analyzed. Such metrics range from ones connected to method analysis to ones calculating bug probabilities and detecting design smells. They are then visualised in different ways through the intuitive UI across a number of panels and are used to provide the users with personalized messages on how to improve the architecture of their systems in terms of maintainability, coupling, overall structure, and other aspects of developing a future-proof system.  
+Javalytics is a tool which provides the users with the functionality to better understand the structure and health of their Java systems. The tool utilizes various machine learning techniques to compute a number of metrics which provide an insight into the health of the system being analyzed. Such metrics range from ones connected to method analysis to ones calculating bug probabilities and detecting design smells with the help of trained machine learning models. They are then visualised in different ways through the intuitive UI across a number of panels and are used to provide the users with personalized data on how to improve the architecture of their systems in terms of maintainability, coupling, overall structure, and other aspects of developing a maintanable and future-proof system.  
 
 Built using Python, FastAPI, React, ElasticSearch, Docker, and MongoDB.  
 
@@ -82,6 +82,8 @@ Once the system is running, simply copy and paste the GitHub URL of the project 
 Once the project is loaded and its analysis is completed, you will be able to see and inspect the different visualisations of the metrics that have been computed on it, together with messages guiding you how to interpret the different scores, plots, maps, and charts. Divided into three panels, you'll see metrics separated into three categories: base metrics, ones for bug analysis, and ones analyzing design smells.  
 
 Switch between tabs to see the metrics from each category, their visualizations, and personalized messages which apply to your project's health, such as what the reason behind the score may be and how to improve your code and so, the quality of your system.
+
+During the analysis you can also use the support tools we provide on the sidebar, such as a user guide: detailing the metrics and plots with more insight about the calculation derived from the repository data. We also support a full code browser to inspect instantly parts of code reported during the analysis. From the plots, you can just click on a interesting class to inspect the code directly form our system. 
 
 ### Exiting the Tool
 To exit (stop) the tool, stop it from the terminal. 
