@@ -42,9 +42,9 @@ export default function BugAnalysisTab({ analysis, commitHistory, onOpenCode }) 
 
             <BugRiskOverviewChart classes={classes} onOpenCode={onOpenCode}/>
 
-            <ChurnComplexityRiskMap classes={withChurn} onOpenCode={onOpenCode}/>
-
             <ChurnTrendByPackageChart packages={packages}/>
+
+            <ChurnComplexityRiskMap classes={withChurn} packages={packages} onOpenCode={onOpenCode}/>
 
             <ClassCommitHistoryChart classes={withChurn} commitHistory={commitHistory}/>
 
