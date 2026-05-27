@@ -76,6 +76,64 @@ const metricSections = [
   },
 ];
 
+const plotCalculationSections = [
+  {
+    title: "Package health score",
+    formula:
+      "health = clamp(100 - complexityPenalty - sizePenalty - couplingPenalty - churnPenalty - bugRiskPenalty, 0, 100)",
+    details:
+      "Penalties are normalized against the project maximum: avg complexity x25, avg LOC/class x15, package coupling x20, churn x15, and avg bug probability x25.",
+  },
+  {
+    title: "God class severity ranking",
+    formula: "god rank = class methods / (average class methods + 6 x method standard deviation)",
+    details:
+      "Only detected god classes are ranked. Higher values mean the class method count is farther beyond the project-specific threshold.",
+  },
+  {
+    title: "Project bug risk overview",
+    formula: "bucket count = number of classes whose bug probability falls in each risk range",
+    details:
+      "The pie chart groups classes into Low (0-35%), Medium (35-65%), High (65-80%), and Critical (80-100%).",
+  },
+  {
+    title: "Production vs test code",
+    formula: "production LOC = package total LOC - test LOC",
+    details:
+      "Test LOC is the sum of LOC for classes whose package-qualified class name contains “test”. Packages are ordered by production LOC plus test LOC.",
+  },
+  {
+    title: "Average class size",
+    formula: "avg LOC/class = package total LOC / package class count",
+    details:
+      "The plot shows the top packages by average class size, helping identify packages whose classes may be too large.",
+  },
+  {
+    title: "Package coupling",
+    formula: "used by packages = count(distinct source packages using classes from target package)",
+    details:
+      "The calculation uses class-level used_classes references. Multiple references from the same source package count once.",
+  },
+  {
+    title: "Package smell heatmap",
+    formula: "cell value = count of classes in package matching the smell category",
+    details:
+      "God class uses the detected flag. Large class, many methods, and high complexity use the project-wide 75th percentile thresholds.",
+  },
+  {
+    title: "Package churn",
+    formula: "package churn = sum(class churn for classes in the package)",
+    details:
+      "Class churn is the number of commits where that class changed. The package chart shows the highest total churn packages.",
+  },
+  {
+    title: "Change impact ranking",
+    formula: "impact count = number of project classes that reference this class",
+    details:
+      "References come from used_classes. Classes are ranked by incoming project-class references, so higher values mean broader change impact.",
+  },
+];
+
 function MetricSection({ section }) {
   return (
     <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
@@ -106,6 +164,18 @@ function MetricSection({ section }) {
   );
 }
 
+function PlotCalculationSection({ section }) {
+  return (
+    <section className="rounded-lg border border-cyan-100 bg-cyan-50/40 p-4">
+      <h3 className="text-base font-semibold text-slate-950">{section.title}</h3>
+      <p className="mt-3 rounded-md bg-white px-3 py-2 font-mono text-xs text-slate-800">
+        {section.formula}
+      </p>
+      <p className="mt-3 text-sm text-slate-600">{section.details}</p>
+    </section>
+  );
+}
+
 export default function MetricsGuideModal() {
   return (
     <div className="space-y-5">
@@ -121,6 +191,20 @@ export default function MetricsGuideModal() {
           <MetricSection key={section.title} section={section} />
         ))}
       </div>
+
+      <section className="border-t border-slate-200 pt-5">
+        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 className="text-xl font-semibold text-slate-950">Plot Metric Calculations</h2>
+          <p className="mt-2 max-w-4xl text-sm text-slate-600">
+            These formulas describe how selected plot-specific scores are calculated before they are visualized.
+          </p>
+          <div className="mt-5 grid gap-4 xl:grid-cols-3">
+            {plotCalculationSections.map((section) => (
+              <PlotCalculationSection key={section.title} section={section} />
+            ))}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
