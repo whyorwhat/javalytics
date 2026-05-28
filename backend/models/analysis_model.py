@@ -26,6 +26,7 @@ class ClassMetric(BaseModel):
     is_god_class: bool = False
 
     churn: int = 0  # number of commits in which the class changed
+    co_change_coupling: int = 0  # strongest repeated co-change relationship with another class
     risk_score: float = 0.0
     risk_level: str = "low"
 

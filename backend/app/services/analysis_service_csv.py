@@ -94,10 +94,16 @@ def changed_class_key(changed_file: dict) -> str | None:
     return f"{package_name}.{class_name}" if package_name else class_name
 
 
-def build_co_change_couplings(commit_history: dict, minimum_coupling: int = 3) -> list[ClassCouplingMetric]:
+def apply_co_change_metrics(
+    classes: list[ClassMetric],
+    commit_history: dict,
+    minimum_coupling: int = 3,
+) -> list[ClassCouplingMetric]:
     co_change_counts: dict[tuple[str, str], int] = {}
+    strongest_coupling_by_class: dict[str, int] = {}
 
     for commit in commit_history.get("commits", []):
+        # count a class only once per commit, even if multiple files map to it
         changed_classes = sorted({
             class_key
             for changed_file in commit.get("files", [])
@@ -107,6 +113,29 @@ def build_co_change_couplings(commit_history: dict, minimum_coupling: int = 3) -
         for source_class, target_class in combinations(changed_classes, 2):
             pair = (source_class, target_class)
             co_change_counts[pair] = co_change_counts.get(pair, 0) + 1
+
+    # store the strongest repeated co-change "partner"
+    for (source_class, target_class), coupling in co_change_counts.items():
+        strongest_coupling_by_class[source_class] = max(
+            strongest_coupling_by_class.get(source_class, 0),
+            coupling,
+        )
+        strongest_coupling_by_class[target_class] = max(
+            strongest_coupling_by_class.get(target_class, 0),
+            coupling,
+        )
+
+    for class_metric in classes:
+        full_name = (
+            f"{class_metric.package}.{class_metric.name}"
+            if class_metric.package
+            else class_metric.name
+        )
+        # older commit imports may only contain simple names, so keep that fallback
+        class_metric.co_change_coupling = strongest_coupling_by_class.get(
+            full_name,
+            strongest_coupling_by_class.get(class_metric.name, 0),
+        )
 
     return [
         ClassCouplingMetric(
@@ -144,6 +173,7 @@ def risk_level(risk_score: float) -> str:
 def apply_class_risk_levels(classes: list[ClassMetric]) -> list[ClassMetric]:
     churn_values = [class_metric.churn for class_metric in classes]
     max_loc = max((class_metric.loc for class_metric in classes), default=0)
+    max_co_change_coupling = max((class_metric.co_change_coupling for class_metric in classes), default=0)
     median_churn = percentile_value(churn_values, 0.5)
     high_churn = percentile_value(churn_values, 0.75)
     critical_churn = percentile_value(churn_values, 0.9)
@@ -156,6 +186,11 @@ def apply_class_risk_levels(classes: list[ClassMetric]) -> list[ClassMetric]:
             else 0
         )
         loc_score = min(10, (class_metric.loc / max_loc) * 10) if max_loc > 0 else 0
+        co_change_score = (
+            min(7.5, (class_metric.co_change_coupling / max_co_change_coupling) * 7.5)
+            if max_co_change_coupling > 0
+            else 0
+        )
         churn_score = (
             5 if class_metric.churn >= critical_churn and critical_churn > 0
             else 3 if class_metric.churn >= high_churn and high_churn > 0
@@ -166,6 +201,7 @@ def apply_class_risk_levels(classes: list[ClassMetric]) -> list[ClassMetric]:
             (class_metric.bug_probability or 0) * 60
             + complexity_score
             + loc_score
+            + co_change_score
             + churn_score
         )
         class_metric.risk_score = round(min(100, score), 1)
@@ -705,7 +741,7 @@ async def build_bug_prediction_analysis(project_id: str, commit_hash: str) -> An
     commit_history = await get_project_commit_history(project_id)
     change_frequency_lookup = build_change_frequency_lookup(commit_history)
     classes = apply_change_frequency(classes, change_frequency_lookup)
-    class_couplings = build_co_change_couplings(commit_history)
+    class_couplings = apply_co_change_metrics(classes, commit_history)
     classes = apply_class_risk_levels(classes)
 
     packages = build_packages(classes)

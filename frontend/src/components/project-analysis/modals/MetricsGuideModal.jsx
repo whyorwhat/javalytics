@@ -55,8 +55,8 @@ const metricSections = [
   },
   {
     title: "Co-change coupling",
-    calculation: "For every commit, each pair of changed classes is counted once. The coupling value is the number of commits where the pair changed together.",
-    relationship: "Classes that repeatedly change together may have hidden coupling or shared responsibilities.",
+    calculation: "For every commit, each pair of changed classes is counted once. The class value is the strongest pair count for that class: the highest number of commits where it changed together with another class.",
+    relationship: "Classes that repeatedly change with the same neighbor may have hidden coupling or shared responsibilities. This signal is included in the class risk score.",
     bins: [
       ["0-2", "Creation of class or small refinements."],
       ["2-6", "Normal changes for major changes."],
@@ -65,7 +65,7 @@ const metricSections = [
   },
   {
     title: "Class risk level",
-    calculation: "Composite score from bug probability, cyclomatic complexity, lines of code, and number-of-changes percentile. Bug probability contributes up to 60 points, cyclomatic complexity up to 25, lines of code up to 10, and number-of-changes up to 5",
+    calculation: "Composite score from bug probability, cyclomatic complexity, lines of code, co-change coupling, and number-of-changes percentile. Bug probability contributes up to 60 points, cyclomatic complexity up to 25, lines of code up to 10, co-change coupling up to 7.5, and number-of-changes up to 5. The final score is capped at 100.",
     relationship: "This gives a high-level prioritization of classes that combine multiple risk signals.",
     bins: [
       ["0-24", "Low risk."],

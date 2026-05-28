@@ -141,6 +141,7 @@ function normalizeClassMetric(item, bugProbabilityByClass = new Map(), godClassN
       : [],
     cyclomatic_complexity: number(firstValue(item, ["cyclomatic_complexity", "cyclomaticComplexity", "complexity", "avg_complexity", "avgComplexity"], 1)),
     coupling: number(firstValue(item, ["coupling", "efferent_coupling", "efferentCoupling", "total_coupling", "totalCoupling"], 0)),
+    co_change_coupling: number(firstValue(item, ["co_change_coupling", "coChangeCoupling", "co_change_count", "coChangeCount"], 0)),
     bug_probability: bugProbability == null ? item.bug_probability : number(bugProbability),
     churn: number(firstValue(item, ["churn", "change_frequency", "changeFrequency"], 0)),
     risk_score: normalizedRiskScore,
