@@ -20,7 +20,7 @@ function packageTestAvailabilityLevel(balance) {
 
   if (percentBalance <= -80) {
     return {
-      label: "No test signal",
+      label: "No tests",
       detail: "Packages are almost entirely production code.",
       tone: "rose",
     };
@@ -57,7 +57,11 @@ function packageTestAvailabilityLevel(balance) {
   };
 }
 
-export default function BaseMetricsTab({ analysis, onOpenCode }) {
+function targetDetail(label, value) {
+  return value ? `${label} Global average: ${formatNumber(Math.round(value))}.` : label;
+}
+
+export default function BaseMetricsTab({ analysis, targets = {}, onOpenCode }) {
   const classes = analysis.classes;
   const packages = analysis.packages;
   // Some analysis results have summary totals, others only have per-class rows.
@@ -90,36 +94,40 @@ export default function BaseMetricsTab({ analysis, onOpenCode }) {
                 icon={ShieldCheck}
                 label="Package test availability"
                 value={`${testAvailability.label} (${testAvailabilityValue})`}
-                detail={testAvailability.detail}
+                detail={targets.avg_package_test_balance == null
+                  ? testAvailability.detail
+                  : `${testAvailability.detail} Global average: ${Math.round(targets.avg_package_test_balance * 100)}%.`}
                 tone={testAvailability.tone}
                 valueSize="compact"
             />
             <StatCard icon={Ruler} label="Lines of code" value={formatNumber(totalLoc)}
-                      detail="Total size of Java code analysed"/>
+                      detail={targetDetail("Total size of Java code analysed.", targets.total_loc)}/>
             <StatCard icon={Boxes} label="Classes" value={formatNumber(classes.length)}
-                      detail="Main unit used to calculate smells and risk" tone="indigo"/>
+                      detail={targetDetail("Main unit used to calculate smells and risk.", targets.class_count)} tone="indigo"/>
             <StatCard icon={Layers3} label="Packages" value={formatNumber(packages.length)}
-                      detail="Modular structure of the project"/>
+                      detail={targetDetail("Modular structure of the project.", targets.package_count)}/>
             <StatCard icon={GitCommitHorizontal} label="Methods" value={formatNumber(totalMethods)}
-                      detail="Base for structural metrics" tone="amber"/>
+                      detail={targetDetail("Base for structural metrics.", targets.method_count)} tone="amber"/>
             <StatCard
                 icon={Gauge}
                 label="Avg complexity"
                 value={`${avgComplexityScore} / 10`}
-                detail="1 = simple, 10 = complex."
+                detail={targets.avg_complexity
+                  ? `1 = simple, 10 = complex. Global average: ${targets.avg_complexity.toFixed(1)}.`
+                  : "1 = simple, 10 = complex."}
                 tone="rose"
             />
         </div>
 
         <ProjectStructureTreemap classes={classes} packages={packages} summary={analysis.summary} onOpenCode={onOpenCode} />
 
-        <ProductionTestCodeChart classes={classes} packages={packages} onOpenCode={onOpenCode} />
+        <ProductionTestCodeChart classes={classes} packages={packages} targets={targets} onOpenCode={onOpenCode} />
 
-        <AverageClassSizeChart classes={classes} packages={packages} onOpenCode={onOpenCode} />
+        <AverageClassSizeChart classes={classes} packages={packages} targets={targets} onOpenCode={onOpenCode} />
 
-        <PackageCouplingChart classes={classes} packages={packages} onOpenCode={onOpenCode} />
+        <PackageCouplingChart classes={classes} packages={packages} targets={targets} onOpenCode={onOpenCode} />
 
-        <PackageMaintainabilityChart classes={classes} packages={packages} onOpenCode={onOpenCode} />
+        <PackageMaintainabilityChart classes={classes} packages={packages} targets={targets} onOpenCode={onOpenCode} />
     </div>
   );
 }

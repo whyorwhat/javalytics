@@ -54,7 +54,25 @@ function buildClassImpactRanking(classes) {
     .slice(0, 20);
 }
 
-export default function ChangeImpactRankingChart({ classes, onOpenCode }) {
+function targetLine(target) {
+  if (target == null || target <= 0) {
+    return { shapes: [], annotations: [] };
+  }
+
+  return {
+    shapes: [{
+      type: "line",
+      x0: target,
+      x1: target,
+      yref: "paper",
+      y0: 0,
+      y1: 1,
+      line: { color: "#111827", width: 1, dash: "dot" },
+    }]
+  };
+}
+
+export default function ChangeImpactRankingChart({ classes, targets = {}, onOpenCode }) {
   const impactRanking = buildClassImpactRanking(classes);
   const yValues = impactRanking.map((_, index) => index);
 
@@ -92,6 +110,7 @@ export default function ChangeImpactRankingChart({ classes, onOpenCode }) {
             ]}
             layout={{
               ...compactLayout,
+              ...targetLine(targets.avg_change_impact),
               xaxis: {
                 title: { text: "Affected classes (count)", standoff: 18 },
                 automargin: true,
@@ -123,7 +142,7 @@ export default function ChangeImpactRankingChart({ classes, onOpenCode }) {
         )}
       </div>
       <ChartNote>
-        Red names mark god classes.
+        Red names mark god classes. The dotted line shows the global average across all projects imported in Javalytics.
       </ChartNote>
     </ChartPanel>
   );

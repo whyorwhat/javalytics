@@ -60,7 +60,25 @@ function buildGodClassSeverity(classes) {
     .sort((a, b) => b.god_rank - a.god_rank);
 }
 
-export default function GodClassSeverityChart({ classes, onOpenCode }) {
+function targetLine(target) {
+  if (target == null || target <= 0) {
+    return { shapes: [], annotations: [] };
+  }
+
+  return {
+    shapes: [{
+      type: "line",
+      x0: target,
+      x1: target,
+      yref: "paper",
+      y0: 0,
+      y1: 1,
+      line: { color: "#111827", width: 1, dash: "dot" },
+    }]
+  };
+}
+
+export default function GodClassSeverityChart({ classes, targets = {}, onOpenCode }) {
   const godClasses = buildGodClassSeverity(classes);
 
   return (
@@ -97,6 +115,7 @@ export default function GodClassSeverityChart({ classes, onOpenCode }) {
             ]}
             layout={{
               ...compactLayout,
+              ...targetLine(targets.avg_god_class_severity),
               xaxis: {
                 title: { text: "God rank (methods / threshold)", standoff: 18 },
                 automargin: true,
@@ -126,6 +145,7 @@ export default function GodClassSeverityChart({ classes, onOpenCode }) {
         God rank compares each detected god class method count against the threshold μ(M) + 6σ(M),
         where M(C) is the set of methods in a class and M is the set of all methods across all classes.
         A value of 1.00x is exactly at the limit; higher values are more severe.
+        The dotted line shows the global average across all projects imported in Javalytics.
       </ChartNote>
     </ChartPanel>
   );

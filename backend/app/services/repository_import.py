@@ -12,6 +12,7 @@ from models.project_model import ProjectCreate, ProjectSummary
 from app.services.project_service import create_project, delete_project
 from app.services.git_history_service import get_commit_history
 from app.services.repository_browser_service import index_repository_code
+from app.services.benchmark_service import update_project_benchmarks
 from database.mongodb import projects_collection
 from bson import ObjectId
 
@@ -247,6 +248,7 @@ async def import_public_github_repository(raw_url: str, repository_root: Path = 
             }
         },
     )
+    await update_project_benchmarks(project_id, commit_history.model_dump())
 
     return ProjectSummary(
         project_id=project_id,

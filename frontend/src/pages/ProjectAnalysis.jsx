@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { BookOpen, ChevronLeft, ChevronRight, Code2, ExternalLink, GitCommitHorizontal, X } from "lucide-react";
 import { useParams } from "react-router-dom";
 import BackBtn from "../components/buttons/BackBtn.jsx";
-import {getLatestAnalysis, getProject, startAnalysis} from "../services/apis.js";
+import {getLatestAnalysis, getProject, getProjectTargets, startAnalysis} from "../services/apis.js";
 import BaseMetricsTab from "../components/project-analysis/tabs/BaseMetricsTab.jsx";
 import BugAnalysisTab from "../components/project-analysis/tabs/BugAnalysisTab.jsx";
 import ClassCommitHistoryChart from "../components/project-analysis/bugs/ClassCommitHistoryChart.jsx";
@@ -276,6 +276,7 @@ function ProjectAnalysis() {
   const { projectId } = useParams();
   const [activeTab, setActiveTab] = useState("base");
   const [project, setProject] = useState(null);
+  const [projectTargets, setProjectTargets] = useState({});
   const [designAnalysis, setDesignAnalysis] = useState(null);
   const [bugAnalysis, setBugAnalysis] = useState(null);
   const [status, setStatus] = useState("loading");
@@ -295,13 +296,15 @@ function ProjectAnalysis() {
 
       try {
         const projectData = await getProject(projectId);
-        const [designData, bugData] = await Promise.all([
+        const [designData, bugData, targetData] = await Promise.all([
           getExistingAnalysis(projectId, "design_smells"),
           getExistingAnalysis(projectId, "bug_prediction"),
+          getProjectTargets(),
         ]);
 
         if (!ignore) {
           setProject(projectData);
+          setProjectTargets(targetData?.targets ?? {});
           setDesignAnalysis(normalizeAnalysisDocument(designData, "design_smells"));
           setBugAnalysis(normalizeAnalysisDocument(bugData, "bug_prediction"));
           setStatus("success");
@@ -494,9 +497,15 @@ function ProjectAnalysis() {
                   />
                 )}
 
-                {activeAnalysisReady && activeTab === "base" && <BaseMetricsTab analysis={dashboardData.base} onOpenCode={openCodeTarget} />}
-                {activeAnalysisReady && activeTab === "design" && <DesignSmellsTab analysis={dashboardData.design} onOpenCode={openCodeTarget} />}
-                {activeAnalysisReady && activeTab === "bugs" && <BugAnalysisTab analysis={dashboardData.bugs} onOpenCode={openCodeTarget} />}
+                {activeAnalysisReady && activeTab === "base" && (
+                  <BaseMetricsTab analysis={dashboardData.base} targets={projectTargets} onOpenCode={openCodeTarget} />
+                )}
+                {activeAnalysisReady && activeTab === "design" && (
+                  <DesignSmellsTab analysis={dashboardData.design} targets={projectTargets} onOpenCode={openCodeTarget} />
+                )}
+                {activeAnalysisReady && activeTab === "bugs" && (
+                  <BugAnalysisTab analysis={dashboardData.bugs} targets={projectTargets} onOpenCode={openCodeTarget} />
+                )}
               </section>
 
               {referenceModal && (

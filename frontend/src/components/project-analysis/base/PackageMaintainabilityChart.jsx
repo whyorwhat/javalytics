@@ -10,7 +10,25 @@ import {
 
 const MAX_VISIBLE_PACKAGES = 12;
 
-export default function PackageMaintainabilityChart({ classes, packages, onOpenCode }) {
+function targetLine(target) {
+  if (target == null) {
+    return { shapes: [], annotations: [] };
+  }
+
+  return {
+    shapes: [{
+      type: "line",
+      x0: target,
+      x1: target,
+      yref: "paper",
+      y0: 0,
+      y1: 1,
+      line: { color: "#111827", width: 1, dash: "dot" },
+    }]
+  };
+}
+
+export default function PackageMaintainabilityChart({ classes, packages, targets = {}, onOpenCode }) {
   const maintainability = packageMaintainability(packages, classes);
   const sortedMaintainability = [...maintainability]
     .sort((a, b) => a.maintainability - b.maintainability)
@@ -53,31 +71,9 @@ export default function PackageMaintainabilityChart({ classes, packages, onOpenC
           ]}
           layout={{
             ...compactLayout,
-            shapes: [
-              {
-                type: "line",
-                yref: "paper",
-                x0: 70,
-                x1: 70,
-                y0: 0,
-                y1: 1,
-                line: { color: "#111827", width: 1 },
-              },
-            ],
-            annotations: [
-              {
-                yref: "paper",
-                x: 70,
-                y: 1,
-                xanchor: "left",
-                yanchor: "top",
-                text: "Healthy threshold",
-                showarrow: false,
-                font: { size: 11, color: "#64748b" },
-              },
-            ],
+            ...targetLine(targets.avg_package_health_score),
             xaxis: {
-              title: { text: "Health score (0-100)", standoff: 18 },
+              title: { text: "Health score", standoff: 18 },
               range: [0, 100],
               automargin: true,
               gridcolor: "#e2e8f0",
@@ -98,6 +94,7 @@ export default function PackageMaintainabilityChart({ classes, packages, onOpenC
         Bottom {MAX_VISIBLE_PACKAGES} packages by health score are shown. Score combines normalized
         complexity, average class size, real package coupling, churn, and predicted bug risk. Lower scores
         indicate stronger refactoring candidates.
+        The dotted line shows the global average across all projects imported in Javalytics.
       </ChartNote>
     </ChartPanel>
   );

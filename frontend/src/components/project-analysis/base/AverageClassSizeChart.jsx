@@ -11,7 +11,25 @@ import {
 
 const MAX_VISIBLE_PACKAGES = 12;
 
-export default function AverageClassSizeChart({ classes, packages, onOpenCode }) {
+function targetLine(target) {
+  if (target == null) {
+    return { shapes: [], annotations: [] };
+  }
+
+  return {
+    shapes: [{
+      type: "line",
+      x0: target,
+      x1: target,
+      yref: "paper",
+      y0: 0,
+      y1: 1,
+      line: { color: "#111827", width: 1, dash: "dot" },
+    }]
+  };
+}
+
+export default function AverageClassSizeChart({ classes, packages, targets = {}, onOpenCode }) {
   const packageSize = packages
     .map((item) => {
       const packageClasses = classes.filter((classItem) => classPackage(classItem) === item.name);
@@ -61,7 +79,8 @@ export default function AverageClassSizeChart({ classes, packages, onOpenCode })
             },
           ]}
           layout={{
-            ...compactLayout,
+              ...compactLayout,
+            ...targetLine(targets.avg_package_class_size),
             xaxis: {
               title: { text: "Average lines of code per package (class size)", standoff: 18 },
               automargin: true,
@@ -82,7 +101,7 @@ export default function AverageClassSizeChart({ classes, packages, onOpenCode })
       </div>
       <ChartNote>
         Top {MAX_VISIBLE_PACKAGES} packages by average LOC/class are shown. Higher values indicate packages
-        whose classes are larger on average.
+        whose classes are larger on average. The dotted line shows the global average across all projects imported in Javalytics.
       </ChartNote>
     </ChartPanel>
   );

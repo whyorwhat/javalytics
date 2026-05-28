@@ -10,7 +10,7 @@ import {
 
 const MAX_VISIBLE_PACKAGES = 12;
 
-export default function ProductionTestCodeChart({ classes, packages, onOpenCode }) {
+export default function ProductionTestCodeChart({ classes, packages, targets = {}, onOpenCode }) {
   const testSplit = packageTestSplit(packages, packageClassMap(classes))
       .map((item) => ({
         ...item,
@@ -24,6 +24,9 @@ export default function ProductionTestCodeChart({ classes, packages, onOpenCode 
           (b.production + b.test) - (a.production + a.test),
       )
       .slice(0, MAX_VISIBLE_PACKAGES);
+  const targetBalance = targets.avg_package_test_balance == null
+      ? null
+      : targets.avg_package_test_balance * 100;
 
   return (
       <ChartPanel
@@ -69,6 +72,17 @@ export default function ProductionTestCodeChart({ classes, packages, onOpenCode 
                   layout={{
                     ...compactLayout,
                     showlegend: false,
+                    shapes: targetBalance == null ? [] : [
+                      {
+                        type: "line",
+                        x0: targetBalance,
+                        x1: targetBalance,
+                        yref: "paper",
+                        y0: 0,
+                        y1: 1,
+                        line: { color: "#111827", width: 1, dash: "dot" },
+                      },
+                    ],
                     xaxis: {
                       title: { text: "Relative test balance", standoff: 18 },
                       automargin: true,
@@ -104,8 +118,9 @@ export default function ProductionTestCodeChart({ classes, packages, onOpenCode 
             </p>
         )}
         <ChartNote>
-          Top {MAX_VISIBLE_PACKAGES} packages by worst relative production/test balance are shown.
-          If test classes use a different package from the production classes they test, they may not be comparable here.
+            Top {MAX_VISIBLE_PACKAGES} packages by worst relative production/test balance are shown.
+            If test classes use a different package from the production classes they test, they may not be comparable here.
+            The dotted line shows the global average across all projects imported in Javalytics.
         </ChartNote>
       </ChartPanel>
   );

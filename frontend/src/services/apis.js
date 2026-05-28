@@ -86,6 +86,11 @@ export async function getProject(projectId) {
   return parseJsonResponse(response);
 }
 
+export async function getProjectTargets() {
+  const response = await fetch(`${backendUrl}/projects/targets/summary`);
+  return parseJsonResponse(response);
+}
+
 export async function startAnalysis(projectId, analysisType, commitHash = "latest") {
   const response = await fetch(`${backendUrl}/analysis/start`, {
     method: "POST",

@@ -11,7 +11,25 @@ import {
 
 const MAX_VISIBLE_PACKAGES = 12;
 
-export default function PackageCouplingChart({ classes, packages, onOpenCode }) {
+function targetLine(target) {
+  if (target == null) {
+    return { shapes: [], annotations: [] };
+  }
+
+  return {
+    shapes: [{
+      type: "line",
+      x0: target,
+      x1: target,
+      yref: "paper",
+      y0: 0,
+      y1: 1,
+      line: { color: "#111827", width: 1, dash: "dot" },
+    }]
+  };
+}
+
+export default function PackageCouplingChart({ classes, packages, targets = {}, onOpenCode }) {
   const coupling = packageIncomingUsage(packages, classes)
     .sort((a, b) => b.usedByPackageCount - a.usedByPackageCount)
     .slice(0, MAX_VISIBLE_PACKAGES)
@@ -42,6 +60,7 @@ export default function PackageCouplingChart({ classes, packages, onOpenCode }) 
           ]}
           layout={{
             ...compactLayout,
+            ...targetLine(targets.avg_package_coupling),
             xaxis: {
               title: { text: "Packages using classes from this package", standoff: 18 },
               automargin: true,
@@ -63,7 +82,7 @@ export default function PackageCouplingChart({ classes, packages, onOpenCode }) 
       )}
       <ChartNote>
         Top {MAX_VISIBLE_PACKAGES} packages are ranked by how many other packages use classes from them.
-        Multiple class references from the same package count once.
+        Multiple class references from the same package count once. The dotted line shows the global average across all projects imported in Javalytics.
       </ChartNote>
     </ChartPanel>
   );

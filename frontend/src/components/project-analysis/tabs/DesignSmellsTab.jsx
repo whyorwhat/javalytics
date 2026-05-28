@@ -6,7 +6,11 @@ import CyclomaticComplexityRankingChart from "../design-smells/CyclomaticComplex
 import GodClassSeverityChart from "../design-smells/GodClassSeverityChart.jsx";
 import PackageSmellHeatmap from "../design-smells/PackageSmellHeatmap.jsx";
 
-export default function DesignSmellsTab({analysis, onOpenCode}){
+function targetAverage(value, suffix = "") {
+    return value == null ? "" : ` Global average: ${Number(value).toFixed(1)}${suffix}.`;
+}
+
+export default function DesignSmellsTab({analysis, targets = {}, onOpenCode}){
     const classes = analysis.classes;
     const packages = analysis.packages;
     const godClasses = classes.filter((item) => item.is_god_class);
@@ -30,18 +34,18 @@ export default function DesignSmellsTab({analysis, onOpenCode}){
         <div className="space-y-5">
             <div className="grid gap-4 md:grid-cols-2">
                 <StatCard icon={ShieldAlert} label="God classes detected" value={formatNumber(godClasses.length)}
-                          detail="Classes marked by the ML analysis" tone="rose"/>
+                          detail={`Classes marked by the ML analysis.${targetAverage(targets.god_classes_detected)}`} tone="rose"/>
                 <StatCard icon={Boxes} label="Package with most god classes" value={worstPackage}
                           detail={worstPackageDetail} tone="indigo" valueSize="compact"/>
             </div>
 
             <PackageSmellHeatmap classes={classes} packages={packages}/>
 
-            <GodClassSeverityChart classes={classes} onOpenCode={onOpenCode}/>
+            <GodClassSeverityChart classes={classes} targets={targets} onOpenCode={onOpenCode}/>
 
             <MethodClusterNetwork classes={classes} clusters={analysis.clusters} onOpenCode={onOpenCode}/>
 
-            <ChangeImpactRankingChart classes={classes} onOpenCode={onOpenCode}/>
+            <ChangeImpactRankingChart classes={classes} targets={targets} onOpenCode={onOpenCode}/>
 
             <CyclomaticComplexityRankingChart classes={classes} onOpenCode={onOpenCode}/>
         </div>

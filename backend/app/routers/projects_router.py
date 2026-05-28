@@ -1,7 +1,8 @@
 from fastapi import APIRouter
-from models.project_model import ProjectDetail, ProjectSummary, RepositoryImportRequest
+from models.project_model import ProjectDetail, ProjectSummary, ProjectTargets, RepositoryImportRequest
 from app.services.repository_catalog import get_project, list_projects
 from app.services.repository_import import import_public_github_repository
+from app.services.benchmark_service import get_project_targets
 
 router = APIRouter(
     prefix="/projects",
@@ -12,6 +13,11 @@ router = APIRouter(
 @router.get("", response_model=list[ProjectSummary])
 async def get_projects():
     return await list_projects()
+
+
+@router.get("/targets/summary", response_model=ProjectTargets)
+async def get_project_target_summary():
+    return await get_project_targets()
 
 
 @router.get("/{project_id}", response_model=ProjectDetail)
