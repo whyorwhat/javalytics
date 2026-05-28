@@ -78,7 +78,7 @@ const metricSections = [
 
 const plotCalculationSections = [
   {
-    title: "Avg complexity",
+    title: "Complexity score",
     formula: "score = clamp((sum(class complexity) / class count) / 12 x 10, 1, 10)",
     details:
       "The Package inspection stat first averages cyclomatic complexity across all analyzed classes, then scales it to a 1-10 display score.",

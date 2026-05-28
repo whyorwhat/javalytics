@@ -110,11 +110,11 @@ export default function BaseMetricsTab({ analysis, targets = {}, onOpenCode }) {
                       detail={targetDetail("Base for structural metrics.", targets.method_count)} tone="amber"/>
             <StatCard
                 icon={Gauge}
-                label="Avg complexity"
+                label="Complexity score"
                 value={`${avgComplexityScore} / 10`}
                 detail={targets.avg_complexity
-                  ? `1 = simple, 10 = complex. Global average: ${targets.avg_complexity.toFixed(1)}.`
-                  : "1 = simple, 10 = complex."}
+                  ? `Average cyclomatic complexity score of the project. Global average: ${targets.avg_complexity.toFixed(1)}.`
+                  : "Average cyclomatic complexity score of the project."}
                 tone="rose"
             />
         </div>
