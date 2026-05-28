@@ -11,7 +11,7 @@ const developers = [
   {
     name: "Luca Beltrami",
     github: "https://github.com/Loca0307",
-    linkedin: "https://www.linkedin.com/search/results/all/?keywords=luca%20beltrami",
+    linkedin: "https://www.linkedin.com/in/luca-beltrami-00b5a03b0/",
   },
   {
     name: "Dimitar Slavov",
