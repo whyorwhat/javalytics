@@ -142,8 +142,7 @@ export default function GodClassSeverityChart({ classes, targets = {}, onOpenCod
         )}
       </div>
       <ChartNote>
-        God rank compares each detected god class method count against the threshold μ(M) + 6σ(M),
-        where M(C) is the set of methods in a class and M is the set of all methods across all classes.
+        A class is classified as a God Class when it has an unusually high number of methods compared with the rest of the project.
         A value of 1.00x is exactly at the limit; higher values are more severe.
         The dotted line shows the global average across all projects imported in Javalytics.
       </ChartNote>

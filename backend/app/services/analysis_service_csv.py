@@ -515,6 +515,12 @@ def metrics_for_class(class_name: str, metrics_by_name: dict[str, dict[str, int]
 
 
 def is_test_java_file(java_file: Path, repository_path: Path, package_name: str, class_name: str) -> bool:
+    """
+    The file path contains both src and test: src/test/java/FooTest.java
+    Any parent directory is exactly test or tests: tests/Foo.java
+    The Java package contains a segment exactly named test or tests: com.example.tests
+    The class name ends with Test or Tests: FooTest
+    """
     relative_parts = [part.lower() for part in java_file.relative_to(repository_path).parts]
     package_parts = [part.lower() for part in package_name.split(".") if part]
     class_name_lower = class_name.lower()

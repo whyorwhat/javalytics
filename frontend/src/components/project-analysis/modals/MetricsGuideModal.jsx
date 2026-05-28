@@ -98,9 +98,9 @@ const plotCalculationSections = [
   },
   {
     title: "God class severity ranking",
-    formula: "god rank = class methods / (average class methods + 6 x method standard deviation)",
+    formula: "god rank = class methods / (average class methods + 6 * method standard deviation)",
     details:
-      "Only detected god classes are ranked. Higher values mean the class method count is farther beyond the project-specific threshold.",
+      "Higher values mean the class method count is farther beyond the project-specific threshold.",
   },
   {
     title: "Project bug risk overview",
