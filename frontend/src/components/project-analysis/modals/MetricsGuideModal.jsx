@@ -115,6 +115,12 @@ const plotCalculationSections = [
       "Positive values mean the package has more test LOC; negative values mean it has more production LOC. Test LOC is grouped by declared Java package. Unit tests usually use the same package as the production classes they test; otherwise tests may appear under a different package or not be comparable here.",
   },
   {
+    title: "Package test availability",
+    formula: "average package balance = avg((test LOC - production LOC) / (test LOC + production LOC))",
+    details:
+      "This stat averages the production/test balance across packages. Ranges: -100% to -80% = No test signal, -80% to -50% = Thin test support, -50% to -20% = Needs review, -20% to 40% = Balanced, 40% and above = Strong coverage.",
+  },
+  {
     title: "Average class size",
     formula: "avg LOC/class = package total LOC / package class count",
     details:
