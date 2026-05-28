@@ -43,9 +43,12 @@ function AppLayout() {
                         Authors
                     </button>
 
-                    <button className="rounded-lg border border-white/50 bg-white px-2 py-2 text-sm font-semibold text-[#285d70] hover:bg-cyan-50 sm:px-4">
+                    <Link
+                        to="/about"
+                        className="rounded-lg border border-white/50 bg-white px-2 py-2 text-sm font-semibold text-[#285d70] hover:bg-cyan-50 sm:px-4"
+                    >
                         About
-                    </button>
+                    </Link>
                 </div>
             </nav>
 
