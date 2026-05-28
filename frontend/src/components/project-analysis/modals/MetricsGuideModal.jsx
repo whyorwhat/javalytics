@@ -78,6 +78,18 @@ const metricSections = [
 
 const plotCalculationSections = [
   {
+    title: "Avg complexity",
+    formula: "score = clamp((sum(class complexity) / class count) / 12 x 10, 1, 10)",
+    details:
+      "The Package inspection stat first averages cyclomatic complexity across all analyzed classes, then scales it to a 1-10 display score.",
+  },
+  {
+    title: "Package avg complexity",
+    formula: "package avg complexity = sum(class complexity in package) / package class count",
+    details:
+      "Package-level charts derive this from the class rows because the backend package model stores package totals, churn, and bug probability, but not average complexity.",
+  },
+  {
     title: "Package health score",
     formula:
       "health = clamp(100 - complexityPenalty - sizePenalty - couplingPenalty - churnPenalty - bugRiskPenalty, 0, 100)",
