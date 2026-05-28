@@ -5,7 +5,7 @@ Javalytics is a tool which provides the users with the functionality to better u
 
 Built using Python, FastAPI, React, ElasticSearch, Docker, and MongoDB.  
 
-Developed as a course project for the Visual Analytics course at Università della Svizzera italiana in Lugano, CH in the spring semester of 2026, by Simone Cotardo, Luca Beltrami, Dimitar Slavov.
+Developed as a course project for the Visual Analytics course at Università della Svizzera italiana in Lugano, CH in the spring semester of 2026, by Simone Cotardo, Luca Beltrami and Dimitar Slavov.
 
 ## Motivation
 Today, when more and more systems are being deployed, ensuring they are future-proof is key for the longevity of the system. This includes having a sufficiently architecture of the system which could take the form of good separation of concerns between classes, optimal organization and length of methods in them across packages, optimal length of classes across the different parts of the system, and others. From a software engineering perspective, having a tool which can advise us how to improve the quality of our system is key for the success of the software we deliver to the end users. This is the problem Javalytics solves - providing a reliable analysis of any Java project with a custom approach which helps you get the most out of your system, with a focus on its long-term stability.
@@ -83,7 +83,33 @@ Once the project is loaded and its analysis is completed, you will be able to se
 
 Switch between tabs to see the metrics from each category, their visualizations, and personalized messages which apply to your project's health, such as what the reason behind the score may be and how to improve your code and so, the quality of your system.
 
-During the analysis you can also use the support tools we provide on the sidebar, such as a user guide: detailing the metrics and plots with more insight about the calculation derived from the repository data. We also support a full code browser to inspect instantly parts of code reported during the analysis. From the plots, you can just click on a interesting class to inspect the code directly form our system. 
+During the analysis you can also use the support tools we provide on the sidebar, such as a user guide: detailing the metrics and plots with more insight about the calculation derived from the repository data. We also support a full "code browser" to inspect instantly parts of code reported during the analysis. From the plots, you can just click on a interesting class to inspect the code directly form our system. Another support tool the user can use is the "class commits" where the user can select a class, and look at the history of commit changes regarding that class, to have more insight on the past modifications and additions, in order to understand better how to manage that class in the future.
+
+#### Metric and Plot Calculations
+The user guide in the analysis view documents how each metric is calculated from repository data and how the plot-specific scores are derived before visualization.
+
+##### Metric calculations
+- **Bug probability:** each class receives a probability risk from the stored bug prediction model.
+- **Lines of code:** count of non-empty lines in the class.
+- **Methods:** number of method and constructor declarations found in the class.
+- **Cyclomatic complexity:** starts at 1, then adds conditions, loops, exceptions, and boolean decision operators found in the class.
+- **Number of changes:** number of Git commits where the class appears among the changed Java files.
+- **Co-change coupling:** for every commit, each pair of changed classes is counted once. The class value is the strongest pair count for that class: the highest number of commits where it changed together with another class.
+- **Class risk level:** composite score from bug probability, cyclomatic complexity, lines of code, co-change coupling, and number-of-changes percentile. Bug probability contributes up to 60 points, cyclomatic complexity up to 25, lines of code up to 10, co-change coupling up to 7.5, and number-of-changes up to 5. The final score is capped at 100.
+
+##### Plot calculations
+- **Avg complexity:** `score = clamp((sum(class complexity) / class count) / 12 x 10, 1, 10)`. The Package inspection stat first averages cyclomatic complexity across all analyzed classes, then scales it to a 1-10 display score.
+- **Package avg complexity:** `package avg complexity = sum(class complexity in package) / package class count`. Package-level charts derive this from the class rows because the backend package model stores package totals, churn, and bug probability, but not average complexity.
+- **Package health score:** `health = clamp(100 - complexityPenalty - sizePenalty - couplingPenalty - churnPenalty - bugRiskPenalty, 0, 100)`. Penalties are normalized against the project maximum: average complexity up to 25, average LOC per class up to 15, package coupling up to 20, churn up to 15, and average bug probability up to 25.
+- **God class severity ranking:** `god rank = class methods / (average class methods + 6 x method standard deviation)`. Only detected god classes are ranked. Higher values mean the class method count is farther beyond the project-specific threshold.
+- **Project bug risk overview:** `bucket count = number of classes whose bug probability falls in each risk range`. The pie chart groups classes into Low (0-35%), Medium (35-65%), High (65-80%), and Critical (80-100%).
+- **Production vs test code:** `relative balance = (test LOC - production LOC) / (test LOC + production LOC)`. Positive values mean the package has more test LOC; negative values mean it has more production LOC. Test LOC is grouped by declared Java package.
+- **Package test availability:** `average package balance = avg((test LOC - production LOC) / (test LOC + production LOC))`. Ranges are -100% to -80% for no test signal, -80% to -50% for thin test support, -50% to -20% for needs review, -20% to 40% for balanced, and 40% or higher for strong coverage.
+- **Average class size:** `avg LOC/class = package total LOC / package class count`. The plot shows the top packages by average class size, helping identify packages whose classes may be too large.
+- **Package coupling:** `used by packages = count(distinct source packages using classes from target package)`. The calculation uses class-level `used_classes` references. Multiple references from the same source package count once.
+- **Package smell heatmap:** `cell value = count of classes in package matching the smell category`. God class uses the detected flag. Large class, many methods, and high complexity use the project-wide 75th percentile thresholds.
+- **Most frequently changed packages:** `package change frequency = sum(changes for each class in the package)`. Class-change is the number of commits where that class changed. The package chart shows the packages with more changes.
+- **Change impact ranking:** `impact count = number of project classes that reference this class`. References come from `used_classes`. Classes are ranked by incoming project-class references, so higher values mean broader change impact.
 
 ### Exiting the Tool
-To exit (stop) the tool, stop it from the terminal. 
+To exit (stop) the tool, stop it from the terminal.  
