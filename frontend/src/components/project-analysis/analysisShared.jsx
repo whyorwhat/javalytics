@@ -65,44 +65,8 @@ export function number(value) {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
-export function firstValue(item, keys, fallback = undefined) {
-  for (const key of keys) {
-    if (item?.[key] != null && item[key] !== "") {
-      return item[key];
-    }
-  }
-
-  return fallback;
-}
-
 function asArray(value) {
   return Array.isArray(value) ? value : [];
-}
-
-function normalizeNameSet(items) {
-  return new Set(
-    asArray(items)
-      .map((item) => {
-        if (typeof item === "string") {
-          return item;
-        }
-
-        return firstValue(item, ["name", "class_name", "class", "id"]);
-      })
-      .filter(Boolean)
-      .map(String),
-  );
-}
-
-function valueByName(items, nameKeys, valueKeys) {
-  return asArray(items).reduce((lookup, item) => {
-    const name = firstValue(item, nameKeys);
-    const value = firstValue(item, valueKeys);
-    if (name != null && value != null) {
-      lookup.set(String(name), value);
-    }
-    return lookup;
-  }, new Map());
 }
 
 function riskLevelFromScore(score) {
@@ -118,94 +82,54 @@ function riskLevelFromScore(score) {
   return "low";
 }
 
-function normalizeClassMetric(item, bugProbabilityByClass = new Map(), godClassNames = new Set()) {
-  const name = String(firstValue(item, ["name", "class_name", "class", "id"], ""));
-  const bugProbability = firstValue(item, ["bug_probability", "bugProbability", "probability", "risk_score", "riskScore", "risk"], bugProbabilityByClass.get(name));
-  const riskScore = firstValue(item, ["risk_score", "riskScore"]);
-  const normalizedRiskScore = riskScore == null ? number(bugProbability) * 35 : number(riskScore);
-  const riskLevel = firstValue(item, ["risk_level", "riskLevel"], riskLevelFromScore(normalizedRiskScore));
+function normalizeClassMetric(item) {
+  const riskScore = number(item?.risk_score);
 
   return {
     ...item,
-    name,
-    package: firstValue(item, ["package", "package_name", "packageName", "module"]),
-    loc: number(firstValue(item, ["loc", "LOC", "lines_of_code", "linesOfCode", "lines", "total_loc", "totalLoc"], 0)),
-    methods: number(firstValue(item, ["methods", "num_methods", "numMethods", "method_count", "methodCount"], 0)),
-    attributes: number(firstValue(item, ["attributes", "num_attributes", "numAttributes", "field_count", "fieldCount"], 0)),
-    conditions: number(firstValue(item, ["conditions", "num_conditions", "numConditions"], 0)),
-    loops: number(firstValue(item, ["loops", "num_loops", "numLoops"], 0)),
-    exceptions: number(firstValue(item, ["exceptions", "num_catches", "numCatches", "catches"], 0)),
-    imports: number(firstValue(item, ["imports", "imported_dependencies", "importedDependencies", "dependencies"], 0)),
-    used_classes: Array.isArray(firstValue(item, ["used_classes", "usedClasses", "used_class_names", "usedClassNames"], []))
-      ? firstValue(item, ["used_classes", "usedClasses", "used_class_names", "usedClassNames"], []).map(String)
-      : [],
-    cyclomatic_complexity: number(firstValue(item, ["cyclomatic_complexity", "cyclomaticComplexity", "complexity", "avg_complexity", "avgComplexity"], 1)),
-    coupling: number(firstValue(item, ["coupling", "efferent_coupling", "efferentCoupling", "total_coupling", "totalCoupling"], 0)),
-    co_change_coupling: number(firstValue(item, ["co_change_coupling", "coChangeCoupling", "co_change_count", "coChangeCount"], 0)),
-    bug_probability: bugProbability == null ? item.bug_probability : number(bugProbability),
-    churn: number(firstValue(item, ["churn", "change_frequency", "changeFrequency"], 0)),
-    risk_score: normalizedRiskScore,
-    risk_level: String(riskLevel),
-    cluster_id: firstValue(item, ["cluster_id", "cluster"]),
-    is_god_class: Boolean(firstValue(item, ["is_god_class", "god_class"], false) || godClassNames.has(name)),
+    name: String(item?.name ?? ""),
+    package: item?.package ?? null,
+    loc: number(item?.loc),
+    methods: number(item?.methods),
+    attributes: number(item?.attributes),
+    conditions: number(item?.conditions),
+    loops: number(item?.loops),
+    exceptions: number(item?.exceptions),
+    imports: number(item?.imports),
+    used_classes: asArray(item?.used_classes).map(String),
+    cyclomatic_complexity: number(item?.cyclomatic_complexity ?? 1),
+    coupling: number(item?.coupling),
+    co_change_coupling: number(item?.co_change_coupling),
+    bug_probability: item?.bug_probability == null ? null : number(item.bug_probability),
+    churn: number(item?.churn),
+    risk_score: riskScore,
+    risk_level: String(item?.risk_level ?? riskLevelFromScore(riskScore)),
+    cluster_id: item?.cluster_id ?? null,
+    is_god_class: Boolean(item?.is_god_class),
   };
 }
 
-function normalizePackageMetric(item, bugRiskByPackage = new Map()) {
-  const rawName = String(firstValue(item, ["name", "package", "package_name", "packageName", "id"], MISSING_PACKAGE_LABEL));
+function normalizePackageMetric(item) {
+  const rawName = String(item?.name ?? MISSING_PACKAGE_LABEL);
   const name = isUsefulPackageName(rawName) ? rawName : MISSING_PACKAGE_LABEL;
-  const bugProbability = firstValue(item, ["avg_bug_probability", "avgBugProbability", "bug_probability", "bugProbability", "probability", "risk_score", "riskScore", "risk"], bugRiskByPackage.get(name));
 
   return {
     ...item,
     name,
-    class_count: number(firstValue(item, ["class_count", "classCount", "classes", "num_classes", "numClasses", "n_classes", "count"], 0)),
-    total_loc: number(firstValue(item, ["total_loc", "totalLoc", "loc", "LOC", "lines_of_code", "linesOfCode", "lines"], 0)),
-    total_methods: number(firstValue(item, ["total_methods", "totalMethods", "methods", "method_count", "methodCount"], 0)),
-    total_complexity: number(firstValue(item, ["total_complexity", "totalComplexity", "complexity"], 0)),
-    total_coupling: number(firstValue(item, ["total_coupling", "totalCoupling", "coupling", "efferent_coupling", "efferentCoupling"], 0)),
-    total_churn: number(firstValue(item, ["total_churn", "totalChurn", "churn", "change_frequency", "changeFrequency"], 0)),
-    avg_complexity: number(firstValue(item, ["avg_complexity", "avgComplexity", "average_complexity", "averageComplexity", "complexity"], 0)),
-    avg_bug_probability: bugProbability == null ? item.avg_bug_probability : number(bugProbability),
+    class_count: number(item?.class_count),
+    total_loc: number(item?.total_loc),
+    total_churn: number(item?.total_churn),
+    avg_bug_probability: item?.avg_bug_probability == null ? null : number(item.avg_bug_probability),
   };
 }
 
 function normalizeClassCoupling(item) {
   return {
     ...item,
-    source_class: String(firstValue(item, ["source_class", "sourceClass", "source", "class_a", "classA"], "")),
-    target_class: String(firstValue(item, ["target_class", "targetClass", "target", "class_b", "classB"], "")),
-    coupling: number(firstValue(item, ["coupling", "count", "co_changes", "coChanges"], 0)),
+    source_class: String(item?.source_class ?? ""),
+    target_class: String(item?.target_class ?? ""),
+    coupling: number(item?.coupling),
   };
-}
-
-function packageMetricsFromBar(barData) {
-  const rows = Array.isArray(barData)
-    ? barData
-    : asArray(barData?.x).map((name, index) => ({
-        name,
-        total_loc: barData?.y?.[index],
-      }));
-
-  return rows
-    .map((item) => ({
-      name: firstValue(item, ["name", "package", "package_name", "x", "label"]),
-      total_loc: firstValue(item, ["total_loc", "loc", "lines", "y", "value"]),
-      class_count: firstValue(item, ["class_count", "classes", "count"], 0),
-    }))
-    .filter((item) => item.name);
-}
-
-function nestedClassMetrics(analysisKind, designSmells, bugPrediction) {
-  if (analysisKind === "bug_prediction") {
-    return asArray(bugPrediction.high_risk_classes);
-  }
-
-  return [
-    ...asArray(designSmells.god_classes),
-    ...asArray(designSmells.high_coupling),
-    ...asArray(designSmells.large_classes),
-  ].map((item) => (typeof item === "string" ? { name: item } : item));
 }
 
 export function normalizeAnalysisDocument(analysis, analysisKind) {
@@ -213,38 +137,10 @@ export function normalizeAnalysisDocument(analysis, analysisKind) {
     return null;
   }
 
-  // Backend results can come in slightly different shapes. Normalize them here
-  // so the charts can use the same fields everywhere.
-  const visualizations = analysis.visualizations ?? {};
-  const designSmells = analysis.design_smells ?? {};
-  const bugPrediction = analysis.bug_prediction ?? {};
-  const godClassNames = normalizeNameSet(designSmells.god_classes);
-  const bugProbabilityByClass = valueByName(
-    bugPrediction.high_risk_classes,
-    ["name", "class_name", "class", "id"],
-    ["bug_probability", "bugProbability", "probability", "risk_score", "risk"],
-  );
-  const bugRiskByPackage = valueByName(
-    bugPrediction.package_risk,
-    ["name", "package", "package_name", "packageName", "id"],
-    ["avg_bug_probability", "bug_probability", "probability", "risk_score", "risk"],
-  );
-  const classSource = analysis.classes?.length
-    ? analysis.classes
-    : analysis.class_metrics?.length
-      ? analysis.class_metrics
-      : nestedClassMetrics(analysisKind, designSmells, bugPrediction);
-  const classes = asArray(classSource)
-    .map((item) => normalizeClassMetric(item, bugProbabilityByClass, godClassNames))
+  const classes = asArray(analysis.classes)
+    .map((item) => normalizeClassMetric(item))
     .filter((item) => item.name);
-  const storedPackages = analysis.packages?.length
-    ? analysis.packages
-    : analysis.package_metrics?.length
-      ? analysis.package_metrics
-      : bugPrediction.package_risk?.length
-        ? bugPrediction.package_risk
-        : packageMetricsFromBar(visualizations.packages_bar);
-  const packages = asArray(storedPackages).map((item) => normalizePackageMetric(item, bugRiskByPackage));
+  const packages = asArray(analysis.packages).map((item) => normalizePackageMetric(item));
 
   return {
     ...analysis,
@@ -252,11 +148,10 @@ export function normalizeAnalysisDocument(analysis, analysisKind) {
     summary: analysis.summary ?? {},
     classes,
     packages,
-    clusters: asArray(analysis.clusters?.length ? analysis.clusters : designSmells.clusters),
+    clusters: asArray(analysis.clusters),
     class_couplings: asArray(analysis.class_couplings)
       .map(normalizeClassCoupling)
       .filter((item) => item.source_class && item.target_class && item.coupling > 2),
-    visualizations,
   };
 }
 
@@ -265,11 +160,11 @@ export function formatNumber(value) {
 }
 
 export function classComplexity(item) {
-  return number(item.cyclomatic_complexity ?? item.complexity);
+  return number(item.cyclomatic_complexity);
 }
 
 export function rawPackage(item) {
-  return String(item.package ?? item.package_name ?? "").trim();
+  return String(item.package ?? "").trim();
 }
 
 export function isUsefulPackageName(name) {
