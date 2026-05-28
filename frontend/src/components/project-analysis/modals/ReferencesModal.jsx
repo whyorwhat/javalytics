@@ -4,7 +4,7 @@ const references = [
   {
     title: "Visual Analytics",
     href: "https://search.usi.ch/it/corsi/35268151/visual-analytics",
-    text: "Master's Degree course directed by professor D'Ambros M. at Università della Svizzera Italiana",
+    text: "Master's Degree course directed by professor D'Ambros M. at Università della Svizzera Italiana.",
   },
   {
     title: "Machine Learning 4 SE",
@@ -26,7 +26,7 @@ function ReferenceBox({ reference }) {
         <ExternalLink className="h-3.5 w-3.5" />
       </a>
       <p className="mt-2 text-sm leading-6 text-slate-600">
-        <span className="font-semibold text-slate-400">-</span> {reference.text}
+        {reference.text}
       </p>
     </article>
   );
