@@ -37,7 +37,7 @@ export default function PackageCouplingChart({ classes, packages, onOpenCode }) 
               marker: { color: "#34768f" },
               customdata: coupling.map((item) => [item.name, item.usedByPackageCount]),
               hovertemplate:
-                "%{customdata[0]}<br>Used by packages: %{customdata[1]}<extra></extra>",
+                "%{customdata[0]}<br>Used by %{customdata[1]} other package(s)<extra></extra>",
             },
           ]}
           layout={{
@@ -46,6 +46,7 @@ export default function PackageCouplingChart({ classes, packages, onOpenCode }) 
               title: { text: "Packages using classes from this package", standoff: 18 },
               automargin: true,
               gridcolor: "#e2e8f0",
+              dtick: 1,
             },
             yaxis: {
               title: { text: "Package", standoff: 18 },
