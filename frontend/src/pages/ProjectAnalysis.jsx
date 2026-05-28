@@ -346,10 +346,10 @@ function ProjectAnalysis() {
     }
   }
 
-  function openCodeTarget(type, name) {
+  function openCodeTarget(type, name, path = null) {
     // The timestamp is intentional. It lets users click the same chart item twice
     // and still nudges the code browser to reopen/scroll to that target.
-    setCodeTarget({ type, name, key: `${type}:${name}:${Date.now()}` });
+    setCodeTarget({ type, name, path, key: `${type}:${name}:${path ?? ""}:${Date.now()}` });
     setReferenceModal("code");
     setAnalysisError(null);
   }

@@ -514,6 +514,23 @@ def metrics_for_class(class_name: str, metrics_by_name: dict[str, dict[str, int]
     return metrics_by_name.get(class_name, default_class_metrics())
 
 
+def is_test_java_file(java_file: Path, repository_path: Path, package_name: str, class_name: str) -> bool:
+    relative_parts = [part.lower() for part in java_file.relative_to(repository_path).parts]
+    package_parts = [part.lower() for part in package_name.split(".") if part]
+    class_name_lower = class_name.lower()
+
+    if "src" in relative_parts and "test" in relative_parts:
+        return True
+
+    if any(part in {"test", "tests"} for part in relative_parts[:-1]):
+        return True
+
+    if any(part in {"test", "tests"} for part in package_parts):
+        return True
+
+    return class_name_lower.endswith("test") or class_name_lower.endswith("tests")
+
+
 def java_source_metrics(java_file: Path, repository_path: Path, class_index: dict | None = None) -> list[ClassMetric]:
     try:
         source = java_file.read_text(encoding="utf-8", errors="ignore")
@@ -534,6 +551,7 @@ def java_source_metrics(java_file: Path, repository_path: Path, class_index: dic
         type_declarations = []
 
     class_names = [type_decl.name for type_decl in type_declarations] or TYPE_RE.findall(clean_source) or [java_file.stem]
+    source_path = java_file.relative_to(repository_path).as_posix()
     loc = sum(1 for line in clean_source.splitlines() if line.strip())
     metrics_by_name = {
         type_decl.name: type_declaration_metrics(type_decl)
@@ -548,6 +566,8 @@ def java_source_metrics(java_file: Path, repository_path: Path, class_index: dic
         ClassMetric(
             name=class_name,
             package=package_name,
+            source_path=source_path,
+            is_test=is_test_java_file(java_file, repository_path, package_name, class_name),
             loc=loc,
             methods=metrics_for_class(class_name, metrics_by_name)["methods"],
             attributes=metrics_for_class(class_name, metrics_by_name)["attributes"],

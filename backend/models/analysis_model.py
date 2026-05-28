@@ -7,6 +7,8 @@ class ClassMetric(BaseModel):
     """
     name: str
     package: str | None = None
+    source_path: str | None = None
+    is_test: bool = False
 
     loc: int = 0
     methods: int = 0

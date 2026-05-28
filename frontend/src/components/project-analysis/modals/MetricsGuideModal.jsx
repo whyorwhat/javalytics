@@ -112,7 +112,7 @@ const plotCalculationSections = [
     title: "Production vs test code",
     formula: "production LOC = package total LOC - test LOC",
     details:
-      "Test LOC is the sum of LOC for classes whose package-qualified class name contains “test”. Packages are ordered by production LOC plus test LOC.",
+      "Test LOC is the sum of LOC for classes in test source roots, test packages, or classes ending in Test. Packages are ordered by production LOC plus test LOC.",
   },
   {
     title: "Average class size",

@@ -121,6 +121,11 @@ function CodeBrowserModal({projectId, target}){
                 }
 
                 if (target.type === "package") {
+                    if (target.path) {
+                        await openDirectory(target.path);
+                        return;
+                    }
+
                     // For package clicks, landing in the folder is less jarring
                     // than opening a random class inside it.
                     const match = data.results.find((result) =>

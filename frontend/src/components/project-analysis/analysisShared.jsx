@@ -31,6 +31,16 @@ export function openCodeFromPlot(onOpenCode, type, getName, ignoredNames = []) {
   };
 }
 
+function parentPath(path = "") {
+  const parts = path.split("/").filter(Boolean);
+  parts.pop();
+  return parts.join("/");
+}
+
+function sourceDirectory(classItem) {
+  return classItem?.source_path ? parentPath(classItem.source_path) : null;
+}
+
 const COMPLEXITY_SCORE_MIN = 1;
 const COMPLEXITY_SCORE_MAX = 10;
 const COMPLEXITY_RAW_CAP = 12;
@@ -89,6 +99,8 @@ function normalizeClassMetric(item) {
     ...item,
     name: String(item?.name ?? ""),
     package: item?.package ?? null,
+    source_path: item?.source_path ?? null,
+    is_test: Boolean(item?.is_test),
     loc: number(item?.loc),
     methods: number(item?.methods),
     attributes: number(item?.attributes),
@@ -216,7 +228,6 @@ export function derivePackages(classes, providedPackages = []) {
       god_classes: 0,
       test_loc: 0,
     };
-    const isTest = `${name}.${item.name}`.toLowerCase().includes("test");
     current.class_count += 1;
     current.total_loc += number(item.loc);
     current.total_methods += number(item.methods);
@@ -224,7 +235,7 @@ export function derivePackages(classes, providedPackages = []) {
     current.total_coupling += number(item.coupling);
     current.total_churn += number(item.churn ?? item.change_frequency);
     current.god_classes += item.is_god_class ? 1 : 0;
-    current.test_loc += isTest ? number(item.loc) : 0;
+    current.test_loc += item.is_test ? number(item.loc) : 0;
     if (item.bug_probability != null) {
       current.bug_sum += number(item.bug_probability);
       current.bug_count += 1;
@@ -304,13 +315,17 @@ export function packageTestSplit(packages, classMap) {
   return packages.map((item) => {
     const classes = classMap.get(item.name) ?? [];
     const testLoc = classes.reduce((sum, classItem) => {
-      const fullName = `${classPackage(classItem)}.${classItem.name}`.toLowerCase();
-      return sum + (fullName.includes("test") ? number(classItem.loc) : 0);
+      return sum + (classItem.is_test ? number(classItem.loc) : 0);
     }, 0);
+    const productionDirectory = sourceDirectory(classes.find((classItem) => !classItem.is_test && classItem.source_path));
+    const testDirectory = sourceDirectory(classes.find((classItem) => classItem.is_test && classItem.source_path));
+
     return {
       name: item.name,
       production: Math.max(0, number(item.total_loc) - testLoc),
       test: testLoc,
+      productionDirectory,
+      testDirectory,
     };
   });
 }

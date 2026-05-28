@@ -4,7 +4,6 @@ import {
   Plot,
   chartConfig,
   compactLayout,
-  openCodeFromPlot,
   packageClassMap,
   packageTestSplit,
 } from "../analysisShared.jsx";
@@ -29,6 +28,7 @@ export default function ProductionTestCodeChart({ classes, packages, onOpenCode 
               name: "Production",
               x: testSplit.map((item) => item.name),
               y: testSplit.map((item) => item.production),
+              customdata: testSplit.map((item) => item.productionDirectory),
               marker: { color: "#0891b2" },
               hovertemplate: "%{x}<br>Production: %{y:,} LOC<extra></extra>",
             },
@@ -37,6 +37,7 @@ export default function ProductionTestCodeChart({ classes, packages, onOpenCode 
               name: "Test",
               x: testSplit.map((item) => item.name),
               y: testSplit.map((item) => item.test),
+              customdata: testSplit.map((item) => item.testDirectory),
               marker: { color: "#7c3aed" },
               hovertemplate: "%{x}<br>Test: %{y:,} LOC<extra></extra>",
             },
@@ -60,13 +61,23 @@ export default function ProductionTestCodeChart({ classes, packages, onOpenCode 
           }}
           config={chartConfig}
           className="h-full w-full"
-          onClick={openCodeFromPlot(onOpenCode, "package", (point) => point?.x)}
+          onClick={(event) => {
+            const point = event.points?.[0];
+            if (point?.x) {
+              const packageSplit = testSplit[point.pointIndex ?? point.pointNumber];
+              const directory = point.data?.name === "Test"
+                ? packageSplit?.testDirectory
+                : packageSplit?.productionDirectory;
+
+              onOpenCode?.("package", point.x, directory ?? point.customdata);
+            }
+          }}
           useResizeHandler
         />
       </div>
       <ChartNote>
         Top {MAX_VISIBLE_PACKAGES} packages by combined production and test LOC are shown. Test LOC is
-        derived from classes/packages whose name contains test.
+        derived from test source roots, test packages, or classes ending in Test.
       </ChartNote>
     </ChartPanel>
   );
