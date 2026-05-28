@@ -205,6 +205,7 @@ export default function MethodClusterNetwork({ classes, clusters, onOpenCode }) 
 
         <ChartNote>
           Colors represent method clusters inside the selected class.
+          Diamonds represent the cluster ID and the relations represent all the methods inside that specific cluster.
         </ChartNote>
       </ChartPanel>
   );
