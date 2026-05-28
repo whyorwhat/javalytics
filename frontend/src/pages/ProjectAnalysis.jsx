@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { BookOpen, ChevronLeft, ChevronRight, Code2, ExternalLink, GitCommitHorizontal, X } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, Code2, ExternalLink, GitCommitHorizontal } from "lucide-react";
 import { useParams } from "react-router-dom";
+import AppModal from "../components/project-analysis/modals/AppModal.jsx";
 import BackBtn from "../components/buttons/BackBtn.jsx";
 import {getLatestAnalysis, getProject, getProjectTargets, startAnalysis} from "../services/apis.js";
 import BaseMetricsTab from "../components/project-analysis/tabs/BaseMetricsTab.jsx";
@@ -509,41 +510,17 @@ function ProjectAnalysis() {
               </section>
 
               {referenceModal && (
-                <div
-                  className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 px-4 py-6"
-                  role="presentation"
-                  onClick={() => setReferenceModal(null)}
+                <AppModal
+                  id="reference-modal-title"
+                  title={modalTitles[referenceModal]}
+                  onClose={() => setReferenceModal(null)}
                 >
-                  <div
-                    className="max-h-[92vh] w-[min(96vw,1280px)] overflow-hidden rounded-2xl bg-slate-50 shadow-[0_24px_80px_rgba(15,23,42,0.28)] outline-none"
-                    role="dialog"
-                    aria-modal="true"
-                    aria-labelledby="reference-modal-title"
-                    onClick={(event) => event.stopPropagation()}
-                  >
-                  <div className="flex items-center justify-between border-b border-cyan-100 bg-white px-5 py-4">
-                    <h2 id="reference-modal-title" className="text-lg font-semibold text-slate-950">
-                      {modalTitles[referenceModal]}
-                    </h2>
-                    <button
-                      className="rounded-md p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
-                      type="button"
-                      aria-label="Close modal"
-                      onClick={() => setReferenceModal(null)}
-                    >
-                      <X className="h-5 w-5" />
-                    </button>
-                  </div>
-
-                  <div className="max-h-[calc(92vh-65px)] overflow-auto p-5">
                     {referenceModal === "guide" && <MetricsGuideModal />}
                     {referenceModal === "code" && <CodeBrowserModal projectId={projectId} target={codeTarget} />}
                     {referenceModal === "commits" && (
                       <ClassCommitHistoryChart classes={bugClassesWithChurn} commitHistory={project.commit_history} />
                     )}
-                  </div>
-                  </div>
-                </div>
+                </AppModal>
               )}
             </>
         )}
