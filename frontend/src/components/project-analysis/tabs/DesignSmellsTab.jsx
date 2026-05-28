@@ -4,7 +4,6 @@ import ChangeImpactRankingChart from "../design-smells/ChangeImpactRankingChart.
 import MethodClusterNetwork from "../design-smells/MethodClusterNetwork.jsx";
 import CyclomaticComplexityRankingChart from "../design-smells/CyclomaticComplexityRankingChart.jsx";
 import GodClassSeverityChart from "../design-smells/GodClassSeverityChart.jsx";
-import PackageSmellHeatmap from "../design-smells/PackageSmellHeatmap.jsx";
 
 function targetAverage(value, suffix = "") {
     return value == null ? "" : ` Global average: ${Number(value).toFixed(1)}${suffix}.`;
@@ -38,8 +37,6 @@ export default function DesignSmellsTab({analysis, targets = {}, onOpenCode}){
                 <StatCard icon={Boxes} label="Package with most god classes" value={worstPackage}
                           detail={worstPackageDetail} tone="indigo" valueSize="compact"/>
             </div>
-
-            <PackageSmellHeatmap classes={classes} packages={packages}/>
 
             <GodClassSeverityChart classes={classes} targets={targets} onOpenCode={onOpenCode}/>
 

@@ -14,6 +14,7 @@ import PackageCouplingChart from "../base/PackageCouplingChart.jsx";
 import PackageMaintainabilityChart from "../base/PackageMaintainabilityChart.jsx";
 import ProductionTestCodeChart from "../base/ProductionTestCodeChart.jsx";
 import ProjectStructureTreemap from "../base/ProjectStructureTreemap.jsx";
+import PackageSmellHeatmap from "../design-smells/PackageSmellHeatmap.jsx";
 
 function packageTestAvailabilityLevel(balance) {
   const percentBalance = balance * 100;
@@ -120,6 +121,8 @@ export default function BaseMetricsTab({ analysis, targets = {}, onOpenCode }) {
         </div>
 
         <ProjectStructureTreemap classes={classes} packages={packages} summary={analysis.summary} onOpenCode={onOpenCode} />
+
+        <PackageSmellHeatmap classes={classes} packages={packages}/>
 
         <ProductionTestCodeChart classes={classes} packages={packages} targets={targets} onOpenCode={onOpenCode} />
 
