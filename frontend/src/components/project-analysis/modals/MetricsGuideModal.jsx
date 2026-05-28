@@ -110,9 +110,9 @@ const plotCalculationSections = [
   },
   {
     title: "Production vs test code",
-    formula: "production LOC = package total LOC - test LOC",
+    formula: "relative balance = (test LOC - production LOC) / (test LOC + production LOC)",
     details:
-      "Test LOC is the sum of LOC for classes in test source roots, test packages, or classes ending in Test. Packages are ordered by production LOC plus test LOC.",
+      "Positive values mean the package has more test LOC; negative values mean it has more production LOC. Test LOC is grouped by declared Java package. Unit tests usually use the same package as the production classes they test; otherwise tests may appear under a different package or not be comparable here.",
   },
   {
     title: "Average class size",

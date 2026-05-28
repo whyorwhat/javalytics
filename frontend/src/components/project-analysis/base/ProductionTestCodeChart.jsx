@@ -12,73 +12,101 @@ const MAX_VISIBLE_PACKAGES = 12;
 
 export default function ProductionTestCodeChart({ classes, packages, onOpenCode }) {
   const testSplit = packageTestSplit(packages, packageClassMap(classes))
-    .sort((a, b) => (b.production + b.test) - (a.production + a.test))
-    .slice(0, MAX_VISIBLE_PACKAGES);
+      .map((item) => ({
+        ...item,
+        hasTestPackage: item.test > 0,
+        relativeDifference: item.production + item.test
+            ? (item.test - item.production) / (item.production + item.test)
+            : 0,
+      }))
+      .sort((a, b) =>
+          a.relativeDifference - b.relativeDifference ||
+          (b.production + b.test) - (a.production + a.test),
+      )
+      .slice(0, MAX_VISIBLE_PACKAGES);
 
   return (
-    <ChartPanel
-      title="Production vs test code by package"
-      description="Check which packages are better covered and which may need more testing implemented."
-    >
-      <div className="h-80">
-        <Plot
-          data={[
-            {
-              type: "bar",
-              name: "Production",
-              x: testSplit.map((item) => item.name),
-              y: testSplit.map((item) => item.production),
-              customdata: testSplit.map((item) => item.productionDirectory),
-              marker: { color: "#0891b2" },
-              hovertemplate: "%{x}<br>Production: %{y:,} LOC<extra></extra>",
-            },
-            {
-              type: "bar",
-              name: "Test",
-              x: testSplit.map((item) => item.name),
-              y: testSplit.map((item) => item.test),
-              customdata: testSplit.map((item) => item.testDirectory),
-              marker: { color: "#7c3aed" },
-              hovertemplate: "%{x}<br>Test: %{y:,} LOC<extra></extra>",
-            },
-          ]}
-          layout={{
-            ...compactLayout,
-            barmode: "group",
-            legend: { orientation: "h", x: 0, y: 1.14 },
-            xaxis: {
-              title: { text: "Package", standoff: 18 },
-              showticklabels: false,
-              ticks: "",
-              automargin: true,
-            },
-            yaxis: {
-              title: { text: "Lines of code (LOC)", standoff: 18 },
-              automargin: true,
-              gridcolor: "#e2e8f0",
-            },
-            margin: { t: 8, r: 20, b: 70, l: 82 },
-          }}
-          config={chartConfig}
-          className="h-full w-full"
-          onClick={(event) => {
-            const point = event.points?.[0];
-            if (point?.x) {
-              const packageSplit = testSplit[point.pointIndex ?? point.pointNumber];
-              const directory = point.data?.name === "Test"
-                ? packageSplit?.testDirectory
-                : packageSplit?.productionDirectory;
+      <ChartPanel
+          title="Production vs test code by package"
+          description="Compare production and test code for each package to inspect under-tested packages.
+          Unit tests usually share the same name.
+          Green bars have more test-code than production-code (over-tested, which is good), while red bars are under-tested."
+      >
+        {testSplit.length ? (
+            <div className="h-80">
+              <Plot
+                  data={[
+                    {
+                      type: "bar",
+                      orientation: "h",
+                      name: "Relative test balance",
+                      x: testSplit.map((item) => item.hasTestPackage ? item.relativeDifference * 100 : 0),
+                      y: testSplit.map((item) => item.name),
+                      text: testSplit.map((item) => item.hasTestPackage ? "" : "No test package"),
+                      textposition: "outside",
+                      cliponaxis: false,
+                      customdata: testSplit.map((item) => [
+                        item.productionPackage,
+                        item.testPackage,
+                        item.production,
+                        item.test,
+                        item.testDirectory,
+                        item.relativeDifference * 100,
+                      ]),
+                      marker: {
+                        color: testSplit.map((item) => {
+                          if (!item.hasTestPackage) {
+                            return "rgba(220,38,38,0)";
+                          }
 
-              onOpenCode?.("package", point.x, directory ?? point.customdata);
-            }
-          }}
-          useResizeHandler
-        />
-      </div>
-      <ChartNote>
-        Top {MAX_VISIBLE_PACKAGES} packages by combined production and test LOC are shown. Test LOC is
-        derived from test source roots, test packages, or classes ending in Test.
-      </ChartNote>
-    </ChartPanel>
+                          return item.relativeDifference >= 0 ? "#16a34a" : "#dc2626";
+                        }),
+                      },
+                      hovertemplate:
+                          "Production package: %{customdata[0]}<br>Test package: %{customdata[1]}<br>Production LOC: %{customdata[2]:,}<br>Test LOC: %{customdata[3]:,}<br>Relative balance: %{customdata[5]:.1f}%<extra></extra>",
+                    },
+                  ]}
+                  layout={{
+                    ...compactLayout,
+                    showlegend: false,
+                    xaxis: {
+                      title: { text: "Relative test balance", standoff: 18 },
+                      automargin: true,
+                      gridcolor: "#e2e8f0",
+                      ticksuffix: "%",
+                      range: [-100, 100],
+                      zeroline: true,
+                      zerolinecolor: "#64748b",
+                      zerolinewidth: 2,
+                    },
+                    yaxis: {
+                      title: { text: "Package", standoff: 18 },
+                      automargin: true,
+                      autorange: "reversed",
+                    },
+                    margin: { t: 8, r: 26, b: 64, l: 160 },
+                  }}
+                  config={chartConfig}
+                  className="h-full w-full"
+                  onClick={(event) => {
+                    const point = event.points?.[0];
+                    const testDirectory = point?.customdata?.[4];
+                    if (point?.y && testDirectory) {
+                      onOpenCode?.("package", point.y, testDirectory);
+                    }
+                  }}
+                  useResizeHandler
+              />
+            </div>
+        ) : (
+            <p className="rounded-md border border-dashed border-slate-300 bg-slate-50 p-5 text-sm text-slate-600">
+              No test packages available. If tests exist, their declared package may not match the production package they test.
+            </p>
+        )}
+        <ChartNote>
+          Top {MAX_VISIBLE_PACKAGES} packages by worst relative production/test balance are shown.
+          If test classes use a different package from the production classes they test, they may not be comparable here.
+        </ChartNote>
+      </ChartPanel>
   );
 }

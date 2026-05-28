@@ -314,14 +314,18 @@ export function packageClassMap(classes) {
 export function packageTestSplit(packages, classMap) {
   return packages.map((item) => {
     const classes = classMap.get(item.name) ?? [];
+    const productionClass = classes.find((classItem) => !classItem.is_test && classItem.source_path);
+    const testClass = classes.find((classItem) => classItem.is_test && classItem.source_path);
     const testLoc = classes.reduce((sum, classItem) => {
       return sum + (classItem.is_test ? number(classItem.loc) : 0);
     }, 0);
-    const productionDirectory = sourceDirectory(classes.find((classItem) => !classItem.is_test && classItem.source_path));
-    const testDirectory = sourceDirectory(classes.find((classItem) => classItem.is_test && classItem.source_path));
+    const productionDirectory = sourceDirectory(productionClass);
+    const testDirectory = sourceDirectory(testClass);
 
     return {
       name: item.name,
+      productionPackage: productionClass ? classPackage(productionClass) : item.name,
+      testPackage: testClass ? classPackage(testClass) : item.name,
       production: Math.max(0, number(item.total_loc) - testLoc),
       test: testLoc,
       productionDirectory,
