@@ -34,7 +34,7 @@ const metricSections = [
   {
     title: "Cyclomatic Complexity",
     calculation: "Starts at 1, then adds conditions, loops, exceptions, and boolean decision operators found in the class.",
-    relationship: "High complexity is risky even with low churn; when churn is also high, the class becomes more fragile.",
+    relationship: "High complexity is risky even with low commit changes. When number of changes (per class) is also high, the class becomes more fragile.",
     bins: [
       ["0-10", "Good complexity level."],
       ["10-20", "Acceptable, but worth monitoring."],
@@ -43,11 +43,11 @@ const metricSections = [
     ],
   },
   {
-    title: "Churn",
+    title: "Number of changes",
     calculation: "Number of Git commits where the class appears among the changed Java files.",
-    relationship: "High churn with low complexity is usually acceptable. High churn with high complexity deserves attention.",
+    relationship: "High number of changes with low complexity is usually acceptable. High number of changes with high complexity deserves attention.",
     bins: [
-      ["Low churn", "No strong instability signal."],
+      ["Few changes", "No strong instability signal."],
       [">= median", "Watch recurring edits and add focused tests."],
       [">= P75", "Frequently changed class. Prioritize review when risk is also high."],
       [">= P90", "Very volatile class. Inspect recent changes carefully."],
@@ -65,7 +65,7 @@ const metricSections = [
   },
   {
     title: "Class risk level",
-    calculation: "Composite score from bug probability, cyclomatic complexity, lines of code, and churn percentile. Bug probability contributes up to 60 points, cyclomatic complexity up to 25, lines of code up to 10, and churn up to 5",
+    calculation: "Composite score from bug probability, cyclomatic complexity, lines of code, and number-of-changes percentile. Bug probability contributes up to 60 points, cyclomatic complexity up to 25, lines of code up to 10, and number-of-changes up to 5",
     relationship: "This gives a high-level prioritization of classes that combine multiple risk signals.",
     bins: [
       ["0-24", "Low risk."],
@@ -121,10 +121,10 @@ const plotCalculationSections = [
       "God class uses the detected flag. Large class, many methods, and high complexity use the project-wide 75th percentile thresholds.",
   },
   {
-    title: "Package churn",
-    formula: "package churn = sum(class churn for classes in the package)",
+    title: "Most frequently changed packages",
+    formula: "package change frequency = sum(changes for each class in the package)",
     details:
-      "Class churn is the number of commits where that class changed. The package chart shows the highest total churn packages.",
+      "Class-change is the number of commits where that class changed. The package chart shows the packages with more changes.",
   },
   {
     title: "Change impact ranking",

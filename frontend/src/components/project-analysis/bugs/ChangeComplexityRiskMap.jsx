@@ -36,7 +36,7 @@ function packageOptions(classes, packages) {
     .sort((a, b) => b.avgComplexity - a.avgComplexity);
 }
 
-export default function ChurnComplexityRiskMap({ classes, packages = [], onOpenCode }) {
+export default function ChangeComplexityRiskMap({ classes, packages = [], onOpenCode }) {
   const rankedPackages = useMemo(
     () => packageOptions(classes, packages),
     [classes, packages],
@@ -48,8 +48,8 @@ export default function ChurnComplexityRiskMap({ classes, packages = [], onOpenC
 
   return (
     <ChartPanel
-      title="Churn vs complexity risk map"
-      description="Look for classes toward the upper-right: high complexity is dangerous, and frequent changes make that danger more urgent. High churn with low complexity is usually less concerning."
+      title="Changes vs complexity risk map"
+      description="Look for classes toward the upper-right: high complexity is dangerous, and frequent changes make that danger more urgent. Many changes with low complexity is usually less concerning."
     >
       {rankedPackages.length ? (
         <select
@@ -92,13 +92,13 @@ export default function ChurnComplexityRiskMap({ classes, packages = [], onOpenC
                 line: { color: "#ffffff", width: 1 },
               },
               hovertemplate:
-                "%{text}<br>Churn: %{x}<br>Complexity: %{y}<extra></extra>",
+                "%{text}<br>Changes: %{x}<br>Complexity: %{y}<extra></extra>",
             },
           ]}
           layout={{
             ...compactLayout,
             xaxis: {
-              title: { text: "Code churn (commits touching class)", standoff: 18 },
+              title: { text: "Changes (commits touching class)", standoff: 18 },
               automargin: true,
               gridcolor: "#e2e8f0",
             },

@@ -74,7 +74,7 @@ export default function TopRiskyClassesTable({ classes, onOpenCode }) {
               <th className="px-3 py-2">Bug prob.</th>
               <th className="px-3 py-2">Complex.</th>
               <th className="px-3 py-2">LOC</th>
-              <th className="px-3 py-2">Churn</th>
+              <th className="px-3 py-2">Changes</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200">

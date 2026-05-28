@@ -25,7 +25,7 @@ class ClassMetric(BaseModel):
     cluster_id: int | None = None
     is_god_class: bool = False
 
-    churn: int = 0
+    churn: int = 0  # number of commits in which the class changed
     risk_score: float = 0.0
     risk_level: str = "low"
 

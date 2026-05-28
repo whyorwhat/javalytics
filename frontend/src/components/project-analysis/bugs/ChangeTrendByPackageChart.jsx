@@ -2,7 +2,7 @@ import {ChartPanel, Plot, chartConfig, churnTrend, compactLayout } from "../anal
 
 const BAR_COLOR = "#0891b2";
 
-export default function ChurnTrendByPackageChart({ packages }) {
+export default function ChangeTrendByPackageChart({ packages }) {
   const packageChurn = churnTrend(packages);
 
   return (
