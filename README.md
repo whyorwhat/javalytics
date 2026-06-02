@@ -1,4 +1,7 @@
 # Javalytics
+<p align="center">
+  <img src="frontend/src/assets/logo-javalytics.png" alt="Javalytics logo" width="150">
+</p>
 
 ## About the Tool
 Javalytics is a tool which provides the users with the functionality to better understand the structure and health of their Java systems. The tool utilizes various machine learning techniques to compute a number of metrics which provide an insight into the health of the system being analyzed. Such metrics range from ones connected to method analysis to ones calculating bug probabilities and detecting design smells. They are then visualised in different ways through the intuitive UI across a number of panels and are used to provide the users with personalized data on how to improve the architecture of their systems in terms of maintainability, coupling, overall structure, and other aspects of developing a maintanable and future-proof system.  
@@ -10,8 +13,22 @@ Developed as a course project for the Visual Analytics course at Università del
 ## Motivation
 Today, when more and more systems are being deployed, ensuring they are future-proof is key for the longevity of the system. This includes having a sufficiently architecture of the system which could take the form of good separation of concerns between classes, optimal organization and length of methods in them across packages, optimal length of classes across the different parts of the system, and others. From a software engineering perspective, having a tool which can advise us how to improve the quality of our system is key for the success of the software we deliver to the end users. This is the problem Javalytics solves - providing a reliable analysis of any Java project with a custom approach which helps you get the most out of your system, with a focus on its long-term stability.
 
+## Demo
+
+<video src="assets/demo-1.mp4" controls width="800"></video>
+Interactive visualizations allow users to explore the analyzed repository. Clicking on a chart element (e.g., a bar) provides direct access to the corresponding source code or package directory.
+
+<video src="assets/demo-2.mp4" controls width="800"></video>
+The entire repository is indexed, making every file searchable and directly accessible through the Code Browser.
+
+<video src="assets/demo-3.mp4" controls width="800"></video>
+Detailed documentation explains how each metric is computed. A quick reference guide is also available to help interpret metric values and understand their significance.
+
+<video src="assets/demo-4.mp4" controls width="800"></video>
+At the class level, users can inspect the modification history of each class, including when it was changed, how frequently it was modified, and the commits involved.
+
 ## Compatibility
-Javalytics can be run on any platform. The only thing you need to do is download/clone the project from [here](https://gitlab.com/usi-si-teaching/msde/2025-2026/visual-analytics/group-projects/group-6/javalytics.git).
+Javalytics can be run on any platform. The only thing you need to do is download/clone the project.
 
 ## Database Structure
 Javalytics uses MongoDB to store the results and retrieve information. It has the following structure of the collections in the database:
