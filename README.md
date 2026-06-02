@@ -15,16 +15,20 @@ Today, when more and more systems are being deployed, ensuring they are future-p
 
 ## Demo
 
-<video src="assets/demo-1.mp4" controls width="800"></video>
+https://github.com/user-attachments/assets/5e5a3108-5b9c-4c1c-9c48-ddfb6f7acde9
+
 Interactive visualizations allow users to explore the analyzed repository. Clicking on a chart element (e.g., a bar) provides direct access to the corresponding source code or package directory.
 
-<video src="assets/demo-2.mp4" controls width="800"></video>
+https://github.com/user-attachments/assets/d3631eee-c4da-40f0-9ca7-caae148f0ff2
+
 The entire repository is indexed, making every file searchable and directly accessible through the Code Browser.
 
-<video src="assets/demo-3.mp4" controls width="800"></video>
+https://github.com/user-attachments/assets/c5abc82b-19bb-45c7-96a2-0c0a0a2ae802
+
 Detailed documentation explains how each metric is computed. A quick reference guide is also available to help interpret metric values and understand their significance.
 
-<video src="assets/demo-4.mp4" controls width="800"></video>
+https://github.com/user-attachments/assets/214b4619-a6d0-4e49-9549-051efececba7
+
 At the class level, users can inspect the modification history of each class, including when it was changed, how frequently it was modified, and the commits involved.
 
 ## Compatibility
